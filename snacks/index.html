@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Fill a Tray. I'll Guess Your Age.</title>
+<meta name="description" content="Pick five pixel snacks. Pip the shopkeeper will print an age guess and one of 12 snack personalities. Just for fun.">
+<meta property="og:title" content="Fill a Tray. I'll Guess Your Age.">
+<meta property="og:description" content="Five snacks, one very confident shopkeeper. What's your snack personality?">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ctmimitti.github.io/pixel-tests/snacks/">
+<meta property="og:image" content="https://ctmimitti.github.io/pixel-tests/snacks/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--bg:#14122b;--panel:#211d45;--line:#635893;--cream:#f5efe0;--dim:#c1bbdf;--gold:#ffd166}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse 410px 490px at 50% 200px,#35266099,transparent),var(--bg);color:var(--cream);font:15px/1.45 ui-monospace,Menlo,Consolas,"Liberation Mono",monospace;text-align:center}
+main,footer{max-width:520px;margin:auto;padding:0 16px}
+main{padding-top:clamp(12px,2.5vh,28px)}
+p,h1,h2,h3{margin:0}
+h1{font-size:clamp(24px,7vw,32px);letter-spacing:-1px;line-height:1.1;margin-bottom:14px;text-shadow:0 3px #0d0a20}
+h1 span{display:block;color:var(--gold)}
+#invite,#pair{margin:10px auto;color:#ffe3a2;text-wrap:balance}
+canvas{image-rendering:pixelated;display:block;max-width:100%}
+button,.btn,input{font:inherit;color:inherit;width:100%;min-width:0;min-height:46px;background:#362f5b;border:2px solid #7366a8;border-radius:5px;padding:8px 6px}
+button,.btn{display:flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;font-weight:bold;box-shadow:0 3px #0e0b20}
+button:enabled:hover,.btn:hover{border-color:var(--gold);filter:brightness(1.12)}
+button:enabled:active,.btn:active{transform:translateY(2px)}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid #fff2bc;outline-offset:3px;z-index:2}
+[tabindex="-1"]{outline:0}
+.primary{background:var(--gold);color:#251933;font-size:18px;border:0;min-height:51px;box-shadow:inset 0 3px #ffe9a6,inset 0 -5px #d79143,0 4px #100d25;padding-bottom:11px}
+.primary:disabled{background:#443d67;color:#d2cce6;box-shadow:inset 0 3px #564d7c,inset 0 -5px #2c264e}
+#counter{position:relative;border:3px solid var(--line);box-shadow:0 4px #0e0b20;border-radius:5px;overflow:hidden}
+#store{width:100%}
+#speech{position:absolute;top:19%;bottom:15%;left:39%;right:4%;display:grid;align-content:center;text-align:left;background:#fff2cf;color:#271b38;border:3px solid #271b38;box-shadow:0 3px #271b38;padding:0 4%;font-size:clamp(12px,3.5vw,16px);font-weight:bold;line-height:1.25;text-wrap:balance}
+#speech:before{content:"";position:absolute;left:-12px;bottom:26%;width:12px;height:9px;background:#fff2cf;box-shadow:0 3px #271b38,0 -3px #271b38,-3px 0 #271b38}
+#speech:after{content:"";position:absolute;left:-3px;bottom:26%;width:4px;height:9px;background:#fff2cf}
+.strip{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px;gap:4px;font-size:clamp(12px,3.4vw,14px);color:var(--dim)}
+strong,a{color:var(--gold)}
+#shelf{display:grid;grid-template-columns:repeat(4,1fr);background:#181532;border:3px solid #574d86;border-bottom:0;border-radius:5px;box-shadow:0 4px #0e0b20}
+#shelf button{position:relative;display:grid;grid-template-rows:auto 2.25em;justify-items:center;align-content:center;gap:1px;padding:3px 1px 5px;border:0;border-radius:0;background:linear-gradient(#211d40,#332b59);font-size:clamp(11px,3.12vw,14px);line-height:1.12;font-weight:500;box-shadow:inset 1px 0 #473e72,inset -1px 0 #18132f; margin-bottom:7px}
+#shelf button:after{content:"";position:absolute;left:0;right:0;height:7px;bottom:-7px;background:linear-gradient(#9585be 0 28%,#594d86 28% 71%,#100d25 71%)}
+#shelf canvas{width:clamp(42px,12.4vw,60px);filter:drop-shadow(0 3px 0 #120d27)}
+#shelf span{max-width:11ch;text-wrap:balance;align-self:center}
+#shelf [aria-pressed=true]{color:#ffdf88;background:#4b3452;box-shadow:inset 0 0 0 2px var(--gold)}
+#shelf [aria-pressed=true]:before{content:"✓";position:absolute;top:2px;right:2px;color:var(--bg);background:var(--gold);font:bold 14px/17px monospace;width:17px;z-index:1}
+#tray{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;gap:5px;background:#272145;border:3px solid #70639f;border-radius:8px;box-shadow:inset 0 3px #18122c,0 3px #0e0b20;margin:12px 0 10px;padding:5px 7px}
+#tray>*{height:46px;border:2px dashed #615589;display:grid;place-items:center;color:#a59ace;border-radius:4px}
+#tray button{padding:0;border:2px solid #8e7ec1}
+#tray canvas{width:42px}
+#paper{position:relative;background:#fff3d6;color:#281e39;padding:21px clamp(12px,5vw,28px);margin:16px 0 20px;box-shadow:0 6px #0c0a20}
+#paper:before,#paper:after{content:"";position:absolute;left:0;right:0;height:6px;background:linear-gradient(135deg,#fff3d6 25%,transparent 25%) 0 0/12px 12px,linear-gradient(225deg,#fff3d6 25%,transparent 25%) 0 0/12px 12px}
+#paper:before{top:-6px;transform:rotate(180deg)}
+#paper:after{bottom:-6px}
+#paper h2{font-size:20px;letter-spacing:2px}
+#paper small{font-size:12px;letter-spacing:1.3px}
+#lines{font-size:clamp(12px,3.55vw,15px);margin:10px auto;border-block:2px dashed #856f70;padding:6px 0}
+#lines div{display:flex;gap:8px;align-items:center;min-height:30px}
+#lines div:after{content:"";flex:1;border-bottom:2px dotted #a78c7f}
+#lines b{order:1}
+#lines canvas{width:28px}
+#guess{font-size:15px}
+#guess span{display:block;font-size:clamp(64px,18vw,86px);line-height:1.05;letter-spacing:-.07em;color:#a52f45}
+#type{border-top:2px dashed #856f70;padding-top:12px;margin-top:10px;font-size:clamp(20px,5.5vw,26px);line-height:1.2}
+#type small{display:block;margin-bottom:4px;text-transform:uppercase}
+ul{padding:0;margin:12px 0 16px;text-align:left;list-style:none;font-size:14px}
+li{margin:6px 0;padding-left:18px;position:relative}
+li:before{content:"✦";position:absolute;left:0;color:#a52f45}
+.barcode{width:66%;height:23px;margin:auto;background:repeating-linear-gradient(90deg,#281e39 0 3px,transparent 3px 6px,#281e39 6px 8px,transparent 8px 10px,#281e39 10px 16px,transparent 16px 20px,#281e39 20px 21px,transparent 21px 25px)}
+#rate,#share,.row,#answers{display:grid;gap:10px}
+#rate{margin:16px 0 20px}
+#answers{grid-template-columns:1fr 1.45fr 1fr;gap:6px;font-size:13px}
+#answers button{padding:6px 2px}
+#answers [aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+#reply{display:flex;gap:12px;align-items:center;text-align:left}
+#reply canvas{width:64px;flex:none}
+.row{grid-template-columns:1fr 1fr}
+#status:empty{display:none}
+footer,.dim{color:var(--dim);font-size:13px}
+footer{padding:16px 16px 26px;text-wrap:balance}
+footer a{display:inline-flex;align-items:center;min-height:44px;font-size:14px}
+@media(max-height:735px){
+ main{padding-top:8px}h1{font-size:23px;margin-bottom:8px}h1 span{display:inline}
+ #shelf canvas{width:40px}#shelf button{padding:1px 0 3px}
+ .strip{margin:9px 0 5px}#tray{margin:8px 0;padding:3px 5px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #guess span{animation:stamp .26s ease-out}
+ @keyframes stamp{from{transform:scale(1.45) rotate(-6deg)}to{transform:none}}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1 tabindex="-1">Fill a Tray. <span>I'll Guess Your Age.</span></h1>
+  <p id="invite" hidden></p>
+</header>
+<div id="counter">
+  <canvas id="store" width="176" height="48" role="img" aria-label="Pip, a smiling tangerine in a striped visor, at the Mini Mart register"></canvas>
+  <p id="speech" role="status"></p>
+</div>
+<section id="shop">
+  <div class="strip"><span><strong>Pick 5</strong> · Tap again to remove</span><strong id="count" role="status"></strong></div>
+  <div id="shelf" role="group" aria-label="Snack shelves"></div>
+  <div id="tray" role="group" aria-label="Your tray. Press a snack to remove it."></div>
+  <button id="checkout" class="primary" disabled>Check out</button>
+</section>
+<section id="receipt" hidden>
+  <div id="paper">
+    <h2 tabindex="-1">PIP'S MINI MART</h2>
+    <small>5 ITEMS · AGE ESTIMATE</small>
+    <div id="lines" aria-live="polite"></div>
+    <div id="total" hidden>
+      <h3 id="guess" tabindex="-1">Pip guesses <span></span></h3>
+      <h3 id="type"><small>Snack personality</small><span></span></h3>
+      <ul></ul>
+      <div class="barcode" aria-hidden="true"></div>
+    </div>
+  </div>
+  <div id="after" hidden>
+    <p id="pair" hidden></p>
+    <section id="rate">
+      <h3>How close was I?</h3>
+      <div id="answers" role="group" aria-label="How close was I?">
+        <button>Spot on</button><button>Within 5 years</button><button>Way off</button>
+      </div>
+      <div id="reply" hidden><canvas width="40" height="40" aria-hidden="true"></canvas><p role="status"></p></div>
+    </section>
+    <div id="share">
+      <button class="primary" id="save" disabled>Save receipt (PNG)</button>
+      <button id="send" hidden>Share receipt</button>
+      <div class="row"><a class="btn" id="tweet" target="_blank" rel="noopener noreferrer">Share on X</a><button id="copy">Copy link</button></div>
+      <p id="status" role="status"></p>
+      <input id="manual" aria-label="Share link" readonly hidden>
+      <p class="dim">Links include only your snack personality.</p>
+      <div class="row"><button id="edit">Edit tray</button><button id="again">Play again</button></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <p>Just for fun. Snack scores can't tell your real age. Your picks and feedback stay on this device.</p>
+  <a href="../">← More pixel tests</a>
+  <p>Made with code and AI tools. © 2026 mimitti</p>
+</footer>
+<script id="core">
+// Name, aisle, make-believe register points, Pip's line.
+const snacks = [
+  ['Blue slush',0,3,'Brain freeze on tap!'],
+  ['Potato chips',1,12,'Free air in every bag.'],
+  ['Sour gummy worms',2,6,'They bite back!'],
+  ['Plain rice cakes',3,14,'Edible coasters!'],
+  ['Instant noodles',1,7,'Three minutes to glory.'],
+  ['Bubble tea',0,11,'Mind the last pearl.'],
+  ['Protein bar',3,2,'Leg day for your jaw.'],
+  ['Glazed donut',2,16,'I ate the middle.'],
+  ['Prunes',3,8,'Grapes in leather jackets.'],
+  ['Hard candy',2,1,'Pocket gold!'],
+  ['Canned coffee',0,15,'Shake it outside, please.'],
+  ['Pretzel',1,4,'I tied that myself.'],
+  ['Black licorice',2,13,'My emergency shoelaces!'],
+  ['Trail mix',3,5,'The raisins are hiding.'],
+  ['Pizza slice',1,10,'One triangle of joy!'],
+  ['Melon soda',0,9,'Listen to that fizz!']
+];
+// Each aisle has three personalities, one for each runner-up aisle.
+const types = [
+  ['Cup Holder Tycoon',
+   'You test a car by putting fries in the spare cup holder.',
+   'Your passenger holds the map and both dipping sauces.',
+   'You take roundabouts at soup speed.'],
+  ['Straw Magician',
+   'You can fish out one pearl from under a glacier of ice.',
+   'You saw a straw in half to rescue a trapped gummy.',
+   'The last sip makes a noise that opens garage doors.'],
+  ['Desk Barista',
+   'You keep a tiny whisk in the pencil cup.',
+   'Your keyboard has a permanent dusting of cinnamon.',
+   'You call the walk to the water cooler a supply run.'],
+  ['Midnight Chef',
+   'You plate instant noodles with a single ceremonial pea.',
+   'Your kitchen timer is the length of a guitar solo.',
+   'The smoke alarm knows the chorus.'],
+  ['Dip Scientist',
+   'You push a fry into a shake and record the depth.',
+   'Your control fry goes missing under suspicious circumstances.',
+   'You apply for a second round of funding at the drive-through.'],
+  ['Crumb Detective',
+   'You can identify a chip by the dust on a sleeve.',
+   'You bag a suspicious raisin for questioning.',
+   'The trail leads back to your own hoodie.'],
+  ['Fountain Wizard',
+   'You mix three sodas and name the drink after a storm.',
+   'A single jelly bean sinks to the bottom as an offering.',
+   'You warn the next customer about the tides.'],
+  ['Vending Machine DJ',
+   'You press B4 and wait for the bass drop.',
+   'You open a bag of chips on the first beat.',
+   'The can rolling down the chute gets a solo.'],
+  ['Pocket Smuggler',
+   'You pick a coat by its candy capacity.',
+   'You unwrap everything before the movie to avoid detection.',
+   'Your left pocket is now one enormous sweet.'],
+  ['Picnic Dispatcher',
+   'You send a map pin for the shady end of a bench.',
+   'You assign one friend to ice and another to backup ice.',
+   'You lose the bottle opener in a highly organized bag.'],
+  ['Pantry Architect',
+   'You stack crackers in a load-bearing formation.',
+   'The mustard lives on the ground floor for safety.',
+   'You need a building permit to open the jam.'],
+  ['Raisin Broker',
+   'You trade two peanuts for a chocolate chip.',
+   'You check the market by shaking the bag.',
+   'A sudden flood of raisins wipes out your savings.']
+];
+const home='https://ctmimitti.github.io/pixel-tests/snacks/';
+const slug=id=>types[id][0].toLowerCase().replaceAll(' ','-');
+const shareLink=id=>home+'?r='+slug(id);
+function toggle(tray,id){
+  if(tray.includes(id)) return tray.filter(i=>i!==id);
+  return tray.length<5 && Number.isInteger(id) && snacks[id] ? [...tray,id] : tray;
+}
+const maskOf=ids=>ids.reduce((m,id)=>m | (1<<id),0);
+// Rank distinct trays by points, with the bit mask breaking ties.
+// Equal quantiles give every age 65 or 66 trays.
+const ranked=[];
+function build(start,left,mask,score){
+  if(!left){ranked.push({mask,score});return}
+  for(let i=start;i<=snacks.length-left;i++)
+    build(i+1,left-1,mask | (1<<i),score+snacks[i][2]);
+}
+build(0,5,0,0);
+ranked.sort((a,b)=>a.score-b.score || a.mask-b.mask);
+const ages=new Map(ranked.map(({mask},i)=>[mask,13+Math.floor(i*67/ranked.length)]));
+function result(tray){
+  if(tray.length!==5 || new Set(tray).size!==5 ||
+     tray.some(i=>!Number.isInteger(i) || !snacks[i])) return null;
+  const mask=maskOf(tray), counts=[0,0,0,0];
+  for(const i of tray) counts[snacks[i][1]]++;
+  // Rotate tie priority with the combination, independent of scan order.
+  const [a,b]=[0,1,2,3].map(i=>(i+mask%7)%4).sort((x,y)=>counts[y]-counts[x]);
+  return {age:ages.get(mask),id:a*3+b-(b>a?1:0)};
+}
+function range(ids){
+  const seen=maskOf(ids);
+  let lo=79,hi=13;
+  for(const [mask,age] of ages) if((mask & seen)===seen){
+    lo=Math.min(lo,age); hi=Math.max(hi,age);
+  }
+  return [lo,hi];
+}
+function pair(a,b){
+  const jobs=['handles the drinks','guards the fries','counts the sweets','packs the extras'];
+  return a===b ? 'Two '+types[a][0]+'s, one tray. Better get a second tray.' :
+    types[a][0]+' + '+types[b][0]+'. '+(Math.floor(a/3)===Math.floor(b/3)
+      ? 'You both reach for the same bag at once!'
+      : 'One '+jobs[Math.floor(a/3)]+', the other '+jobs[Math.floor(b/3)]+'.');
+}
+</script>
+<script>
+const $=s=>document.querySelector(s);
+const ink='#1e1534',cream='#fff3d6',gold='#ffd166',mint='#60e4ad',red='#f34e64';
+function canvas(w,h=w){
+  const el=document.createElement('canvas');
+  el.width=w; el.height=h; el.setAttribute('aria-hidden','true');
+  return el;
+}
+function tools(el){
+  const c=el.getContext('2d');
+  c.imageSmoothingEnabled=false;
+  const box=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
+  function oval(x,y,w,h,color){
+    for(let j=0;j<h;j++){
+      const pad=Math.round(w/2*(1-Math.sqrt(1-((j+.5)*2/h-1)**2)));
+      box(x+pad,y+j,w-2*pad,1,color);
+    }
+  }
+  function line(color,size,...points){
+    for(let i=2;i<points.length;i+=2){
+      const x=points[i-2],y=points[i-1],dx=points[i]-x,dy=points[i+1]-y;
+      const n=Math.max(Math.abs(dx),Math.abs(dy),1);
+      for(let j=0;j<=n;j++) box(x+Math.round(dx*j/n),y+Math.round(dy*j/n),size,size,color);
+    }
+  }
+  return {c,box,oval,line};
+}
+function outline(el){
+  const out=canvas(el.width),{c,box}=tools(out);
+  for(const [x,y] of [[-1,0],[1,0],[0,1],[0,-1]]) c.drawImage(el,x,y);
+  c.globalCompositeOperation='source-in'; box(0,0,out.width,out.height,ink);
+  c.globalCompositeOperation='source-over'; c.drawImage(el,0,0);
+  return out;
+}
+function snackArt(i){
+  const el=canvas(24),{box,oval,line}=tools(el);
+  const white='#fffdf1',orange='#ef8634',brown='#894034',tan='#f2bd81',pink='#ff91ba',blue='#409df5';
+  function bag(light,base,dark){
+    box(5,3,14,18,base);box(6,4,2,15,light);box(16,4,3,15,dark);
+    for(const y of [2,19]){
+      box(4,y,16,3,dark);box(4,y,16,1,light);
+      for(let x=5;x<20;x+=3) box(x,y+1,1,2,base);
+    }
+  }
+  function cup(light,base,dark){
+    box(6,9,12,6,base);box(7,15,10,7,base);box(7,10,2,9,light);
+    box(16,9,2,6,dark);box(15,15,2,7,dark);box(7,21,10,1,dark);
+    box(6,10,12,1,dark);box(5,8,14,2,white);
+  }
+  switch(i){
+    case 0: // Crushed ice
+      cup('#92f5ff','#2ac9f5','#3463c9');
+      oval(5,4,14,5,blue);oval(7,3,9,4,'#74faff');box(5,8,14,1,'#bbffff');
+      line(red,2,13,6,16,1,19,1);box(8,5,3,1,white);
+      box(11,12,2,7,white);box(9,14,6,2,white);break;
+    case 1:
+      bag('#ff9873',red,'#b52e57');
+      box(8,6,8,2,gold);
+      for(const [x,y] of [[6,10],[10,12],[12,9]]){
+        oval(x,y,6,6,orange);oval(x,y,6,4,gold);box(x+1,y+1,3,1,cream);
+      } break;
+    case 2:
+      for(const [a,b,y] of [[red,gold,3],[mint,'#43a4ff',9],[pink,'#bc71ed',15]]){
+        line(a,4,2,y+1,4,y-1,7,y-1,10,y+2);
+        line(b,4,10,y+2,14,y+2,18,y-1);box(4,y,3,1,white);box(15,y+2,2,1,cream);
+        box(18,y,1,1,ink);box(20,y,1,1,ink);
+      } break;
+    case 3:
+      for(const [x,y] of [[3,14],[2,10],[4,6],[6,2]]){
+        oval(x,y+2,16,7,'#c78658');oval(x,y,16,7,cream);
+        for(let k=0;k<9;k++) box(x+2+(k*7)%12,y+1+(k*3)%5,2,1,k%2?white:tan);
+      }break;
+    case 4:
+      box(4,9,16,6,red);box(5,15,14,4,red);box(6,19,12,3,cream);
+      box(6,12,12,2,cream);box(8,15,8,2,gold);box(3,8,18,2,cream);box(5,7,14,2,brown);
+      for(let k=0;k<3;k++) line(gold,1,8+k*2,9,10+k*2,7,9+k*2,4,10+k*2,3);
+      line(tan,1,7,3,21,1);line(tan,1,7,4,21,4);box(6,8,2,1,mint);break;
+    case 5:
+      cup('#ffe1b0','#efae78','#b26a57');oval(5,5,14,4,cream);
+      line('#a97af8',3,10,7,13,1);box(5,9,14,1,'#d09dfb');
+      for(const [x,y] of [[8,16],[10,18],[12,15],[14,18],[8,19],[12,19],[13,12]])box(x,y,2,2,ink);
+      break;
+    case 6:
+      for(let j=0;j<15;j++){
+        const x=2+j,y=14-Math.floor(j*.75);
+        box(x,y,6,7,brown);box(x,y,6,4,'#b56443');
+        if(j%3===0)box(x+2,y+1,2,1,gold);
+        if(j<9){box(x,y,6,7,'#3d63b9');box(x,y,6,4,j===8?white:blue)}
+      }
+      line(gold,2,7,12,8,14,11,13,10,16);break;
+    case 7:
+      oval(2,5,20,16,'#bd5c38');oval(2,3,20,15,tan);oval(3,3,18,13,pink);
+      box(5,12,2,4,pink);box(15,12,3,5,pink);oval(8,7,8,6,brown);oval(9,9,6,4,ink);
+      for(const [x,y,k] of [[6,6,white],[10,4,gold],[15,6,red],[4,10,mint],[8,13,gold],[14,13,white],[17,10,blue]])box(x,y,2,1,k);
+      break;
+    case 8:
+      for(const [x,y] of [[3,5],[12,3],[10,10],[2,12]]){
+        oval(x,y,10,10,'#45264f');oval(x+1,y,8,8,'#783e7c');
+        line('#4b265b',1,x+7,y+2,x+5,y+5,x+6,y+7);
+        box(x+2,y+2,3,1,'#d796ca');box(x+1,y+3,1,2,'#a36ca9');
+      }break;
+    case 9:
+      for(let j=0;j<5;j++){
+        box(1+j,7+j,1,10-2*j,j%2?orange:gold);box(22-j,7+j,1,10-2*j,j%2?orange:gold);
+      }
+      oval(5,5,14,14,'#bf5229');oval(5,5,13,12,orange);oval(7,6,10,10,gold);
+      line(white,1,8,10,10,8,12,8);box(13,13,2,1,orange);break;
+    case 10:
+      box(5,4,14,16,'#562e32');box(6,4,3,16,'#995439');box(16,4,3,16,'#3d2130');
+      for(const y of [2,20]){box(6,y,12,2,'#baaabd');box(7,y,7,1,white)}
+      box(5,6,14,2,gold);box(5,17,14,1,gold);
+      oval(8,9,8,7,cream);line(brown,1,13,9,11,12,12,13,10,15);break;
+    case 11:
+      for(const [size,color,k] of [[5,brown,0],[3,orange,1],[1,gold,2]]){
+        const path=[5,15,15,5,17,5,18,8,16,14,12,16,7,16,3,14,1,8,2,5,5,5,15,15];
+        line(color,size,...path.map(n=>n+k));
+      }
+      for(const x of [4,7,11,15,19])box(x,6+x%3*5,2,1,white);
+      break;
+    case 12:
+      for(let j=0;j<3;j++){
+        const x=2+j*5,y=15+j;
+        line('#100e20',5,x,y,x+6,2+j);
+        line('#494057',2,x,y,x+6,2+j);
+        for(let n=0;n<4;n++)box(x+n*2,y+1-n*4,2,1,'#9f8ba7');
+        box(x,y,4,3,'#5e526a');box(x+1,y+1,2,1,ink);
+      }
+      line(red,3,5,11,16,15);box(10,13,3,2,gold);break;
+    case 13:
+      bag('#ccf998','#69bd7c','#367665');box(6,7,12,10,'#693d3c');
+      for(let j=0;j<12;j++)oval(6+j%4*3,7+Math.floor(j/4)*3,3,4,[tan,'#8d5284',gold,red,mint][j%5]);
+      break;
+    case 14:
+      for(let j=0;j<17;j++){
+        const x=3+Math.floor(j*.75);
+        box(x,3+j,18-j,1,brown);box(x,3+j,17-j,1,gold);
+      }
+      line(orange,4,2,5,7,2,16,1);line(tan,2,3,5,8,2,16,1);
+      for(const [x,y] of [[7,7],[14,5],[12,12]])oval(x,y,4,4,red);
+      box(7,11,2,5,gold);box(10,9,2,1,mint);box(16,10,2,1,mint);break;
+    case 15:
+      box(9,2,6,8,mint);box(8,1,8,2,red);oval(5,7,14,12,'#41c697');
+      box(5,12,14,10,'#229778');box(6,11,11,10,mint);box(7,10,2,9,'#c1ffcb');
+      box(5,12,14,6,cream);oval(9,12,6,6,'#549847');oval(9,12,6,4,'#b3eb61');
+      box(10,4,1,3,white);box(14,9,2,2,white);break;
+  }
+  return outline(el);
+}
+const art=snacks.map((_,i)=>snackArt(i));
+function pip(blink=false,cheer=false){
+  const el=canvas(40),{box,oval,line}=tools(el);
+  oval(8,27,24,16,'#ffac39');box(11,31,18,9,'#209d90');
+  for(const x of [12,25])box(x,29,3,6,mint);
+  box(17,35,6,3,cream);
+  oval(4,7,32,25,'#de662f');oval(4,7,31,23,'#ffac39');
+  oval(7,14,24,15,'#ffc34c');
+  for(const x of [11,25]){
+    box(x,17+(blink?3:0),3,blink?1:5,ink);
+    if(!blink)box(x,17,1,1,cream);
+  }
+  box(7,22,5,2,'#ff7960');box(28,22,5,2,'#ff7960');
+  box(17,22,6,cheer?5:3,ink);box(18,24,4,cheer?3:2,red);
+  line('#aa432f',2,19,9,20,3);
+  oval(21,1,10,5,'#29ae78');line('#abeb64',1,22,4,27,2);
+  oval(5,7,28,8,red);box(6,10,26,2,cream);box(8,12,28,2,'#c03c53');
+  box(11,12,25,1,'#ff7b78');box(17,8,5,4,cream);box(18,9,3,2,gold);
+  for(const x of [4,29])oval(x,cheer?28:34,7,6,'#ffbf47');
+  return outline(el);
+}
+const store=$('#store'),faces=[pip(),pip(true),pip(false,true)];
+function drawStore(frame){
+  const {c,box,oval}=tools(store);
+  box(0,0,176,48,'#302755');
+  const packs=['#e2606e','#62b1c8','#8b6fca','#d99b61','#48b49a'];
+  for(let row=0;row<3;row++){
+    const y=15+row*11;
+    for(let i=0;i<30;i++){
+      const x=i*6+1,h=5+(i+row)%3;
+      box(x,y-h,5,h,packs[(i*3+row)%5]);box(x+1,y-h+2,3,2,'#f7d3aa');
+      box(x,y-h,1,h,'#ffffff33');box(x+4,y-h,1,h,'#25154059');
+    }
+    box(0,y,176,3,'#856285');box(0,y,176,1,'#d79988');
+    for(let x=5;x<176;x+=16)box(x,y,4,2,cream);
+  }
+  box(0,6,176,32,'#1a153c55');
+  for(let i=0;i<16;i++){
+    box(i*11,0,11,5,i%2?'#ec5864':'#fff0c5');
+    box(i*11+1,5,9,2,i%2?'#af3757':'#e9ae88');
+  }
+  c.drawImage(faces[frame],12,2);
+  box(0,39,176,9,'#894651');box(0,39,176,3,'#ffcf8e');box(0,42,176,2,'#e28a61');
+  for(let i=6;i<176;i+=24)box(i,45,13,1,'#b35e4f');
+  // Register with a glowing display and a roll of paper.
+  box(42,30,22,12,ink);box(44,23,17,9,ink);box(45,24,15,7,'#867596');
+  box(46,25,13,5,'#21385b');box(48,27,5,1,mint);box(55,26,2,3,mint);
+  box(43,32,20,9,'#baa5bd');box(44,38,18,2,'#594677');box(50,38,6,1,cream);
+  for(let i=0;i<4;i++)box(45+i*4,34,3,2,i===3?red:'#53456e');
+  box(7,36,10,3,ink);oval(8,32,8,5,gold);box(11,31,2,2,cream);
+  if(frame===2)for(const [x,y] of [[7,16],[54,12],[39,5]]){
+    box(x-2,y,5,1,gold);box(x,y-2,1,5,cream);
+  }
+}
+
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const query=new URLSearchParams(location.search).get('r');
+const friend=types.findIndex((_,i)=>slug(i)===query);
+if(friend>=0){
+  $('#invite').hidden=false;
+  $('#invite').textContent='Your friend shops like a '+types[friend][0]+'.';
+}
+let tray=[],printing=false,printTimer,blinkTimer,shareData;
+function pose(face=0){
+  clearTimeout(blinkTimer);
+  drawStore(face);
+  if(reduced.matches)return;
+  // A single blink, then a still scene.
+  blinkTimer=setTimeout(()=>{
+    drawStore(1);
+    blinkTimer=setTimeout(()=>drawStore(0),120);
+  },face===2?850:1800);
+}
+function focusTop(selector){
+  $(selector).focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+const buttons=snacks.map(([name],id)=>{
+  const b=document.createElement('button'),label=document.createElement('span');
+  label.textContent=name;
+  b.append(art[id],label);
+  b.onclick=()=>pick(id);
+  $('#shelf').append(b);
+  return b;
+});
+function icon(id){
+  const el=canvas(24);
+  el.getContext('2d').drawImage(art[id],0,0);
+  return el;
+}
+function fillTray(){
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(tray.includes(i))));
+  $('#tray').replaceChildren();
+  for(let k=0;k<5;k++){
+    const id=tray[k],slot=document.createElement(id===undefined?'span':'button');
+    if(id===undefined){
+      slot.textContent=k+1;
+      slot.setAttribute('aria-hidden','true');
+    }else{
+      slot.append(icon(id));
+      slot.setAttribute('aria-label','Remove '+snacks[id][0]);
+      slot.onclick=()=>{pick(id);buttons[id].focus()};
+    }
+    $('#tray').append(slot);
+  }
+  $('#count').textContent='Tray '+tray.length+'/5';
+  $('#checkout').disabled=tray.length!==5;
+  $('#checkout').textContent=tray.length===5?'Check out  →':'Check out · Pick '+(5-tray.length)+' more';
+}
+function pick(id){
+  const next=toggle(tray,id);
+  if(next===tray){
+    $('#speech').textContent='Full tray! Take one off first.';
+    return;
+  }
+  const added=next.length>tray.length;
+  tray=next;
+  $('#speech').textContent=added?snacks[id][3]:'Back on the shelf!';
+  pose(added?2:0);
+  fillTray();
+}
+
+function showShop(focus){
+  clearTimeout(printTimer);
+  printing=false;
+  shareData=null;
+  $('header').hidden=$('#shop').hidden=false;
+  $('#receipt').hidden=true;
+  $('#speech').textContent=tray.length?'Any last swaps?':"Hi, I'm Pip! Pick five snacks.";
+  fillTray();pose();
+  if(focus)focusTop('h1');
+}
+function showReceipt(instant){
+  clearTimeout(printTimer);
+  const {age,id}=result(tray);
+  const [name,...traits]=types[id];
+  $('header').hidden=$('#shop').hidden=true;
+  $('#receipt').hidden=false;
+  $('#total').hidden=$('#after').hidden=$('#reply').hidden=true;
+  $('#speech').textContent='Let me scan these…';
+  $('#lines').replaceChildren();
+  $('#guess span').textContent=age+'!';
+  $('#type span').textContent=name;
+  $('ul').replaceChildren(...traits.map(t=>{
+    const li=document.createElement('li');li.textContent=t;return li;
+  }));
+  $('#pair').hidden=friend<0;
+  if(friend>=0)$('#pair').textContent=pair(id,friend);
+  for(const b of $('#answers').children)b.setAttribute('aria-pressed','false');
+  pose();focusTop('#paper h2');
+  printing=true;
+  let n=0;
+  function print(){
+    if(n===5){
+      printing=false;
+      $('#total').hidden=$('#after').hidden=false;
+      $('#speech').textContent="I'm calling it!";
+      pose(2);focusTop('#guess');
+      return;
+    }
+    const row=document.createElement('div'),value=document.createElement('b'),item=tray[n++];
+    if(n<5){
+      const [lo,hi]=range(tray.slice(0,n));
+      value.textContent=lo+'–'+hi;
+    }else value.textContent='???';
+    row.append(icon(item),snacks[item][0],value);
+    $('#lines').append(row);
+    if(instant || reduced.matches)print();
+    else printTimer=setTimeout(print,n===5?520:360);
+  }
+  print();
+  prepareShare(id,age);
+}
+function go(items,paid){
+  history.pushState({items,paid},'');
+  tray=items;
+  if(paid)showReceipt(false);else showShop(true);
+}
+$('#checkout').onclick=()=>{
+  if(!result(tray))return;
+  history.replaceState({items:tray,paid:false},'');
+  go(tray,true);
+};
+$('#edit').onclick=()=>history.back();
+$('#again').onclick=()=>go([],false);
+function restore(state,focus){
+  tray=state?.items || [];
+  if(state?.paid && result(tray))showReceipt(true);
+  else showShop(focus);
+}
+history.scrollRestoration='manual';
+window.onpopstate=e=>restore(e.state,true);
+reduced.onchange=()=>{
+  if(!reduced.matches)return;
+  if(printing)showReceipt(true);
+  else pose();
+};
+const replies=[
+  'Bullseye! I’m putting this receipt in a frame.',
+  'Close! I’ll recalibrate the jelly beans.',
+  'Oops. I scanned my own lunch again.'
+];
+Array.from($('#answers').children).forEach((button,i)=>{
+  button.onclick=()=>{
+    for(const b of $('#answers').children)b.setAttribute('aria-pressed',String(button===b));
+    $('#reply').hidden=false;
+    $('#reply p').textContent=replies[i];
+    const ctx=$('#reply canvas').getContext('2d');
+    ctx.clearRect(0,0,40,40);
+    ctx.drawImage(faces[[2,0,1][i]],0,0);
+    $('#reply').scrollIntoView({block:'nearest'});
+  };
+});
+
+// Print a separate, full-resolution receipt for the system share sheet.
+function card(id,age){
+  const el=canvas(1080,1920),{c,box}=tools(el);
+  const paper='#fff3d6',bg='#14122b',berry='#a52f45';
+  function text(s,y,size,color=ink,x=540,align='center',width=830){
+    c.fillStyle=color;c.font='bold '+size+'px ui-monospace,Menlo,Consolas,monospace';
+    c.textAlign=align;c.fillText(s,x,y,width);
+  }
+  function dash(y){
+    for(let x=138;x<940;x+=42)box(x,y,24,5,'#998074');
+  }
+  box(0,0,1080,1920,bg);
+  for(let k=0;k<135;k++)box(k*137%1080,k*347%1920,9,9,k%5?'#605587':gold);
+  box(80,100,920,1690,paper);
+  for(let x=80;x<1000;x+=40)for(let j=0;j<4;j++){
+    box(x+5*j,95-5*j,40-10*j,5,paper);
+    box(x+5*j,1790+5*j,40-10*j,5,paper);
+  }
+  c.drawImage(faces[2],440,128,200,200);
+  text("PIP'S MINI MART",407,78);
+  text('5 ITEMS  •  AGE ESTIMATE',472,40,berry);
+  dash(509);
+  tray.forEach((item,i)=>{
+    const y=539+i*92;
+    c.drawImage(art[item],150,y,84,84);
+    text(snacks[item][0],y+58,41,ink,260,'left',560);
+    text('×1',y+58,41,ink,922,'right');
+  });
+  dash(1015);
+  text('PIP GUESSES',1090,43);
+  text(age+'!',1295,235,berry);
+  dash(1340);
+  text('SNACK PERSONALITY',1412,38,berry);
+  text(types[id][0],1490,68);
+  const words=types[id][1].split(' ');
+  let y=1558,line='';
+  for(const word of words){
+    const next=line?line+' '+word:word;
+    if(next.length>36){text(line,y,36);y+=46;line=word}
+    else line=next;
+  }
+  text(line,y,36);
+  for(let x=240;x<840;x+=15)box(x,1690,3+(x/15*7)%10,56,ink);
+  text('Fill a Tray. I\'ll Guess Your Age.',1866,42,gold);
+  text('© 2026 mimitti  •  Just for fun',1906,28,cream);
+  return el;
+}
+function prepareShare(id,age){
+  const data={link:shareLink(id),file:null};
+  shareData=data;
+  const message='I shop like a '+types[id][0]+'. Fill a tray and let Pip guess your age!';
+  $('#tweet').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(message)+'&url='+encodeURIComponent(data.link);
+  $('#manual').hidden=$('#send').hidden=$('#save').disabled=true;
+  $('#status').textContent='';
+  card(id,age).toBlob(blob=>{
+    if(data!==shareData)return;
+    if(!blob){$('#status').textContent='Couldn’t make the PNG. You can still copy the link.';return}
+    data.file=new File([blob],slug(id)+'.png',{type:'image/png'});
+    $('#save').disabled=false;
+    $('#send').hidden=!(navigator.share && navigator.canShare?.({files:[data.file]}));
+  },'image/png');
+}
+$('#save').onclick=()=>{
+  const a=document.createElement('a'),file=shareData.file;
+  a.href=URL.createObjectURL(file);a.download=file.name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+$('#send').onclick=async()=>{
+  try{await navigator.share({files:[shareData.file],text:shareData.link})}
+  catch(error){if(error.name!=='AbortError')$('#status').textContent='Couldn’t share. Try saving the PNG.'}
+};
+$('#copy').onclick=async()=>{
+  const data=shareData;
+  try{
+    await navigator.clipboard.writeText(data.link);
+    if(data===shareData)$('#status').textContent='Link copied!';
+  }catch{
+    if(data!==shareData)return;
+    const input=$('#manual');
+    input.value=data.link;input.hidden=false;input.focus();input.select();
+    $('#status').textContent='Copy the selected link below.';
+  }
+};
+restore(history.state,false);
+</script>
+</body>
+</html>
