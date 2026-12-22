@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Scribble a Blob. Wake a Monster.</title>
+<meta name="description" content="Draw any blob. It grows eyes and legs and gets up. Twelve pixel monsters to find.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Scribble a blob. Wake a monster.">
+<meta property="og:description" content="Draw any blob. It grows eyes and legs and gets up. Which of the 12 will you wake?">
+<meta property="og:url" content="https://ctmimitti.github.io/pixel-tests/monster/">
+<meta property="og:image" content="https://ctmimitti.github.io/pixel-tests/monster/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--night:#17233f;--deep:#0f1830;--moon:#ffe58a;--ink:#eaf1ff;--dim:#a9b8dc;--paper:#f3f6ff;--line:#c9d5f2;--go:#ff7a59;--go2:#c94b31;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--ink);font:17px/1.5 "Trebuchet MS","Avenir Next",Verdana,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:440px;margin:0 auto;padding:18px 16px calc(32px + env(safe-area-inset-bottom,0px))}
+canvas{display:block;image-rendering:pixelated}
+h1,h2{margin:0;font-size:0;line-height:0}
+h1 canvas,h2 canvas{max-width:100%}
+p{margin:10px 0}
+.dim{color:var(--dim);font-size:15px}
+#pad{width:100%;aspect-ratio:1;background:var(--paper);border-radius:6px;touch-action:none;cursor:crosshair;margin-top:12px}
+.bar{display:flex;gap:8px;margin-top:10px;align-items:center}
+.sw{flex:1;height:46px;border:4px solid var(--deep);border-radius:6px;cursor:pointer;padding:0}
+.sw[aria-pressed=true]{border-color:#fff}
+button,.btn{font-family:inherit;font-weight:700;font-size:16px;line-height:1.2;color:var(--ink);background:#2a3a63;border:0;border-bottom:4px solid var(--deep);border-radius:6px;padding:12px 14px;min-height:48px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;flex:1}
+.go{background:var(--go);border-color:var(--go2);color:#2a0d05;font-size:20px;width:100%}
+button:active,.btn:active{transform:translateY(2px)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--moon);outline-offset:2px}
+#scene{width:100%;aspect-ratio:96/104;border-radius:6px;margin-top:12px;cursor:pointer}
+.stat{display:grid;grid-template-columns:66px 1fr 96px;gap:10px;align-items:center;font-size:15px;margin:7px 0}
+.stat i{display:block;height:12px;background:var(--deep);border-radius:2px;overflow:hidden}.stat i b{display:block;height:100%;background:var(--moon)}
+.stat span:last-child{text-align:right;color:var(--dim)}
+.friend{margin-top:26px;border-top:2px solid #2a3a63;padding-top:18px}
+select{font:inherit;color:var(--ink);background:var(--deep);border:2px solid #3c4f80;border-radius:6px;padding:11px;width:100%;min-height:48px}
+#duo{background:var(--deep);border-radius:6px;padding:12px 14px;margin-top:10px}
+#dex{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#dex li{background:var(--deep);border-radius:6px;padding:9px 11px;font-size:14px;line-height:1.35;color:var(--dim)}
+#dex li.got{background:#2a3a63;color:var(--ink)}#dex b{display:block;font-size:15px}
+#say2:empty{display:none}#say{min-height:26px;color:var(--moon);font-weight:700}
+footer{margin-top:28px;font-size:14px;color:var(--dim)}a{color:var(--moon)}
+[hidden]{display:none!important}
+</style></head><body><main>
+<section id="draw">
+  <h1 aria-label="Scribble a blob" data-t="SCRIBBLE A BLOB."></h1>
+  <p id="intro">Any blob. No talent needed. It is asleep, and it would like legs.</p>
+  <canvas id="pad" width="384" height="384" role="img" aria-label="Drawing pad. If you cannot draw here, use the Draw one for me button."></canvas>
+  <div class="bar" id="sws" role="group" aria-label="Color"></div>
+  <div class="bar"><button id="undo" type="button">Undo</button><button id="clear" type="button">Clear</button><button id="auto" type="button">Draw one for me</button></div>
+  <div class="bar"><button class="go" id="wake" type="button" disabled>Wake it up</button></div>
+  <p id="say" role="status"></p>
+</section>
+<section id="res" hidden>
+  <canvas id="scene" width="96" height="104" role="img" aria-label="Your monster, awake"></canvas>
+  <p class="dim" id="tap" role="status" style="margin:8px 0 14px">Tap it. It has opinions about that.</p>
+  <h2 id="name"></h2>
+  <p id="tag" style="color:var(--moon);font-weight:700"></p>
+  <div class="bar"><button class="go" id="save" type="button">Save my monster card</button></div>
+  <div class="bar"><button id="share" type="button">Send to a friend</button><a class="btn" id="x" target="_blank" rel="noopener">Post on X</a></div>
+  <p id="say2" role="status" class="dim"></p>
+  <p id="bio"></p>
+  <p id="extra"></p>
+  <div id="stats"></div>
+  <div class="bar"><button id="again" type="button">Draw another</button></div>
+  <div class="friend"><h2 aria-label="Two monsters, one room" data-t="TWO MONSTERS, ONE ROOM" data-s="2"></h2>
+    <p class="dim">What did your friend wake?</p>
+    <select id="fr" aria-label="Your friend's monster"></select><div id="duo" hidden></div></div>
+</section>
+<section class="friend"><h2 id="dexh"></h2><p class="dim">How you draw decides who wakes up. Hints for the ones still asleep:</p><ul id="dex"></ul></section>
+<footer><p>Just for fun. This reads your blob, not your mind.</p><p>Your drawing stays on this device. It is never sent or uploaded, and shared links carry only the monster's name.</p><p><a href="../">More pixel tests</a></p><p>© 2026 mimitti · made with code and AI tools</p></footer>
+</main>
+<script>
+const FONT={"A":[5,12,18,18,30,18,18,0],"B":[5,28,18,28,18,18,28,0],"C":[5,14,16,16,16,16,14,0],"D":[5,28,18,18,18,18,28,0],"E":[5,30,16,28,16,16,30,0],"F":[5,30,16,28,16,16,16,0],"G":[5,14,16,22,18,18,14,0],"H":[5,18,18,30,18,18,18,0],"I":[4,14,4,4,4,4,14,0],"J":[5,6,2,2,2,18,12,0],"K":[5,18,20,24,20,18,18,0],"L":[5,16,16,16,16,16,30,0],"M":[6,34,54,42,34,34,34,0],"N":[5,18,26,22,18,18,18,0],"O":[5,12,18,18,18,18,12,0],"P":[5,28,18,18,28,16,16,0],"Q":[5,12,18,18,18,20,10,0],"R":[5,28,18,18,28,20,18,0],"S":[5,14,16,12,2,2,28,0],"T":[6,62,8,8,8,8,8,0],"U":[5,18,18,18,18,18,12,0],"V":[6,34,34,34,20,20,8,0],"W":[6,34,34,42,42,42,20,0],"X":[5,18,18,12,12,18,18,0],"Y":[6,34,20,8,8,8,8,0],"Z":[5,30,2,4,8,16,30,0],"0":[5,12,18,22,26,18,12,0],"1":[5,8,24,8,8,8,28,0],"2":[5,30,2,30,16,16,30,0],"3":[5,30,2,14,2,2,30,0],"4":[5,4,12,20,30,4,4,0],"5":[5,30,16,30,2,2,30,0],"6":[5,30,16,30,18,18,30,0],"7":[5,30,2,4,8,8,8,0],"8":[5,12,18,12,18,18,12,0],"9":[5,30,18,30,2,2,30,0],"!":[2,2,2,2,2,0,2,0],"?":[5,28,2,4,8,0,8,0],".":[2,0,0,0,0,0,2,0],",":[3,0,0,0,0,2,2,4,0,0],"'":[2,2,2,0,0,0,0,0],"-":[4,0,0,14,0,0,0,0],":":[2,0,2,0,0,2,0,0],"/":[5,2,6,4,8,24,16,0],"×":[5,0,18,12,12,18,0,0],"a":[5,0,0,14,18,18,14,0,0,0],"b":[5,16,16,28,18,18,28,0,0,0],"c":[4,0,0,6,8,8,6,0,0,0],"d":[5,2,2,14,18,18,14,0,0,0],"e":[5,0,0,12,30,16,12,0,0,0],"f":[4,6,8,14,8,8,8,0,0,0],"g":[5,0,0,14,18,18,14,2,12,0],"h":[5,16,16,28,18,18,18,0,0,0],"i":[2,2,0,2,2,2,2,0,0,0],"j":[3,2,0,2,2,2,2,2,4,0],"k":[4,8,8,10,12,10,10,0,0,0],"l":[3,4,4,4,4,4,2,0,0,0],"m":[6,0,0,52,42,42,42,0,0,0],"n":[5,0,0,28,18,18,18,0,0,0],"o":[5,0,0,12,18,18,12,0,0,0],"p":[5,0,0,28,18,18,28,16,16,0],"q":[5,0,0,14,18,18,14,2,2,0],"r":[4,0,0,10,12,8,8,0,0,0],"s":[4,0,0,6,8,2,12,0,0,0],"t":[4,4,4,14,4,4,2,0,0,0],"u":[5,0,0,18,18,18,14,0,0,0],"v":[4,0,0,10,10,10,4,0,0,0],"w":[6,0,0,34,42,42,20,0,0,0],"x":[4,0,0,10,4,4,10,0,0,0],"y":[5,0,0,18,18,18,14,2,12,0],"z":[5,0,0,30,4,8,30,0,0,0],"+":[4,0,0,4,14,4,0,0,0,0],"%":[6,48,50,4,8,22,38,0],"(":[3,2,4,4,4,4,2,0,0,0],")":[3,4,2,2,2,2,4,0,0,0],"\"":[4,10,10,0,0,0,0,0,0,0],"#":[6,0,20,62,20,62,20,0,0,0]};
+const $=i=>document.getElementById(i),G=24,COL=['#ff7a59','#ffc93c','#57c785','#4aa8ff','#a779ff','#ff8fc7'],CN=['Orange','Yellow','Green','Blue','Purple','Pink'];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// pixel type, drawn from our own font
+function pw(s){let w=0;for(const c of s)w+=c===' '?4:(FONT[c]||FONT['?'])[0]+0;return w}
+function ptext(x,s,X,Y,k,col){x.fillStyle=col;for(const c of s){if(c===' '){X+=4*k;continue}const g=FONT[c]||FONT['?'];for(let r=1;r<g.length;r++)for(let i=0;i<g[0];i++)if(g[r]>>(g[0]-1-i)&1)x.fillRect(X+i*k,Y+(r-1)*k,k,k);X+=g[0]*k}}
+function wrap(s,max){const o=[];let l='';for(const w of s.split(' ')){const t=l?l+' '+w:w;if(pw(t)>max&&l){o.push(l);l=w}else l=t}o.push(l);return o}
+function head(el,s,k,col){const L=wrap(s,Math.floor(Math.min(408,innerWidth-32)/k)),c=document.createElement('canvas');c.width=Math.max(...L.map(pw))*k;c.height=L.length*11*k;const x=c.getContext('2d');L.forEach((l,i)=>ptext(x,l,0,i*11*k,k,col||'#eaf1ff'));el.replaceChildren(c);el.setAttribute('aria-label',s)}
+
+const M={
+loophole:{n:'Loophole',hint:'Leave one hole in it.',tag:'There is a hole. The hole is the point.',bio:'Loophole reads the whole contract and finds the one missing comma. It has never waited in a line it could walk through. It keeps snacks in the hole and calls this "the fridge."',act:'climbs through the window',re:'is told the window was always a door'},
+swiss:{n:'Swiss Fiend',hint:'Leave two holes or more.',tag:'More hole than monster. Still charges rent.',bio:'Swiss Fiend begins nine hobbies on Monday and has nine gaps by Friday. Whistles when the wind blows. Every plan it makes has holes, and it will show you each one proudly.',act:'whistles in the draft',re:'gets blamed for the draft'},
+committee:{n:'The Committee',hint:'Draw three or more separate bits.',tag:'Several pieces. One decision, next Thursday.',bio:'The Committee cannot order lunch without a vote. One piece wants soup, one wants revenge, one is asleep. They arrive at parties in instalments and leave the same way.',act:'calls for a vote',re:'loses the vote by one'},
+plusone:{n:'Plus One',hint:'Draw exactly two separate bits.',tag:'Brought a friend. Did not ask first.',bio:'Plus One has never entered a room alone or on time. The small part does the talking and the big part does the apologizing. If you invite one, buy two chairs.',act:'turns up with somebody extra',re:'has to share its chair'},
+crumb:{n:'Big Deal',hint:'Draw something very small.',tag:'Very small. Has not been informed.',bio:'Big Deal barks at trucks. It signs its name larger than the paper and holds doors open for people who can step over it. Do not mention its size. Mention its presence.',act:'demands to see the manager',re:'is, somehow, now the manager'},
+landlord:{n:'The Landlord',hint:'Fill most of the page.',tag:'You left no room. It noticed, and approved.',bio:'The Landlord does not enter rooms, it becomes them. It owns one mug, which is a bathtub. Hugs last until you sign something. Underneath all that it worries about the plants.',act:'takes up the sofa, then the wall',re:'moves in under the sofa'},
+door:{n:'Doorframe',hint:'Draw something tall and thin.',tag:'Tall. Asked about the weather constantly.',bio:'Doorframe knows what is on top of your fridge and has chosen not to say. It folds itself into cars like a letter. It has given exactly one hug, and it took all afternoon.',act:'dusts the ceiling out of politeness',re:'is handed things from high shelves'},
+loaf:{n:'Speed Loaf',hint:'Draw something long and low.',tag:'Built for speed. Uses it to reach the couch.',bio:'Speed Loaf is the fastest creature alive for four seconds. Then it is bread. It takes corners badly, naps well, and has been mistaken for a draft stopper at three separate parties.',act:'zooms past and lies down',re:'trips over it twice'},
+staticc:{n:'Static',hint:'Make the edge messy and spiky.',tag:'All edges. Hugs are available on request.',bio:'Static has had one coffee, in 2019, and it is still going. Socks cling to it. Radios sigh. It sends five texts instead of one and all five are the word "ok" in different moods.',act:'sets off the car alarm',re:'has every hair standing up'},
+manager:{n:'Middle Manager',hint:'Make the left match the right.',tag:'Perfectly balanced. Has a spreadsheet about it.',bio:'Middle Manager folds neatly in half and expects the same of you. It lines up the shoes by the door, then lines up the door. It once cried at a well-centered picture.',act:'straightens the rug',re:'gets straightened too'},
+wobbler:{n:'Wobbler',hint:'Put most of it up top.',tag:'Top heavy. Leaning into it, literally.',bio:'Wobbler has a huge head full of excellent ideas and two ankles that were not consulted. It wins every argument and then slowly falls over. It calls the floor "my other office."',act:'has a brilliant idea and tips over',re:'breaks its fall'},
+lump:{n:'Regular Gary',hint:'Just draw a normal, lopsided lump.',tag:'A lump. An honest one.',bio:'Regular Gary is fine, thanks. He brought a casserole. He remembers your birthday, your sofa measurements and the name of your first fish. No monster under any bed is better liked.',act:'puts the kettle on',re:'gets the good mug'}};
+const ID=Object.keys(M);
+const MOOD=['It runs warm and argues with toast.','It is cheerful before breakfast, which is a lot.','It eats salad, but only other people\u2019s.','It cries at car commercials and is proud of it.','It claims to be royalty. The paperwork is pending.','It flirts with vending machines. Successfully.'];
+const PACE=[[1,'You drew it in one single stroke, so it never changes its mind.'],[3,'A few strokes made it, so it thinks twice and then does the first thing.'],[8,'You kept adding bits, so it keeps adding bits to every story.'],[1e9,'You fussed over it for ages, so it now expects that from everyone.']];
+
+let cells=new Int8Array(G*G).fill(-1),hist=[],strokes=0,col=0,last=null,down=false,cur=null,friend=null,dex=[];
+try{dex=JSON.parse(localStorage.getItem('pixeltests-monster')||'[]').filter(i=>M[i])}catch(e){}
+const pad=$('pad'),px=pad.getContext('2d');
+function drawPad(){px.fillStyle='#f3f6ff';px.fillRect(0,0,384,384);px.fillStyle='#dfe7f8';for(let i=1;i<G;i++){px.fillRect(i*16,0,1,384);px.fillRect(0,i*16,384,1)}
+  let n=0;for(let i=0;i<G*G;i++)if(cells[i]>=0){n++;px.fillStyle=COL[cells[i]];px.fillRect(i%G*16,(i/G|0)*16,16,16)}
+  if(!n){ptext(px,'zzz',206,150,5,'#b9c8ec');ptext(px,'draw here',108,206,4,'#8fa2d0')}
+  $('wake').disabled=n<4;$('undo').disabled=!hist.length;$('clear').disabled=!n}
+function dot(x,y){for(let j=0;j<2;j++)for(let i=0;i<2;i++){const a=x+i,b=y+j;if(a>=0&&b>=0&&a<G&&b<G)cells[b*G+a]=col}}
+function at(e){const r=pad.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*G-1),Math.round((e.clientY-r.top)/r.height*G-1)]}
+function line(a,b){const n=Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]),1);for(let i=0;i<=n;i++)dot(Math.round(a[0]+(b[0]-a[0])*i/n),Math.round(a[1]+(b[1]-a[1])*i/n))}
+const snap=()=>{hist.push([cells.slice(),strokes]);if(hist.length>40)hist.shift()};
+pad.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;e.preventDefault();try{pad.setPointerCapture(e.pointerId)}catch(_){}snap();strokes++;down=true;last=at(e);dot(...last);drawPad()});
+pad.addEventListener('pointermove',e=>{if(!down||!e.isPrimary)return;for(const v of(e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e])){const p=at(v);line(last,p);last=p}drawPad()});
+['pointerup','pointercancel','lostpointercapture'].forEach(k=>pad.addEventListener(k,()=>down=false));
+COL.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.className='sw';b.style.background=c;b.setAttribute('aria-label',CN[i]);b.setAttribute('aria-pressed',i===0);b.onclick=()=>{col=i;[...$('sws').children].forEach((s,j)=>s.setAttribute('aria-pressed',i===j))};$('sws').append(b)});
+$('undo').onclick=()=>{const h=hist.pop();if(h){cells=h[0];strokes=h[1];drawPad()}};
+$('clear').onclick=()=>{snap();cells.fill(-1);strokes=0;drawPad()};
+$('auto').onclick=()=>{snap();cells.fill(-1);strokes=1+Math.random()*5|0;const keep=col;col=Math.random()*6|0;const k=Math.random()*6|0,R=()=>Math.random();
+  if(k===1){const q=5+R()*4;for(let a=0;a<64;a++)dot(Math.round(11+Math.cos(a/10)*q),Math.round(11+Math.sin(a/10)*q))}
+  else if(k===2){const h=8+R()*10|0;for(let y=0;y<h;y++)for(let x=0;x<3;x++)dot(9+x+(Math.sin(y/3)|0),20-y)}
+  else if(k===3){for(let x=2;x<20;x++)for(let y=0;y<4;y++)dot(x,15+y-(x>14?2:0))}
+  else if(k===4){for(let y=0;y<9;y++)for(let x=0;x<14-(y>4?6:0);x++)dot(4+x+(y>4?3:0),5+y*1.4|0);for(let y=17;y<21;y++)dot(10,y)}
+  else{let bs=2+R()*3|0;while(bs--){const cx=6+R()*11,cy=6+R()*11,rx=3+R()*5,ry=3+R()*5;for(let y=0;y<G;y++)for(let x=0;x<G;x++)if(((x-cx)/rx)**2+((y-cy)/ry)**2<1)cells[y*G+x]=col}}
+  col=keep;drawPad()};
+
+// read the blob: every number here is counted from the drawing
+function read(c){let n=0,x0=G,x1=0,y0=G,y1=0,sx=0,sy=0,per=0;const cc=[0,0,0,0,0,0],on=(x,y)=>x>=0&&y>=0&&x<G&&y<G&&c[y*G+x]>=0;
+  for(let y=0;y<G;y++)for(let x=0;x<G;x++)if(on(x,y)){n++;cc[c[y*G+x]]++;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);sx+=x;sy+=y;}
+  const w=x1-x0+1,h=y1-y0+1;
+  const flood=(seen,test,x,y,diag)=>{const q=[[x,y]];let k=0;seen.add(y*99+x);while(q.length){const[a,b]=q.pop();k++;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){if(!diag&&i&&j)continue;const p=a+i,r=b+j,z=r*99+p;if(test(p,r)&&!seen.has(z)){seen.add(z);q.push([p,r])}}}return k};
+  let s=new Set(),parts=0,bn=0,big=s;for(let y=0;y<G;y++)for(let x=0;x<G;x++)if(on(x,y)&&!s.has(y*99+x)){const q=new Set(),k=flood(q,on,x,y,1);q.forEach(z=>s.add(z));if(k>1)parts++;if(k>bn){bn=k;big=q}}
+  s=new Set();flood(s,(x,y)=>x>=0&&y>=0&&x<=G+1&&y<=G+1&&!on(x-1,y-1),0,0,0);
+  for(let y=0;y<G;y++)for(let x=0;x<G;x++)if(on(x,y))for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])if(s.has((y+1+b)*99+x+1+a))per++; // outer edge only, holes do not count as mess
+  let holes=0;for(let y=1;y<=G;y++)for(let x=1;x<=G;x++)if(!on(x-1,y-1)&&!s.has(y*99+x)){if(flood(s,(a,b)=>a>=1&&b>=1&&a<=G&&b<=G&&!on(a-1,b-1),x,y,0)>=1)holes++}
+  let m=0;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(on(x,y)&&on(x0+x1-x,y))m++;
+  const sym=m/n,rough=per/(2*(w+h)),top=(sy/n-y0+.5)/h;
+  let id='lump';
+  if(holes===1)id='loophole';else if(holes>1)id='swiss';else if(parts>2)id='committee';else if(parts===2)id='plusone';
+  else if(n<=26)id='crumb';else if(n>=G*G*.55)id='landlord';else if(h/w>=1.8)id='door';else if(w/h>=1.8)id='loaf';
+  else if(rough>=1.3)id='staticc';else if(top<=.42)id='wobbler';else if(sym>=.9)id='manager';
+  return{id,big,n,w,h,x0,y0,x1,y1,holes,parts:Math.max(1,parts),sym,rough,top,main:cc.indexOf(Math.max(...cc)),cols:cc.filter(v=>v).length}}
+
+const shade=(h,k)=>{const v=parseInt(h.slice(1),16);return'rgb('+[16,8,0].map(s=>Math.max(0,Math.min(255,((v>>s)&255)*k|0))).join()+')'};
+// background: a bedroom floor at night, drawn once
+const bg=document.createElement('canvas');bg.width=96;bg.height=104;(x=>{x.fillStyle='#22335c';x.fillRect(0,0,96,104);x.fillStyle='#263963';for(let i=0;i<96;i+=12)x.fillRect(i,0,6,76);
+  x.fillStyle='#0f1830';x.fillRect(8,8,30,34);x.fillStyle='#16264d';x.fillRect(10,10,26,30);x.fillStyle='#ffe58a';x.beginPath();for(let j=-5;j<6;j++)for(let i=-5;i<6;i++)if(i*i+j*j<28&&(i-3)**2+(j+2)**2>17)x.fillRect(24+i,22+j,1,1);x.fillStyle='#eaf1ff';[[13,14],[32,31],[14,33],[31,13]].forEach(p=>x.fillRect(...p,1,1));x.fillStyle='#3c4f80';x.fillRect(22,10,2,4);x.fillRect(22,36,2,4);x.fillRect(6,42,34,3);
+  x.fillStyle='#1b2a50';x.fillRect(0,74,96,3);x.fillStyle='#4a3350';x.fillRect(0,77,96,27);x.fillStyle='#432d49';for(let i=0;i<4;i++)x.fillRect(0,83+i*6,96,1);x.fillStyle='#593e5f';for(let i=0;i<9;i++)x.fillRect(i*17%96,79+i*7%24,7,1);
+  x.fillStyle='#2f7f88';for(let y=0;y<9;y++){const w=Math.round(38*Math.sqrt(1-((y-4)/5)**2));x.fillRect(48-w,85+y,w*2,1)}x.fillStyle='#3a97a0';for(let y=1;y<8;y++){const w=Math.round(33*Math.sqrt(1-((y-4)/5)**2));x.fillRect(48-w,85+y,w*2,1)}
+  x.fillStyle='#8a5a3c';x.fillRect(70,18,20,2);x.fillStyle='#d9573f';x.fillRect(72,8,3,10);x.fillStyle='#57c785';x.fillRect(76,10,4,8);x.fillStyle='#ffc93c';x.fillRect(81,7,3,11)})(bg.getContext('2d'));
+
+function eyesOf(c,r){ // sit the eyes on real body cells near the top of the widest part
+  const on=(x,y)=>x>=0&&y>=0&&x<G&&y<G&&r.big.has(y*99+x);let best=null;
+  for(let y=r.y0;y<=r.y1-1;y++)for(let x=r.x0;x<=r.x1;x++){for(const gap of[5,4,3,2]){let k=0;for(const d of[0,1])for(const e of[0,1]){k+=on(x+d,y+e);k+=on(x+gap+d,y+e)}
+    if(k<6)continue;const mid=x+gap/2+.5,s=k*3+gap*1.4-Math.abs(mid-(r.x0+r.x1)/2)*.9-Math.abs(y-(r.y0+r.h*.3))*1.1;if(!best||s>best.s)best={s,x,y,gap}}}
+  if(best)return best;const[z]=r.big;return{x:z%99,y:z/99|0,gap:2}}
+function legsOf(c,r){const b=[];for(let x=r.x0;x<=r.x1;x++){let y=-1;for(let j=G-1;j>=0;j--)if(c[j*G+x]>=0){y=j;break}if(y>=r.y1-Math.max(3,r.h*.35))b.push([x,y])}
+  if(b.length<2||Math.abs(b[b.length-1][0]+b[0][0]-r.x0-r.x1)>r.w*.6&&r.w>6){const low=x=>{for(let j=G-1;j>=0;j--)if(c[j*G+x]>=0)return[x,j]};const a=Math.min(r.x1,r.x0+1),d=Math.max(r.x0,r.x1-1);return[low(a)||[r.x0,r.y1],low(d)||[r.x1,r.y1]]}const i=b.length>5?1:0;return[b[i],b[b.length-1-i]]}
+function paint(x,o,t,pose){ // o={c,r,e,l}; x at 96x104
+  const{c,r,e,l}=o,S=2,wake=pose.wake;const air=pose.air||0,sq=pose.sq||0,step=pose.step||0;
+  const legH=Math.round(6*wake),gy=91-Math.round(air),ox=Math.round(48-(r.x0+r.x1+1)/2*S+(pose.dx||0)),Y=v=>Math.round(gy-legH-(r.y1+1-v)*S*(1-sq)),X=v=>ox+v*S;
+  x.drawImage(bg,0,0);x.fillStyle='rgba(12,20,45,.35)';const sw=Math.max(5,r.w*S*.5-air*.6|0);x.fillRect(48-sw+(pose.dx||0)|0,90,sw*2,2);
+  if(legH>0){x.fillStyle='#17203a';l.forEach(([lx,ly],i)=>{const up=(i?-step:step)>0?2:0,a=Y(ly+1),b=gy-up;x.fillRect(X(lx),a-1,2,Math.max(1,b-a+1));x.fillRect(X(lx)-(i?0:1),b-1,4,2)})}
+  // outline then body
+  const on=(a,b)=>a>=0&&b>=0&&a<G&&b<G&&c[b*G+a]>=0;const cell=(a,b)=>[X(a),Y(b),S,Math.max(1,Y(b+1)-Y(b))];
+  x.fillStyle='#17203a';for(let b=0;b<G;b++)for(let a=0;a<G;a++)if(on(a,b)){const q=cell(a,b);x.fillRect(q[0]-1,q[1]-1,q[2]+2,q[3]+2)}
+  for(let b=0;b<G;b++)for(let a=0;a<G;a++)if(on(a,b)){const q=cell(a,b),h=COL[c[b*G+a]];x.fillStyle=!on(a,b-1)?shade(h,1.25):!on(a,b+1)||!on(a+1,b)?shade(h,.78):h;x.fillRect(...q);if((a*7+b*13)%11===0&&on(a,b+1)&&on(a,b-1)){x.fillStyle=shade(h,.88);x.fillRect(q[0],q[1],1,1)}}
+  const blink=wake<.6||(!pose.wow&&(t%3.4)<.13),ex=[X(e.x),X(e.x+e.gap)],ey=Y(e.y);
+  ex.forEach((v,i)=>{x.fillStyle='#17203a';if(blink){x.fillRect(v,ey+2,4,1);return}const z=r.n<=26?3:4;x.fillRect(v-1,ey-1,z+2,z+2);x.fillStyle='#fff';x.fillRect(v,ey,z,z);x.fillStyle='#17203a';const k=pose.wow||z<4?1:Math.sin(t*.9)>.3?2:Math.sin(t*.9)<-.5?0:1;x.fillRect(v+k,ey+(pose.wow?0:1),2,pose.wow?2:2+(i?0:0))});
+  const mx=Math.round((ex[0]+ex[1]+4)/2),my=ey+(r.n<=26?5:7),fl=Math.floor((mx-ox)/S),fr=Math.floor((my+1-Y(0))/S);x.fillStyle=on(fl,fr)?'#17203a':'#eaf1ff';if(wake>=.6&&my<Y(r.y1+1)-1){if(pose.wow){x.fillRect(mx-2,my,4,4);x.fillStyle='#ff6b7d';x.fillRect(mx-1,my+2,2,1)}else{x.fillRect(mx-2,my,1,1);x.fillRect(mx-1,my+1,3,1);x.fillRect(mx+2,my,1,1)}}
+  if(wake<.6){ptext(x,'z',60+(t*6%6|0),30-(t*6%8|0),1,'#eaf1ff')}}
+const pose=(t,poke)=>{const wake=calm?1:Math.max(0,Math.min(1,(t-.9)/.35)),p={wake};if(!calm&&t<.9)p.dx=Math.sin(t*45)*(t>.4?1.4:0);
+  if(t>1.2&&!calm){const u=t-1.2;if(u<.55){p.air=Math.sin(u/.55*Math.PI)*16;p.wow=1}else{p.sq=Math.max(0,Math.sin(t*4))*.05;const w=t%7;if(w>3.6&&w<6.4){p.dx=Math.sin((w-3.6)/2.8*Math.PI*2)*9;p.step=Math.sin(t*16)}}}
+  if(poke>=0&&poke<.6){p.air=calm?0:Math.sin(poke/.6*Math.PI)*18;p.wow=1;p.dx=0;p.step=0}return p};
+let T0=0,poke=-9,raf=0;const sc=$('scene').getContext('2d');
+function tick(){if(!cur){raf=0;return}const t=(performance.now()-T0)/1e3;paint(sc,cur,t,pose(t,t-poke));raf=requestAnimationFrame(tick)}
+const POKES=['It jumped. It is pretending it meant to.','It will remember this, warmly.','It has filed that under "news".','Again? Again.','It squeaked. You both heard it.'];let pk=0;
+$('scene').onclick=()=>{poke=(performance.now()-T0)/1e3;$('tap').textContent=POKES[pk++%POKES.length]};
+
+function wakeUp(){const r=read(cells);cur={c:cells.slice(),r,e:eyesOf(cells,r),l:legsOf(cells,r)};const m=M[r.id];
+  if(!dex.includes(r.id)){dex.push(r.id);try{localStorage.setItem('pixeltests-monster',JSON.stringify(dex))}catch(e){}}
+  head($('name'),m.n.toUpperCase(),pw(m.n.toUpperCase())*5>Math.min(408,innerWidth-32)?4:5,COL[r.main]);$('tag').textContent=m.tag;$('bio').textContent=m.bio;
+  $('extra').textContent=MOOD[r.main]+' '+PACE.find(p=>Math.max(1,strokes)<=p[0])[1]+(r.cols>3?' It wears '+r.cols+' colors because it could not choose.':'');
+  const S=[['Size',r.n/(G*G),r.n+' squares'],['Mess',Math.min(1,(r.rough-.9)/1.1),r.rough<1.05?'tidy':r.rough<1.4?'ruffled':'feral'],['Balance',r.sym,Math.round(r.sym*100)+'% even']];cur.S=S;
+  $('stats').innerHTML=S.map(s=>`<div class="stat"><span>${s[0]}</span><i><b style="width:${Math.max(3,Math.round(s[1]*100))}%"></b></i><span>${s[2]}</span></div>`).join('');
+  $('x').href='https://twitter.com/intent/tweet?text='+encodeURIComponent('I scribbled a blob and woke up '+m.n+'. '+m.tag+' What will yours be?')+'&url='+encodeURIComponent(link());
+  $('draw').hidden=true;$('res').hidden=false;$('say2').textContent='';$('tap').textContent='Tap it. It has opinions about that.';T0=performance.now();poke=-9;if(!raf)tick();showDex();duo();scrollTo(0,0);if(location.hash!=='#awake')history.pushState({a:1},'','#awake')}
+const link=()=>location.origin+location.pathname+'?m='+cur.r.id;
+$('wake').onclick=wakeUp;
+function back(){cur=null;$('res').hidden=true;$('draw').hidden=false;drawPad();scrollTo(0,0)}
+$('again').onclick=()=>{cells.fill(-1);hist=[];strokes=0;if(location.hash==='#awake')history.back();else back()};
+addEventListener('popstate',()=>{if(location.hash!=='#awake')back();else if($('wake').disabled)history.replaceState(null,'',location.pathname+location.search);else wakeUp()});
+function showDex(){head($('dexh'),dex.length+' OF 12 AWAKE',2);$('dex').innerHTML=ID.map(i=>dex.includes(i)?`<li class="got"><b>${M[i].n}</b>${M[i].tag}</li>`:`<li><b>Asleep</b>${M[i].hint}</li>`).join('')}
+$('fr').innerHTML='<option value="">Pick a monster</option>'+ID.map(i=>`<option value="${i}">${M[i].n}</option>`).join('');
+function duo(){const f=$('fr').value,d=$('duo');d.hidden=!f||!cur;if(d.hidden)return;const a=M[cur.r.id],b=M[f];
+  d.textContent=cur.r.id===f?`Two of ${a.n}. First one ${a.act}, then the other ${a.act}. Neither will admit who started it.`:`${a.n} ${a.act}. ${b.n} ${b.re}. Then ${b.n} ${b.act}, and ${a.n} ${a.re}. They are best friends by midnight.`}
+$('fr').onchange=duo;
+// 1080x1920 card
+function card(){const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d'),s=document.createElement('canvas');s.width=96;s.height=104;paint(s.getContext('2d'),cur,1.9,{wake:1});
+  const m=M[cur.r.id];x.fillStyle='#17233f';x.fillRect(0,0,1080,1920);x.imageSmoothingEnabled=false;
+  const mid=(t,y,k,cl)=>{const L=wrap(t,Math.floor(960/k));L.forEach((l,i)=>ptext(x,l,Math.round((1080-pw(l)*k)/2),y+i*11*k,k,cl));return y+L.length*11*k};
+  mid('I scribbled a blob. It woke up.',150,6,'#a9b8dc');x.drawImage(s,16,32,64,70,108,210,864,945);
+  const big=pw(m.n.toUpperCase())*14<=960?14:11;let y=mid(m.n.toUpperCase(),1190,big,COL[cur.r.main]);y=mid(m.tag,y+4,6,'#ffe58a')+24;
+  cur.S.forEach((q,i)=>{const Y=y+i*48;ptext(x,q[0],130,Y,4,'#eaf1ff');x.fillStyle='#0f1830';x.fillRect(330,Y,380,28);x.fillStyle='#ffe58a';x.fillRect(330,Y,Math.max(12,380*Math.min(1,q[1])),28);ptext(x,q[2],740,Y,4,'#a9b8dc')});
+  mid('What will your blob be?',1712,6,'#eaf1ff');mid('ctmimitti.github.io/pixel-tests/monster',1794,4,'#a9b8dc');mid('mimitti 2026',1846,3,'#6f82b5');return c}
+const blob=()=>new Promise(r=>card().toBlob(r,'image/png'));
+function dl(b){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='my-monster.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)}
+$('save').onclick=async()=>{const b=await blob();const f=new File([b],'my-monster.png',{type:'image/png'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}dl(b);$('say2').textContent='Card saved to your downloads.'};
+$('share').onclick=async()=>{const t='I scribbled a blob and woke up '+M[cur.r.id].n+'. Draw yours:';if(navigator.share){try{await navigator.share({text:t,url:link()});return}catch(e){if(e.name==='AbortError')return}}try{await navigator.clipboard.writeText(t+' '+link());$('say2').textContent='Link copied. Paste it to a friend.'}catch(e){$('say2').textContent=link()}};
+friend=new URLSearchParams(location.search).get('m');if(M[friend]){$('fr').value=friend;$('intro').textContent='Your friend scribbled a blob and woke up '+M[friend].n+'. Your turn. Any blob, no talent needed.'}
+document.querySelectorAll('[data-t]').forEach(h=>head(h,h.dataset.t,+h.dataset.s||4,h.dataset.s?'':'#ffe58a'));
+if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+drawPad();showDex();
+</script></body></html>
