@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hatch Your Pixel Guardian</title>
+<meta name="description" content="Pick an egg, make six choices, and see which of 12 pixel guardians hatches for you. One minute, no sign-up.">
+<meta property="og:title" content="Hatch Your Pixel Guardian">
+<meta property="og:description" content="Pick an egg. Survive the forest. See what hatches.">
+<meta property="og:image" content="https://ctmimitti.github.io/pixel-tests/guardian/og.png">
+<meta property="og:url" content="https://ctmimitti.github.io/pixel-tests/guardian/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#14122b;--panel:#211d45;--line:#3d3674;--ink:#f5efe0;--dim:#bdb4dc;--gold:#ffd166}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 ui-monospace,Menlo,Consolas,monospace}
+main{max-width:520px;margin:auto;padding:20px 16px 32px}
+h1{font-size:28px;line-height:1.15;margin:16px 0 8px;text-wrap:balance}
+h2{font-size:20px;line-height:1.3;margin:16px 0 12px;text-wrap:balance}
+h1:focus,h2:focus{outline:none}
+p{margin:8px 0}
+canvas{display:block;image-rendering:pixelated;max-width:100%}
+#scene{width:100%;aspect-ratio:16/10;background:#0c0a1e;border:3px solid var(--line)}
+button,.btn{display:block;width:100%;min-height:52px;margin:10px 0;padding:12px 14px;font:inherit;text-align:left;color:var(--ink);background:var(--panel);border:3px solid var(--line);cursor:pointer;text-decoration:none}
+button:hover,.btn:hover{border-color:var(--gold)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.main{background:var(--gold);color:#241a05;border-color:#fff1c4;font-weight:700;text-align:center}
+.eggs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.eggs button{padding:10px 4px;text-align:center;margin:8px 0}
+.eggs canvas{width:72px;margin:0 auto 6px}
+.steps{display:flex;gap:6px;margin:12px 0}
+.steps i{flex:1;height:8px;background:var(--line)}
+.steps i.on{background:var(--gold)}
+.hero{background:var(--panel);border:3px solid var(--line);padding:18px 16px;text-align:center}
+.hero canvas{width:224px;margin:0 auto}
+.hero h1{margin:10px 0 4px}
+.tag{color:var(--gold)}
+ul{padding:0;margin:16px 0;list-style:none}
+li{padding:10px 0;border-top:2px solid var(--line)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:16px 0}
+dt{color:var(--dim)}dd{margin:0}
+.duo{border:3px solid var(--gold);padding:14px;margin:16px 0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row button,.row .btn{margin:0;text-align:center}
+.dex{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0}
+.dex canvas{width:100%;background:var(--panel)}
+.dim,footer{color:var(--dim);font-size:14px}
+footer{margin-top:28px;border-top:2px solid var(--line);padding-top:12px}
+footer a{color:var(--gold)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script id="core">
+// Traits, in question order: social, bold, planner, kind, night, keeper
+const G=[
+{id:'moon-fox',name:'Moon Fox',c:[0,1,1,0,1,0],tag:"Has a plan. Won't say what it is.",say:["You leave parties without saying goodbye, and people notice 40 minutes later.","You already know the answer. You're waiting to see who gets it wrong.","Someone once asked what you were thinking. They're still waiting."],up:'Vanishing politely',down:'Group calls',w:['Moonlit','Disappearing Act']},
+{id:'moss-bear',name:'Moss Bear',c:[0,0,0,1,0,1],tag:'A warm blanket with opinions about soup.',say:["You have a favorite mug, and everyone knows not to touch it.","You say \"I'm not hungry\" and then eat half of theirs.","You still have the ticket from a movie you didn't even like."],up:'Hugs that restart the day',down:'Anything before 11 a.m.',w:['Mossy','Group Hug']},
+{id:'storm-owl',name:'Storm Owl',c:[0,0,1,0,1,1],tag:'Reads the terms and conditions. For fun.',say:["You have a folder inside a folder called \"misc\".","You once corrected a menu. Silently. With your own pen.","It's 2 a.m. and you're learning how lighthouses work."],up:'Remembers exactly who said that',down:'Being told to "just relax"',w:['Thundering','Fact Check']},
+{id:'ember-cat',name:'Ember Cat',c:[0,1,0,0,1,1],tag:'Chaos, but with good taste.',say:["You start at midnight and it somehow turns out great.","You have 14 hobbies and the equipment for 15.","You type \"lol\" with a completely straight face."],up:'Looking calm while on fire',down:'Step two of anything',w:['Flaming','Last-Minute Save']},
+{id:'tide-otter',name:'Tide Otter',c:[1,0,0,1,0,1],tag:"Everybody's favorite person to sit next to.",say:["You've sent someone a photo of a dog you saw from a bus.","You carry snacks. Nobody asked. Everybody's grateful.","You keep every birthday card, even the one from the dentist."],up:'Making friends in a queue',down:'Choosing a restaurant',w:['Splashy','Snack Attack']},
+{id:'crystal-deer',name:'Crystal Deer',c:[0,0,1,1,0,0],tag:'Quiet, kind, and ten minutes early.',say:["You rehearse your coffee order in line.","You water other people's plants when you visit.","You gave away your good umbrella and said you had two."],up:'Noticing when someone goes quiet',down:'Very loud hand dryers',w:['Sparkling','Quiet Rescue']},
+{id:'cloud-sheep',name:'Cloud Sheep',c:[1,0,0,1,1,0],tag:'Awake at 3 a.m. for no reason at all.',say:["You say \"five more minutes\" and mean an hour and a half.","Half the group chat is you, sending one word at a time.","You cried at an ad for a phone plan."],up:'Making any room softer',down:'Alarms. All of them.',w:['Fluffy','Nap Beam']},
+{id:'star-rabbit',name:'Star Rabbit',c:[1,1,0,1,0,0],tag:'Said yes before hearing the question.',say:["You're already putting your shoes on.","You wave back at people who weren't waving at you.","You tell one story by starting three others."],up:'Instant enthusiasm',down:'Loading screens',w:['Shooting-Star','High Five']},
+{id:'lantern-turtle',name:'Lantern Turtle',c:[1,0,1,1,1,1],tag:'Slow to start. Impossible to stop.',say:["You're the one who actually has a charger.","You've been working on a nice text since Tuesday. It'll be perfect.","Your leftovers are labeled. With dates."],up:'Getting everybody home',down:'Surprise parties',w:['Glowing','Safe Ride Home']},
+{id:'puddle-frog',name:'Puddle Frog',c:[1,1,0,0,0,0],tag:'No filter. No umbrella. No problem.',say:["You said what everyone was thinking. Out loud. In the elevator.","Your socks don't match, and only one of them was a choice.","You jump in first and ask what the problem was later."],up:'Honesty at high speed',down:'Keeping a surprise secret',w:['Soggy','Truth Bomb']},
+{id:'acorn-raccoon',name:'Acorn Raccoon',c:[1,1,0,0,1,1],tag:"Found it on the street. It's an heirloom now.",say:["You know which bakery gives away bread at closing time.","There is a spoon in your bag. Nobody knows why.","Your best ideas begin with \"okay, don't tell anyone.\""],up:'Turning junk into treasure',down:'Locked drawers',w:['Midnight','Treasure Heist']},
+{id:'pocket-dragon',name:'Pocket Dragon',c:[1,1,1,0,0,1],tag:'Small. In charge.',say:["You made a spreadsheet for a picnic, and it was the best picnic.","You say \"no rush\" and check back after six minutes.","You remember who borrowed your pen. In fourth grade."],up:'Getting everyone out the door',down:'Being called cute',w:['Tiny','Fire Drill']}];
+const EGGS=[{name:'Mossy',like:['moss-bear','tide-otter','crystal-deer','puddle-frog']},{name:'Midnight',like:['moon-fox','storm-owl','cloud-sheep','lantern-turtle']},{name:'Ember',like:['ember-cat','star-rabbit','acorn-raccoon','pocket-dragon']}];
+const Q=[
+['The path splits in two.','Left. I can hear people laughing.','Right. Nobody is there. Perfect.'],
+['The bridge is missing a plank.','Run and jump. Think later.','Test every plank with one foot.'],
+['It starts to pour.','I packed a raincoat. And a spare.','I put a giant leaf on my head.'],
+['A ghost asks if its new haircut looks good. It does not.','"It really suits you."','"Oh no. Who did this to you?"'],
+["The egg can't sleep.",'Stay up and show it the stars.','Eyes shut. We leave at sunrise.'],
+['You find a shiny, useless rock.','It lives in my pocket now.','Put it back. It looked happy there.']];
+const diff=(a,b)=>a.reduce((n,x,i)=>n+(x!==b[i]),0);
+// Closest guardian to the six answers; the egg pulls like one and a half answers.
+const hatch=(egg,a)=>G.reduce((best,g)=>{const d=diff(g.c,a)-(EGGS[egg].like.includes(g.id)?1.5:0);return d<best.d?{d,g}:best},{d:99}).g;
+const paths=()=>{const n={};for(let e=0;e<3;e++)for(let i=0;i<64;i++){const g=hatch(e,[0,1,2,3,4,5].map(b=>i>>b&1));n[g.id]=(n[g.id]||0)+1}return n};
+const duo=(a,b)=>{const [x,y]=G.indexOf(a)<=G.indexOf(b)?[a,b]:[b,a],d=diff(a.c,b.c);return{move:x.w[0]+' '+y.w[1],line:d===0?'Two of the same. Somebody hide the snacks.':d<3?"You finish each other's sentences. Loudly.":d<4?'One packs the bag. The other forgets it on the train.':'You disagree on everything, and somehow it works.'}};
+</script>
+<script>
+const app=document.getElementById('app'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LINK='https://ctmimitti.github.io/pixel-tests/guardian/';
+const friend=G.find(g=>g.id===new URLSearchParams(location.search).get('r'));
+let egg=0,ans=[],raf=0;
+
+/* ---------- pixel art: 32x32 grid, mirrored left to right, outlined automatically ---------- */
+const EGGC=[['#7fae5a','#b9d987','#4e7a3c'],['#4d4a9e','#8f8be0','#ffd166'],['#d9573f','#ffa25c','#ffe08a']];
+function grid(draw){
+  const p=new Map(),set=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&x<32&&y>=0&&y<32)p.set(y*32+x,c)};
+  const e=(cx,cy,rx,ry,c)=>{for(let y=0;y<32;y++)for(let x=0;x<32;x++)if(((x-cx)/rx)**2+((y-cy)/ry)**2<=1){set(x,y,c);set(31-x,y,c)}};
+  const r=(x,y,w,h,c)=>{for(let i=0;i<w;i++)for(let j=0;j<h;j++){set(x+i,y+j,c);set(31-x-i,y+j,c)}};
+  const t=(cx,y,h,w,c,lean=0)=>{for(let j=0;j<h;j++){const k=w*(j+1)/h/2;for(let x=-k;x<k;x++){set(cx+x+lean*(h-j)/h,y+j,c);set(31-(cx+x+lean*(h-j)/h),y+j,c)}}};
+  const one=(x,y,c)=>set(x,y,c);
+  draw({e,r,t,one});
+  const o=new Map(p);
+  for(const k of p.keys()){const x=k%32,y=k>>5;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b;if(X>=0&&X<32&&Y>=0&&Y<32&&!p.has(Y*32+X))o.set(Y*32+X,'#0b0918')}}
+  return o;
+}
+function paint(ctx,px,x,y,s,shade){for(const[k,c]of px){ctx.fillStyle=shade||c;ctx.fillRect(x+(k%32)*s,y+(k>>5)*s,s,s)}}
+const eggPx=(i,crack=0)=>grid(({e,r,one})=>{const[a,b,c]=EGGC[i];e(15.5,17,9,12,a);for(const[x,y]of[[10,10],[11,10],[9,11],[10,11],[9,12],[8,13],[9,13],[8,14]])one(x,y,b);e(9,20,1.6,1.6,c);e(13,25,1.6,1.6,c);r(14,8,1,1,c);
+  const line=[[16,13],[17,14],[16,15],[15,16],[16,17],[17,18],[18,17],[19,18],[20,19],[14,17],[13,18],[12,17],[11,18],[21,18],[22,19],[10,19],[9,18],[8,19]];
+  line.slice(0,crack*3).forEach(([x,y])=>{one(x,y,'#0b0918')})});
+const base=(k,body,light,feet)=>{k.e(15.5,25,7,5.6,body);k.e(15.5,26,4,4,light);k.e(11.5,30,2.4,1.4,feet||body);k.e(15.5,14,10,8,body)};
+const face=(k,light,eye='#17132b',nose='#17132b')=>{k.e(15.5,17.6,4,2.8,light);k.r(9,13,2,3,eye);k.one(9,13,'#fff');k.one(21,13,'#fff');k.r(15,16,1,2,nose);k.r(14,18,1,1,nose);k.r(13,17,1,1,nose);k.r(6,17,2,1,'#ff9aa8')};
+const ART={
+'moon-fox':k=>{k.e(25,24,4,6,'#8f8be0');k.e(26,19,2,2,'#f5efe0');k.t(8,0,9,8,'#6d69c9',-1);k.t(8,3,5,4,'#2c2860',-1);base(k,'#6d69c9','#f5efe0','#2c2860');k.e(8,18,4,3,'#f5efe0');face(k,'#f5efe0');k.r(15,7,1,4,'#ffd166');k.r(14,8,1,2,'#ffd166')},
+'moss-bear':k=>{k.e(7,6,3.2,3.2,'#8a6a45');k.e(7,6,1.4,1.4,'#e5c79a');base(k,'#8a6a45','#e5c79a');face(k,'#e5c79a');k.e(11,6,4,1.8,'#7fae5a');k.e(15.5,5,5,2,'#a5cf6e');k.r(12,3,1,1,'#ffd1dc')},
+'storm-owl':k=>{k.t(7,2,6,5,'#3f6a8f',-1);k.e(8,25,2.6,5,'#2c4d6b');base(k,'#3f6a8f','#d7e7f2','#ffb347');k.e(8,25,2.4,4.6,'#2c4d6b');k.e(10.5,14,4.2,4.4,'#f5efe0');k.r(9,13,3,3,'#17132b');k.r(9,13,1,1,'#fff');k.r(15,16,1,3,'#ffb347');k.r(14,16,1,1,'#ffb347');k.r(13,24,1,1,'#3f6a8f');k.r(15,26,1,1,'#3f6a8f');k.r(15,6,1,3,'#ffe45c');k.r(14,8,1,1,'#ffe45c')},
+'ember-cat':k=>{k.t(8,2,7,7,'#3a3140',0);k.t(8,4,4,3,'#ff6b57',0);base(k,'#3a3140','#574a60');face(k,'#574a60','#ffd166','#ff9aa8');k.r(10,13,1,3,'#17132b');k.r(15,6,1,3,'#ff6b57');k.r(12,7,1,2,'#ff6b57');for(let j=0;j<8;j++)for(let i=0;i<3+(j>3?1:0);i++)k.one(25+i+(j%3===0?1:0),18+j,j<3?'#ffe08a':j<5?'#ff9f43':'#ff6b57')},
+'tide-otter':k=>{k.e(6,11,2.2,2.2,'#7d5a44');base(k,'#7d5a44','#ecd6b4');k.e(15.5,17,7,4.4,'#ecd6b4');face(k,'#fff3da');k.r(5,18,2,1,'#ecd6b4');k.e(15.5,25,3,2.6,'#58a6ff');k.r(14,24,1,3,'#cfe6ff');k.e(10.5,25,1.8,1.6,'#64452f')},
+'crystal-deer':k=>{k.r(8,1,1,7,'#9fe7ff');k.r(6,2,2,1,'#9fe7ff');k.r(5,0,1,3,'#d8f7ff');k.r(9,3,2,1,'#9fe7ff');k.r(11,1,1,3,'#d8f7ff');k.e(4,11,3,1.8,'#c79a6b');base(k,'#c79a6b','#fff3da','#5b3d28');face(k,'#fff3da');k.r(12,9,1,1,'#fff3da');k.r(10,8,1,1,'#fff3da');k.r(15,7,1,3,'#9fe7ff');k.r(9,24,1,1,'#fff3da')},
+'cloud-sheep':k=>{for(const[x,y]of[[8,8],[12,5],[15.5,4],[5.5,13],[7,18]])k.e(x,y,4,3.6,'#f7f3ff');k.e(15.5,25,9,5.6,'#f7f3ff');k.e(11.5,30,2,1.4,'#4a4263');k.e(15.5,14,7.4,7,'#4a4263');k.e(5,14,3,1.6,'#4a4263');k.e(15.5,7,6,2.6,'#dcd3f5');k.r(10,13,3,1,'#f7f3ff');k.r(11,14,1,1,'#f7f3ff');k.r(15,17,1,1,'#ff9aa8');k.r(9,16,2,1,'#ff9aa8');k.r(10,25,2,1,'#dcd3f5')},
+'star-rabbit':k=>{k.e(10.5,4.5,2.6,6,'#ffe3ec');k.e(10.5,5,1.1,4,'#ff9ab5');base(k,'#ffe3ec','#fff');face(k,'#fff','#8a2f5a','#ff6b8f');k.r(15,7,1,3,'#ffd166');k.r(14,8,1,1,'#ffd166');k.r(15,19,1,1,'#fff')},
+'lantern-turtle':k=>{k.e(15.5,20,14,10,'#8a5a3c');k.e(15.5,20,12.6,8.8,'#3f7a5b');k.r(4,17,3,3,'#ffd166');k.r(3,22,3,3,'#ffd166');k.r(6,26,2,2,'#ffd166');k.r(6,12,2,2,'#ffd166');k.e(15.5,26,5.4,4.4,'#9ccf7f');k.e(15.5,26.5,3.2,3.2,'#e9f5c9');k.e(8,29.5,3,1.6,'#9ccf7f');k.e(15.5,14.5,8,7,'#9ccf7f');face(k,'#c5e6a6');k.r(12,9,2,1,'#6fae5e');k.r(15,2,1,1,'#8a6a45');k.e(15.5,5.6,2.4,2.4,'#ffd166');k.r(15,5,1,1,'#fff7d6')},
+'puddle-frog':k=>{k.e(8.5,6.5,4,4,'#5fc27e');base(k,'#5fc27e','#e6f7c8','#3e9a5d');k.e(8.5,6.5,2.8,2.8,'#fff');k.r(8,5,2,3,'#17132b');k.r(8,5,1,1,'#fff');k.r(9,17,7,1,'#1f5c38');k.r(8,16,1,1,'#1f5c38');k.r(6,15,2,1,'#ff9aa8');k.r(14,13,1,1,'#1f5c38');k.r(12,11,1,1,'#3e9a5d');k.e(6,29,3,1.6,'#3e9a5d')},
+'acorn-raccoon':k=>{for(let j=0;j<9;j++)for(let i=0;i<5;i++)k.one(24+i,18+j,j%4<2?'#8c8a99':'#3a3748');k.e(7,6,3,3.4,'#8c8a99');k.e(7,6.6,1.4,1.8,'#3a3748');base(k,'#8c8a99','#dedce6');k.e(9.5,14,4.6,2.8,'#3a3748');face(k,'#f5f3fa','#ffd166');k.r(10,14,1,2,'#17132b');k.e(15.5,24,2.6,3,'#c98a4b');k.e(15.5,21.6,3.2,1.4,'#6d4527');k.r(15,20,1,1,'#6d4527')},
+'pocket-dragon':k=>{k.t(4,17,9,8,'#8e2f4f',-2);k.t(9,0,7,4,'#ffe08a',-1);base(k,'#d9476a','#ffd9a0');face(k,'#f08aa0','#17132b','#7a1f3a');k.r(15,3,1,4,'#ffb347');k.r(14,5,1,2,'#ffb347');k.r(12,18,1,2,'#fff');k.r(13,25,3,1,'#f0b070');k.r(13,27,3,1,'#f0b070')}};
+const cache={},px=id=>cache[id]||(cache[id]=grid(ART[id]));
+function sprite(p,shade){const c=document.createElement('canvas');c.width=c.height=32;paint(c.getContext('2d'),p,0,0,1,shade);c.setAttribute('aria-hidden','true');return c}
+
+/* ---------- forest scene, 160x100 ---------- */
+function scene(cv,step){
+  cv.width=160;cv.height=100;const x=cv.getContext('2d'),R=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a|0,b|0,w,h)},E=eggPx(egg,step);
+  const night=step/5,skies=[['#3b2f6b','#57418a','#8a5a92'],['#2c2560','#44357c','#6b4a8a'],['#1b2347','#26305c','#34406e'],['#1d1a45','#2c265c','#413672'],['#0d0c26','#15133a','#221e50'],['#15122f','#241c48','#44305f']][Math.min(step,5)];
+  const draw=t=>{
+    skies.forEach((c,i)=>R(0,i*24,160,28,c));
+    for(let i=0;i<34;i++){const a=i*53%160,b=i*29%50;if(night>.5||i%4===0)R(a,b,1,1,(i+(t/500|0))%5?'#bdb4dc':'#fff')}
+    if(step>=3){R(124,10,12,12,'#fff3c4');R(122,12,16,8,'#fff3c4');R(130,12,4,3,'#e6d79a')}
+    for(let i=0;i<9;i++){const a=i*20-6,h=34+(i*17%19);R(a+6,72-h/2,4,h/2+4,'#15112e');for(let j=0;j<5;j++)R(a+8-j*2-2,70-h+j*7,j*4+4,8,'#1c1a40')}
+    R(0,72,160,28,'#2b3a3a');R(0,72,160,2,'#4e7a5a');for(let i=0;i<20;i++)R(i*37%160,78+i*7%18,3,1,'#3d5650');
+    if(step===0){R(96,74,8,26,'#8a6a52');R(100,72,40,7,'#8a6a52');R(54,74,8,26,'#8a6a52');R(18,72,40,7,'#8a6a52');R(78,52,3,24,'#6d4527');R(66,54,13,6,'#c98a4b');R(80,61,13,6,'#c98a4b');for(let i=0;i<3;i++)R(14+i*8,30+Math.sin(t/300+i)*2,3,3,'#ffd166')}
+    if(step===1){R(92,72,68,28,'#1d3a63');for(let i=0;i<6;i++)R(94+i*11,84+(i%2)*6+Math.sin(t/400+i),7,1,'#58a6ff');for(let i=0;i<7;i++)if(i!==3)R(90+i*10,70,8,4,'#c98a4b')}
+    if(step===2){for(let i=0;i<46;i++)R(i*31%160,(i*47+t/6)%100,1,5,'#8fb8ff');}
+    if(step===3){const y=36+Math.sin(t/450)*3;R(106,y+4,22,28,'#eef0ff');R(109,y,16,6,'#eef0ff');for(let i=0;i<4;i++)R(106+i*6,y+32,4,3,'#eef0ff');R(111,y+11,3,4,'#17132b');R(120,y+11,3,4,'#17132b');R(115,y+18,5,2,'#17132b');for(const[a,b,h]of[[104,-4,7],[109,-8,9],[115,-3,4],[119,-10,11],[126,-2,8]])R(a,y+b,3,h,'#ff9aa8')}
+    if(step===4){for(let i=0;i<7;i++)R([20,34,50,66,84,98,110][i],[20,12,22,14,26,16,30][i],2,2,'#ffd166');R(108,82,20,5,'#6d4527');R(112,72+Math.sin(t/120),12,10,'#ff9f43');R(115,76+Math.sin(t/90),6,6,'#ffe08a')}
+    if(step===5){R(108,84,18,8,'#9fe7ff');R(111,80,11,5,'#d8f7ff');const k=(t/250|0)%4;R(126,76-k,1,5,'#fff');R(124,78-k,5,1,'#fff')}
+    const hop=calm?0:Math.abs(Math.sin(t/260))*3,sway=calm?0:Math.sin(t/130)*(step>3?1:0);
+    R(35,90,24,2,'#1a2626');paint(x,E,31+sway,64-hop,1);
+  };
+  cancelAnimationFrame(raf);const t0=performance.now(),loop=t=>{if(!cv.isConnected)return;draw(t);if(!calm&&t-t0<5000)raf=requestAnimationFrame(loop)};loop(0);
+}
+
+/* ---------- screens ---------- */
+const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n};
+function show(...kids){app.replaceChildren(...kids,el('footer',{},el('p',{textContent:'For fun only. Your answers and your collection stay on this device. Shared links include only your result.'}),el('p',{},'Made with code and AI tools. © 2026 mimitti · ',el('a',{href:'../',textContent:'More pixel tests'}))));scrollTo(0,0)}
+function focusHead(){const h=app.querySelector('h1,h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+
+function start(){
+  ans=[];const cv=el('canvas',{id:'scene'});cv.setAttribute('role','img');cv.setAttribute('aria-label','A pixel egg standing in a forest at dusk');
+  show(cv,el('h1',{textContent:'Hatch your pixel guardian'}),
+    el('p',{textContent:friend?`Your friend hatched the ${friend.name}. What's in yours?`:'One egg. Six choices. Twelve possible guardians.'}),
+    el('h2',{textContent:'Pick an egg to begin'}),
+    el('div',{className:'eggs'},...EGGS.map((e,i)=>el('button',{onclick:()=>{egg=i;step(0)}},sprite(eggPx(i)),e.name))));
+  scene(cv,0);
+}
+function step(i){history.pushState({i,egg,ans:[...ans]},'');ask(i)}
+onpopstate=e=>{const s=e.state;if(!s){start();focusHead()}else{egg=s.egg;ans=[...s.ans];s.g?result(G.find(g=>g.id===s.g)):ask(s.i)}};
+function ask(i){
+  const cv=el('canvas',{id:'scene'});cv.setAttribute('aria-hidden','true');
+  const steps=el('div',{className:'steps'},...Q.map((_,j)=>el('i',{className:j<=i?'on':''})));steps.setAttribute('role','img');steps.setAttribute('aria-label',`Fork ${i+1} of ${Q.length}`);
+  show(cv,steps,el('h2',{textContent:Q[i][0]}),...[1,2].map(k=>el('button',{textContent:Q[i][k],onclick:()=>{ans[i]=2-k;i<5?step(i+1):hatching()}})));
+  scene(cv,i);focusHead();
+}
+function hatching(){
+  const cv=el('canvas',{id:'scene',width:160,height:100});cv.setAttribute('aria-hidden','true');show(cv,el('h2',{textContent:"It's hatching!"}));focusHead();
+  const g=hatch(egg,ans),x=cv.getContext('2d'),t0=performance.now();const done=()=>{history.pushState({g:g.id,egg,ans:[...ans]},'');result(g)};if(calm)return done();
+  const f=t=>{if(!cv.isConnected)return;const k=(t-t0)/2200;x.fillStyle='#0d0c26';x.fillRect(0,0,160,100);
+    if(k<.75){const s=Math.sin(t/28)*k*5;paint(x,eggPx(egg,Math.min(6,1+k*8|0)),48+s,18,2)}
+    else{x.fillStyle='#ffd166';for(let i=0;i<16;i++){const a=i/16*6.283,r=(k-.75)*300;x.fillRect(80+Math.cos(a)*r|0,50+Math.sin(a)*r|0,4,4)}paint(x,px(g.id),48,18,2,k<.86?'#fff':'')}
+    k<1?requestAnimationFrame(f):done()};requestAnimationFrame(f);
+}
+const found=new Set();try{for(const id of JSON.parse(localStorage.getItem('pixel-guardians'))||[])if(G.some(g=>g.id===id))found.add(id)}catch{}
+function seen(id){found.add(id);try{localStorage.setItem('pixel-guardians',JSON.stringify([...found]))}catch{}return [...found]}
+function result(g){
+  const n=paths()[g.id],have=seen(g.id),url=LINK+'?r='+g.id,text=`I hatched the ${g.name}. "${g.tag}" What's in your egg?`;
+  const dex=el('div',{className:'dex'},...G.map(o=>{const c=sprite(px(o.id),have.includes(o.id)?'':'#3d3674');c.removeAttribute('aria-hidden');c.setAttribute('role','img');c.setAttribute('aria-label',have.includes(o.id)?o.name:'Not found yet');return c}));
+  const note=el('p',{className:'dim'});note.setAttribute('role','status');
+  let file;card(g,n).toBlob(b=>{if(b)file=new File([b],g.id+'.png',{type:'image/png'})}); // made before the tap: Safari drops share permission if we wait
+  const save=el('button',{className:'main',textContent:'Save or share my card',onclick:async()=>{
+    if(!file){note.textContent='The card is still being drawn. Try again in a second.';return}
+    if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],text:text+' '+url});return}catch(e){if(e.name==='AbortError')return}}
+    const a=el('a',{href:URL.createObjectURL(file),download:file.name});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);note.textContent='Check your downloads for the card.'}});
+  const copy=el('button',{textContent:'Copy link',onclick:async()=>{try{await navigator.clipboard.writeText(url);note.textContent='Link copied. Send it to a friend to see your team move.'}catch{note.textContent=url}}});
+  const kids=[el('section',{className:'hero'},el('div',{className:'dim',textContent:'You hatched the'}),sprite(px(g.id)),el('h1',{textContent:g.name}),el('div',{className:'tag',textContent:g.tag}))];
+  if(friend){const d=duo(g,friend);kids.push(el('section',{className:'duo'},el('div',{className:'dim',textContent:`You + your friend's ${friend.name}`}),el('h2',{textContent:'Team move: '+d.move}),el('p',{textContent:d.line})))}
+  kids.push(el('ul',{},...g.say.map(s=>el('li',{textContent:s}))),
+    el('dl',{},el('dt',{textContent:'Power'}),el('dd',{textContent:g.up}),el('dt',{textContent:'Weakness'}),el('dd',{textContent:g.down}),el('dt',{textContent:'Rarity'}),el('dd',{textContent:`${n} of 192 paths lead here`})),
+    save,el('div',{className:'row'},el('a',{className:'btn',textContent:'Post on X',target:'_blank',rel:'noopener',href:'https://twitter.com/intent/tweet?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(url)}),copy),note,
+    el('h2',{textContent:`Guardians found: ${have.length} of 12`}),dex,el('button',{textContent:have.length<12?'Try another egg':'Hatch again',onclick:()=>{history.pushState(null,'');start();focusHead()}}));
+  show(...kids);focusHead();
+}
+function wrap(x,s,w){const out=[];let l='';for(const k of s.split(' ')){const n=l?l+' '+k:k;if(l&&x.measureText(n).width>w){out.push(l);l=k}else l=n}out.push(l);return out}
+function card(g,n){
+  const c=el('canvas',{width:1080,height:1920}),x=c.getContext('2d'),F=(s,b='')=>x.font=`${b} ${s}px ui-monospace,Menlo,Consolas,monospace`;
+  x.fillStyle='#14122b';x.fillRect(0,0,1080,1920);
+  for(let i=0;i<120;i++){x.fillStyle=i%6?'#3d3674':'#ffd166';x.fillRect(i*389%1080,i*757%1920,8,8)}
+  x.fillStyle='#211d45';x.fillRect(70,250,940,1330);x.strokeStyle='#ffd166';x.lineWidth=12;x.strokeRect(70,250,940,1330);
+  x.textAlign='center';x.fillStyle='#bdb4dc';F(44);x.fillText('MY EGG HATCHED INTO THE',540,350);
+  paint(x,px(g.id),540-288,385,18);
+  x.fillStyle='#f5efe0';F(92,'bold');x.fillText(g.name,540,1080);
+  x.fillStyle='#ffd166';F(40);let y=1150;for(const l of wrap(x,g.tag,840)){x.fillText(l,540,y);y+=54}
+  x.fillStyle='#f5efe0';F(38);y+=24;for(const l of wrap(x,g.say[0],820)){x.fillText(l,540,y);y+=54}
+  x.textAlign='left';F(34);x.fillStyle='#bdb4dc';y=1440;for(const[a,b]of[['Power',g.up],['Weakness',g.down],['Rarity',`${n} of 192 paths`]]){x.fillStyle='#bdb4dc';x.fillText(a,130,y);x.fillStyle='#f5efe0';x.fillText(b,340,y);y+=50}
+  x.textAlign='center';x.fillStyle='#ffd166';F(46,'bold');x.fillText("What's in your egg?",540,1690);
+  x.fillStyle='#f5efe0';F(32);x.fillText('ctmimitti.github.io/pixel-tests/guardian',540,1750);x.fillStyle='#bdb4dc';F(28);x.fillText('© 2026 mimitti · for fun',540,1810);
+  return c;
+}
+start();
+</script>
+</body>
+</html>

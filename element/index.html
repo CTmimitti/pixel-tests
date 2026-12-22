@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>What's Your Birth Element?</title>
+<meta name="description" content="Meet your pixel guardian and explore your five elements with a fun Four Pillars (BaZi) birthday test.">
+<meta property="og:title" content="What's Your Birth Element?">
+<meta property="og:description" content="Ten pixel guardians, five elements. Find yours with the Four Pillars of BaZi.">
+<meta property="og:image" content="https://ctmimitti.github.io/pixel-tests/element/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script id="bazi">
+const stems = '甲乙丙丁戊己庚辛壬癸', branches = '子丑寅卯辰巳午未申酉戌亥';
+const elements = ['Wood','Fire','Earth','Metal','Water'];
+const branchElements = [4,2,0,0,2,1,1,2,3,3,2,4];
+const mod = (x,n) => (x%n+n)%n;
+function longitude(ms) {
+  // Meeus, solar coordinates (low precision). UTC approximates dynamical time.
+  const t = (ms/86400000 + 2440587.5 - 2451545)/36525;
+  const sin = d => Math.sin(d*Math.PI/180);
+  const l = 280.46646 + t*(36000.76983 + .0003032*t);
+  const m = 357.52911 + t*(35999.05029 - .0001537*t);
+  const c = (1.914602-t*(.004817+.000014*t))*sin(m)
+          + (.019993-.000101*t)*sin(2*m) + .000289*sin(3*m);
+  return mod(l+c-.00569-.00478*sin(125.04-1934.136*t),360);
+}
+function chart(y,m,d,time=null,offset=null) {
+  const date = Date.UTC(y,m-1,d);
+  if (new Date(date).getUTCDate()!==d || m<1 || m>12) throw RangeError('Invalid date');
+  // A null offset uses the device zone with its historical daylight saving rules.
+  const instant = mins => offset===null ? +new Date(y,m-1,d,0,mins) : date+(mins-offset)*60000;
+  const minutes = time===null ? 720 : time;
+  const sun = longitude(instant(minutes));
+  const month = lon => Math.floor(mod(lon-315,360)/30);
+  const n = month(sun);
+  const year = y - (m<=2 && sun<315 ? 1 : 0);
+  // The local day changes at midnight, even though the Rat hour starts at 23:00.
+  const day = mod(date/86400000+2440588+49,60);
+  const hour = Math.floor((minutes+60)/120)%12;
+  const pair = (s,b) => [mod(s,10),mod(b,12)];
+  const pillars = [pair(year-4,year-4),pair(2*(year-4)+2+n,2+n),pair(day,day),
+                   time===null ? null : pair(2*day+hour,hour)];
+  const counts = [0,0,0,0,0];
+  for (const p of pillars) if (p) {
+    counts[p[0]>>1]++;
+    counts[branchElements[p[1]]]++;
+  }
+  const boundary = time===null && month(longitude(instant(0)))!==month(longitude(instant(1440)-1));
+  return {pillars,master:day%10,counts,boundary};
+}
+function han([s,b]) { return stems[s]+branches[b] }
+</script>
+<style>
+:root{color-scheme:dark;--gold:#ffd166;--ink:#14122b;--muted:#c1bbdf;--edge:#625a93}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:#f5efe0;background:var(--ink);font:15px/1.55 ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;text-align:center}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:
+ radial-gradient(ellipse 380px 420px at 50% 245px,#35266099,transparent),
+ radial-gradient(#867acd63 1px,transparent 1.4px) 14px 22px/113px 127px,
+ radial-gradient(#7366ac52 1px,transparent 1.4px) 48px 50px/157px 97px}
+main,footer{max-width:520px;margin:auto;padding:0 16px}
+main{margin-top:clamp(24px,5vh,56px)}
+h1,h2,h3,p{margin:0}
+h1,h2{line-height:1.2}
+h2{font-size:clamp(26px,7vw,36px);letter-spacing:-1.5px}
+h3{color:var(--gold);font-size:18px;margin-bottom:12px}
+h3:before{content:"✦ ";font-size:15px}
+canvas{display:block;margin:auto;width:100%;image-rendering:pixelated}
+#title{max-width:410px}
+#sky{width:calc(100% + 32px);margin:6px -16px 10px}
+.intro{margin:0 auto 18px;font-size:14px;color:var(--muted);max-width:34ch;text-wrap:balance}
+.panel{--pad:clamp(16px,5vw,24px);padding:var(--pad);background:#252141;text-align:left;border:2px solid var(--edge);box-shadow:inset 0 3px #373059,0 5px #0c0a20;position:relative;border-radius:8px}
+label,.label{display:flex;align-items:center;gap:8px;font-weight:bold;font-size:14px;margin-bottom:7px}
+.icon{display:inline-block;width:16px;height:16px;image-rendering:pixelated;flex:none;margin:0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#date{grid-template-columns:1.2fr .85fr 1fr;gap:9px;margin-bottom:16px}
+input,select,button,.button{min-width:0;width:100%;background:#15132e;font:inherit;color:inherit;min-height:46px;border:2px solid #584f82;border-radius:5px;padding:8px 10px}
+select,button,.button{cursor:pointer}
+select{appearance:none;background:linear-gradient(45deg,transparent 50%,#bcb5de 50%) right 16px center/5px 5px no-repeat,linear-gradient(135deg,#bcb5de 50%,transparent 50%) right 11px center/5px 5px no-repeat,#15132e;padding-right:27px}
+input::placeholder{color:#bbb4d6;opacity:1}
+input[type=time]{margin-top:8px}
+:focus-visible{outline:3px solid #fff2bc;outline-offset:3px}
+[tabindex="-1"]{outline:0}
+small,.small,footer{color:var(--muted);font-size:13px}
+#privacy{display:flex;align-items:center;justify-content:center;gap:6px;margin:17px -9px 14px;font-size:clamp(11px,3.3vw,13px)}
+#privacy canvas{width:12px;height:12px}
+button,.button{display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:bold;background:#362f5b;border-color:#7366a8;box-shadow:0 3px #110f25}
+button:hover,.button:hover{filter:brightness(1.15)}
+button:active,.button:active{transform:translateY(2px);box-shadow:none}
+.primary{background:var(--gold);color:#251933;font-size:18px;border:0;border-radius:4px;height:54px;box-shadow:inset 0 3px #ffe9a6,inset 0 -5px #d79143,0 4px #100d25;padding-bottom:11px}
+.primary:after{content:"";width:12px;height:18px;background:currentColor;clip-path:polygon(0 0,33% 0,33% 17%,66% 17%,66% 33%,100% 33%,100% 67%,66% 67%,66% 83%,33% 83%,33% 100%,0 100%);margin-left:14px}
+footer{padding:18px 14px 26px;font-size:12px}
+a{color:var(--gold)}
+footer a,#again{display:inline-flex;align-items:center;min-height:44px;font-size:14px}
+#invite,#match{color:#ffe2a1;margin:12px auto 16px;text-wrap:balance}
+#busy{margin:24vh auto}
+#busy p{color:var(--gold);margin-top:20px}
+#result>*+*{margin-top:18px}
+#kind{color:var(--gold);font-weight:bold;letter-spacing:1.5px}
+#portrait{max-width:330px;margin:0 auto -10px}
+#traits{padding:0;list-style:none;margin:0 0 16px}
+li{padding-left:21px;position:relative;margin-bottom:10px}
+li:before{content:"◆";color:var(--gold);position:absolute;left:0}
+.fact{margin-top:10px}
+strong{color:var(--gold)}
+.meter{display:grid;grid-template-columns:5ch 1fr 6ch;gap:10px;align-items:center;font-size:14px;margin:9px 0}
+.meter span:last-child{text-align:right}
+.track{background:#121028;height:14px}
+.fill{height:100%;background:currentColor;box-shadow:inset 0 3px #ffffff38,inset 0 -3px #0002}
+table{width:100%;text-align:left;border-collapse:collapse;font-size:14px;margin-bottom:10px}
+th,td{border-top:1px solid #473f6a;padding:7px 0}
+td[lang]{font-size:20px;white-space:nowrap;padding:5px}
+#share{display:grid;gap:12px}
+#status:empty{display:none}
+#again{background:none;width:auto;margin:auto;border:0;box-shadow:none;text-decoration:underline;color:var(--gold)}
+@media(max-width:390px){
+ .row{gap:8px}input,select{font-size:14px;padding-left:7px}
+ select{padding-right:24px}table{font-size:12px}td[lang]{font-size:17px}
+}
+@media(max-width:345px){.options{grid-template-columns:1fr}#date{gap:4px}#privacy{font-size:10px}}
+</style>
+</head>
+<body>
+<main>
+<section id="start">
+<h1 aria-label="What's Your Birth Element?"><canvas id="title" width="196" height="49" aria-hidden="true"></canvas></h1>
+<p id="invite" hidden></p>
+<canvas id="sky" width="256" height="142" role="img" aria-label="Five pixel spirits orbit a golden star"></canvas>
+<p class="intro">Meet your pixel guardian with BaZi, the Chinese Four Pillars.</p>
+<form class="panel" autocomplete="off">
+<label for="month"><canvas class="icon" width="16" height="16"></canvas>Birthday</label>
+<div class="row" id="date">
+<select id="month" aria-label="Birth month" required><option value="">Month</option></select>
+<input id="day" aria-label="Birth day" placeholder="Day" inputmode="numeric" maxlength="2" required pattern="[0-9]{1,2}">
+<input id="year" aria-label="Birth year" placeholder="YYYY" inputmode="numeric" maxlength="4" required pattern="[1-9][0-9]{3}">
+</div>
+<div class="row options">
+<div><label for="known"><canvas class="icon" width="16" height="16"></canvas>Birth time</label>
+<select id="known"><option value="">I don't know</option><option value="yes">Enter time</option></select>
+<input id="time" type="time" aria-label="Local birth time" hidden disabled required></div>
+<div><label for="zone"><canvas class="icon" width="16" height="16"></canvas>Time zone</label>
+<select id="zone" aria-label="Time zone at birth" aria-describedby="zoneHint"><option value="">Device</option></select></div>
+</div>
+<p id="zoneHint" class="small" hidden>Choose the UTC offset at your birthplace on that date, or use your device’s time zone.</p>
+<p id="privacy" class="small"><canvas class="icon" width="16" height="16"></canvas>Your birthday never leaves this device.</p>
+<button class="primary">Find my guardian</button>
+</form>
+</section>
+<section id="busy" hidden tabindex="-1" role="status"><canvas width="256" height="142" aria-hidden="true"></canvas><p>Reading your Four Pillars…</p></section>
+<section id="result" hidden>
+<p id="kind"></p><h2 tabindex="-1"></h2>
+<canvas id="portrait" width="156" height="108" role="img"></canvas>
+<p id="match" hidden></p>
+<div class="panel"><ul id="traits"></ul>
+<p><strong>Superpower</strong> <span id="plus"></span></p>
+<p class="fact"><strong>Weak spot</strong> <span id="minus"></span></p>
+</div>
+<div class="panel"><h3>Your five elements</h3><div id="meters"></div>
+<p class="small">Each character in your pillars counts once. We use the main element of each animal sign.</p>
+<p class="fact" id="tip"></p><p class="fact" id="friends"></p></div>
+<div class="panel"><h3>Your Four Pillars</h3>
+<table aria-label="Four Pillars in Chinese and English"><tbody></tbody></table>
+<p class="small">The first character of your day is your Day Master. Its element and Yin or Yang side pick your guardian.</p>
+<p class="small fact" id="note"></p></div>
+<div id="share">
+<button class="primary" id="save">Save card (PNG)</button>
+<button id="send" hidden>Share card</button>
+<div class="row"><a class="button" id="tweet" target="_blank" rel="noopener noreferrer">Share on X</a><button id="copy">Copy link</button></div>
+<p class="small" role="status" id="status"></p>
+<input id="manual" aria-label="Share link" readonly hidden>
+<p class="small">Your link includes only your guardian.</p>
+<button id="again">Try another birthday</button>
+</div>
+</section>
+</main>
+<footer><a href="../">← More pixel tests</a><p>For fun only. Made with code and AI tools. © 2026 mimitti</p></footer>
+<script>
+const $ = s => document.querySelector(s);
+const gold='#ffd166', ink='#14122b', cream='#f5efe0';
+const colors=['#5fc27e','#ff6b57','#d9a55b','#cfd8e6','#58a6ff'];
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function box(c,x,y,w,h,color) {
+  c.fillStyle=color;
+  c.fillRect(Math.round(x),Math.round(y),w,h);
+}
+// Small bitmap lettering for the game title.
+function title() {
+  const font={
+    W:[17,17,17,21,21,21,10],h:[16,16,30,17,17,17,17],a:[0,0,14,1,15,17,15],
+    t:[0,8,30,8,8,9,6],"'":[4,4,8],s:[0,0,15,16,14,1,30],
+    Y:[17,17,10,4,4,4,4],o:[0,0,14,17,17,17,14],u:[0,0,17,17,17,19,13],
+    r:[0,0,22,25,16,16,16],B:[30,17,17,30,17,17,30],i:[4,0,12,4,4,4,14],
+    E:[31,16,16,30,16,16,31],l:[12,4,4,4,4,4,14],e:[0,0,14,17,31,16,15],
+    m:[0,0,26,21,21,21,21],n:[0,0,30,17,17,17,17], '?':[14,17,1,2,4,0,4]
+  };
+  const c=$('#title').getContext('2d');
+  for(const [line,y,color,shade] of [["What's Your",2,cream,'#806ca8'],["Birth Element?",26,gold,'#a94b41']]){
+    const width=k=>k==="'"?7:k==='i'||k==='l'?10:k===' '?9:14;
+    let x=Math.round(98-[...line].reduce((n,k)=>n+width(k),0)/2)+1;
+    for(const k of line){
+      for(const shift of [3,0]) font[k]?.forEach((row,j)=>{
+        for(let i=0;i<5;i++) if(row & (16>>i))
+          box(c,x+i*2-(14-width(k))/2,y+2*j+shift,3,3,shift?shade:color);
+      });
+      x+=width(k);
+    }
+  }
+  star(c,13,10,4,gold); star(c,182,9,4,gold);
+}
+function star(c,x,y,r,color){
+  for(let i=0;i<r;i++){
+    const w=i===0?r-1:Math.floor((r-i)**2/(r*2));
+    for(const s of [-1,1]) box(c,x-w,y+s*i,2*w+1,1,color);
+  }
+}
+function icons(){
+  const bits=[
+    [0x0900,0x0900,0x3ffc,0x2904,0x2004,0x3ffc,0x2004,0x2aa4,0x2aa4,0x2004,0x2aa4,0x2004,0x3ffc],
+    [0x07e0,0x1818,0x2004,0x4182,0x4182,0x4182,0x4182,0x40c2,0x4062,0x4002,0x2004,0x1818,0x07e0],
+    [0x07e0,0x1998,0x2244,0x4242,0x4422,0x7ffe,0x4422,0x7ffe,0x4422,0x4242,0x2244,0x1998,0x07e0],
+    [0x07e0,0x0c30,0x1818,0x1818,0x1818,0x3ffc,0x3ffc,0x3e7c,0x3e7c,0x3ffc,0x3ffc,0x3ffc,0x3ffc]
+  ];
+  document.querySelectorAll('.icon').forEach((el,k)=>bits[k].forEach((row,y)=>{
+    for(let x=0;x<16;x++) if(row&(32768>>x)) box(el.getContext('2d'),x,y+1,1,1,k===3?'#c1bbdf':gold);
+  }));
+}
+// Each spirit has its own silhouette, drawn on a 36-pixel tile.
+function sprite(id){
+  const tile=()=>Object.assign(document.createElement('canvas'),{width:36,height:36});
+  const body=tile(), c=body.getContext('2d'), out=tile(), g=out.getContext('2d');
+  const e=id>>1, base=colors[e], line='#16122d', blush='#ff9694';
+  const dark=['#24725c','#c43650','#925035','#7886ad','#3452b5'][e];
+  const light=['#b7f276','#ffd358','#ffe19a','#ffffff','#92ebff'][e];
+  const b=(x,y,w,h,col)=>box(c,x,y,w,h,col);
+  function oval(x,y,w,h,col){
+    for(let j=0;j<h;j++){
+      const cut=Math.round(w/2*(1-Math.sqrt(1-((j+.5)*2/h-1)**2)));
+      b(x+cut,y+j,w-2*cut,1,col);
+    }
+  }
+  const both=fn=>{fn();c.save();c.translate(36,0);c.scale(-1,1);fn();c.restore()};
+  function blob(x,y,w,h){
+    oval(x,y,w,h,dark);oval(x+1,y,w-2,h-3,base);
+    b(x+5,y+2,4,2,light);b(x+3,y+4,2,2,light);
+  }
+  both(()=>{b(10,28,5,4,dark);b(10,28,4,2,base)});
+  switch(id){
+    case 0: // spreading oak canopy and acorns
+      b(10,18,16,12,'#b26a40');b(12,18,12,10,'#f7bd75');
+      both(()=>{blob(3,10,14,13);b(5,23,4,4,'#f7bd75');b(4,22,6,2,'#a65538')});
+      blob(8,4,20,15);b(9,13,18,4,base);b(13,15,7,4,base);break;
+    case 1: // two curling vine ears
+      both(()=>{b(8,7,2,11,dark);b(6,6,6,2,dark);b(5,3,3,4,base);b(8,3,3,2,light);
+        oval(3,11,8,5,light);oval(5,22,6,6,dark)});
+      blob(7,12,22,19);oval(16,5,9,6,base);b(16,9,3,6,dark);
+      star(c,10,14,4,'#ffadd0');b(9,13,3,3,gold);break;
+    case 2: // leaping flame
+      b(15,6,6,12,base);b(13,4,5,5,base);b(13,2,3,3,light);b(17,8,6,6,base);
+      both(()=>{b(6,11,4,10,base);b(5,9,2,7,light);b(9,14,5,4,base)});
+      blob(5,13,26,18);oval(9,17,18,12,light);b(15,13,5,8,light);b(15,11,2,3,cream);break;
+    case 3: // melting wax and wick
+      oval(5,26,26,5,dark);b(7,26,22,3,gold);b(10,12,16,16,'#ffad71');b(12,13,12,14,cream);
+      b(10,12,16,4,base);b(11,16,3,3,base);b(20,16,4,2,base);b(17,8,2,6,line);
+      oval(14,4,8,7,base);b(18,2,3,4,base);b(16,6,4,5,light);break;
+    case 4: // mountain with snow cap
+      for(let j=0;j<23;j++){
+        const x=15-Math.floor(j/2);
+        b(x,6+j,36-2*x,1,j<6?cream:base);b(36-x-4,6+j,4,1,j<6?'#b5cff2':dark);
+      }
+      b(12,12,3,2,cream);b(17,12,4,4,cream);b(6,26,8,3,light);
+      both(()=>{b(4,24,5,6,dark);b(4,24,4,3,base)});break;
+    case 5: // terracotta pot with a seedling
+      b(16,8,3,8,'#468864');oval(6,5,11,7,'#6ac771');oval(18,3,11,8,'#86d96b');
+      b(8,6,6,2,'#c4ef87');b(21,5,5,2,'#c4ef87');b(7,15,22,12,dark);
+      b(9,18,18,11,base);b(11,28,14,2,dark);b(5,13,26,5,dark);b(5,13,26,3,light);break;
+    case 6: // winged helmet
+      both(()=>{for(let i=0;i<3;i++){b(2+i*2,10+i*4,8,4,dark);b(2+i*2,10+i*4,7,2,light)}});
+      blob(7,7,22,24);b(9,17,18,10,dark);b(10,18,16,8,base);
+      b(16,5,4,12,gold);b(16,5,2,10,cream);b(15,13,6,4,gold);break;
+    case 7: // floating faceted gem
+      for(let i=0;i<24;i++){
+        const w=13-Math.floor(Math.abs(i-10)*.79);
+        b(18-w,6+i,w*2,1,base);b(18+w-4,6+i,4,1,dark);
+        if(i<10) b(18-w,6+i,5,1,light);
+      }
+      b(7,16,22,2,'#a2b4d2');star(c,22,11,4,light);break;
+    case 8: // foam crest
+      blob(4,12,27,19);oval(7,6,20,13,base);oval(14,5,16,8,light);oval(22,10,9,7,line);
+      b(19,10,4,7,base);b(12,11,6,6,base);b(10,8,5,3,cream);
+      oval(3,24,9,6,light);oval(23,24,10,6,light);break;
+    case 9: // dewdrop
+      for(let j=0;j<14;j++){const w=1+Math.floor(.7*j);b(18-w,4+j,2*w,1,base)}
+      blob(7,13,22,18);b(13,12,8,4,base);b(14,11,2,3,light);
+      oval(9,16,4,4,cream);b(15,26,8,2,light);break;
+  }
+  both(()=>{
+    b(11,20,3,5,line);b(11,20,1,2,'white');b(9,24,3,2,blush);
+  });
+  b(16,23,1,1,line);b(19,23,1,1,line);b(17,24,2,1,line);
+  for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)g.drawImage(body,x,y);
+  g.globalCompositeOperation='source-in';box(g,0,0,36,36,line);
+  g.globalCompositeOperation='source-over';g.drawImage(body,0,0);
+  return out;
+}
+const sprites=Array.from({length:10},(_,i)=>sprite(i));
+function heavens(c,w,h,t){
+  c.clearRect(0,0,w,h);
+  const glow=c.createRadialGradient(w/2,h/2,1,w/2,h/2,h*.6);
+  glow.addColorStop(0,'#64408d99');glow.addColorStop(1,'#392c7100');
+  box(c,0,0,w,h,glow);
+  for(let i=0;i<67;i++){
+    c.globalAlpha=.6+.35*Math.cos(i+t*2);
+    star(c,(i*71+35)%w,(i*i*17+29*i+8)%h,i%9?1:3,i%3?'#bda6ff':gold);
+  }
+  c.globalAlpha=1;
+  for(const s of [1,-1]){
+    c.save();
+    c.translate(s===1?0:w,s===1?h*.6:h*.28);c.scale(s,1);
+    for(const [x,y,length] of [[0,0,40],[4,4,45],[0,8,25],[9,-4,20],[14,-8,11],[0,-5,6]]){
+      box(c,x,y,length,4,'#332c60');box(c,x,y,length,1,'#50417b');
+    }
+    c.restore();
+  }
+}
+function orbit(el,t){
+  const c=el.getContext('2d');
+  c.imageSmoothingEnabled=false;
+  heavens(c,256,142,t);
+  for(let i=0;i<180;i++){
+    const a=i*Math.PI/90;
+    for(const j of [0,1])box(c,128+(80+j*7)*Math.cos(a),71+(50+j*5)*Math.sin(a),1,1,j?'#695294':'#b697e9');
+  }
+  star(c,128,71,21,'#af6d634d');star(c,128,71,16,gold);star(c,128,71,9,'#fff7cf');
+  star(c,114,60,4,gold);star(c,142,81,3,gold);
+  [2,5,6,9,1].forEach((id,i)=>{
+    const a=i*Math.PI*2/5-Math.PI/2+t*.125;
+    const x=128+80*Math.cos(a), y=71+50*Math.sin(a)+Math.sin(t*2+i)*1.5;
+    c.drawImage(sprites[id],Math.round(x-22),Math.round(y-22),44,44);
+  });
+}
+function portrait(id){
+  const el=$('#portrait'),c=el.getContext('2d');
+  heavens(c,156,108,0);
+  box(c,54,96,48,3,'#100e25');box(c,60,94,36,7,'#100e25');
+  c.imageSmoothingEnabled=false;c.drawImage(sprites[id],24,-3,108,108);
+}
+let phase=0,frame,last=0;
+function animate(now=0){
+  if(now-last>=50||!now){
+    last=now;
+    orbit(phase?$('#busy canvas'):$('#sky'),reduced.matches?0:now/1000*(phase?22:1));
+  }
+  if(!reduced.matches && $('#result').hidden) frame=requestAnimationFrame(animate);
+}
+reduced.onchange=()=>{cancelAnimationFrame(frame);animate()};
+icons();title();animate();
+
+const spirits=[
+  ['The Tall Oak',
+   'You arrive at the picnic with a folding table. You walked there.',
+   'You keep the group chat alive with an actual date, time and map pin.',
+   'A “quick favor” earns a folder on your desktop.',
+   'Turning vague plans into a real Saturday.','Treating a change of venue like a personal betrayal.'],
+  ['The Ivy',
+   'You befriend the host’s cat before you take off your coat.',
+   'You trade a spare concert ticket for a haircut and a new friend.',
+   'You know which two guests should sit together. You swap their name cards.',
+   'Finding a way around a very firm no.','Hinting at what you want in six separate texts.'],
+  ['The Bonfire',
+   'You start the birthday song in a key nobody else can reach.',
+   'Your quiet dinner for two somehow needs a second table.',
+   'You volunteer for karaoke while still looking for the bathroom.',
+   'Getting an entire room to commit to the bit.','Inviting nine people before checking how many chairs you own.'],
+  ['The Candle',
+   'You turn off the big light in other people’s homes.',
+   'You spot a friend going quiet and send them a very specific dog video.',
+   'You spend longer picking the last song on a playlist than naming it.',
+   'Making one person in a crowd feel seen.','Reading the mood of a text from the number of dots.'],
+  ['The Mountain',
+   'You take the same café seat so often the staff leave it empty.',
+   'Your suitcase has a spare charger for a phone you’ve never owned.',
+   'Everyone runs for the train. You check when the next one leaves.',
+   'Keeping a small disaster small.','Sticking to the scenic route even after they build a bridge.'],
+  ['The Little Garden',
+   'You split a cookie so the bigger half lands on your friend’s plate.',
+   'You bring a sad office plant home for “just the weekend.”',
+   'Your freezer has soup labeled with other people’s names.',
+   'Helping the shy new kid find a seat.','Adopting chores that already have owners.'],
+  ['The Iron Knight',
+   'You cut the plastic tag off a new shirt with the tool on your key ring.',
+   'You’re the friend who walks back in to dispute a $2 charge.',
+   'You read the board game rules aloud, including the footnotes.',
+   'Speaking up when everyone else studies the carpet.','Turning a friendly game into a court hearing.'],
+  ['The Silver Gem',
+   'You rotate a crooked picture frame during a job interview.',
+   'You can spot your own black umbrella in a pile of twenty.',
+   'You rewrite a three-word caption until the pizza gets cold.',
+   'Catching the typo just before 500 menus go to print.','Spending your lunch break picking a font.'],
+  ['The Big Wave',
+   'You miss your bus and come back with a favorite bakery.',
+   'You open a map to check one street and plan a ferry trip.',
+   'Your stories start with “Long story short” and need an intermission.',
+   'Finding the fun in a canceled plan.','Booking the ferry before checking the ride home.'],
+  ['The Dewdrop',
+   'You remember which mug a friend used on their first visit.',
+   'You watch a mystery twice to study the background extras.',
+   'You type a reply, sleep on it, then send a single frog emoji.',
+   'Hearing the question hidden inside a joke.','Rehearsing a phone call until the shop closes.']
+];
+const tips=['Grow a scallion in a cup on the windowsill.','Put on one loud song and dance through the chorus.',
+  'Make a little bowl out of clay.','Sort that drawer of mystery cables.','Take a slow walk by water.'];
+const animals='Rat Ox Tiger Rabbit Dragon Snake Horse Goat Monkey Rooster Dog Pig'.split(' ');
+const kind=s=>(s%2?'Yin ':'Yang ')+elements[s>>1];
+const slug=id=>spirits[id][0].slice(4).toLowerCase().replaceAll(' ','-');
+const query=new URLSearchParams(location.search).get('r');
+const friend=spirits.findIndex((_,i)=>slug(i)===query);
+if(friend>=0){
+  $('#invite').hidden=false;
+  $('#invite').textContent='Your friend is '+spirits[friend][0]+'. What are you?';
+}
+function chemistry(a,b){
+  const x=elements[a],y=elements[b];
+  return ['Two '+x+' spirits! You double up on the same element.',
+    x+' feeds '+y+' — you give your friend a boost.',
+    x+' checks '+y+' — you challenge your friend’s ideas.',
+    y+' checks '+x+' — your friend challenges your ideas.',
+    y+' feeds '+x+' — your friend gives you a boost.'][mod(b-a,5)];
+}
+function mix(counts){
+  const total=counts.reduce((a,b)=>a+b);
+  return counts.map(n=>n*100/total);
+}
+function render({master:id,pillars,counts,boundary}){
+  const e=id>>1,[name,a,b,c,plus,minus]=spirits[id];
+  $('#kind').textContent='✦ '+kind(id)+' ✦';$('#kind').style.color=colors[e];
+  $('h2').textContent=name;$('#portrait').setAttribute('aria-label',name+' pixel guardian');portrait(id);
+  $('#match').hidden=friend<0;
+  if(friend>=0) $('#match').textContent=chemistry(e,friend>>1);
+  $('#traits').innerHTML=[a,b,c].map(s=>'<li>'+s+'</li>').join('');
+  $('#plus').textContent=plus;$('#minus').textContent=minus;
+  $('#meters').innerHTML=mix(counts).map((v,i)=>
+    '<div class="meter" style="color:'+colors[i]+'"><span>'+elements[i]+'</span><div class="track"><div class="fill" style="width:'+v+'%"></div></div><span>'+Number(v.toFixed(1))+'%</span></div>').join('');
+  const low=counts.indexOf(Math.min(...counts));
+  $('#tip').innerHTML='<strong>Try more '+elements[low]+'</strong> '+tips[low];
+  $('#friends').innerHTML='<strong>Good matches</strong> '+elements[(e+4)%5]+' and '+elements[(e+1)%5];
+  $('tbody').innerHTML=pillars.map((p,i)=>'<tr><th scope="row">'+['Year','Month','Day','Hour'][i]+'</th><td lang="zh">'+
+    (p?han(p):'—')+'</td><td>'+(p?kind(p[0])+' · '+animals[p[1]]:'Unknown')+'</td></tr>').join('');
+  $('#note').textContent=(pillars[3]?'':'Time unknown? We use local noon and skip the hour pillar. ')+
+    (boundary?'A solar term began on your birthday. Your birth time could change your month or year pillar. ':'')+
+    'The BaZi year begins at the Start of Spring (Li Chun). Solar term times are approximate. Days start at local midnight.';
+  prepareShare(id,counts);
+}
+const form=$('form'),zone=$('#zone'),time=$('#time');
+'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ').forEach((label,i)=>$('#month').add(new Option(label,i+1)));
+const pad=n=>String(n).padStart(2,'0');
+for(let i=-720;i<=840;i+=15){
+  const n=Math.abs(i);
+  zone.add(new Option('UTC'+(i<0?'−':'+')+pad(Math.floor(n/60))+':'+pad(n%60),i));
+}
+zone.onfocus=()=>$('#zoneHint').hidden=false;
+$('#known').onchange=()=>{
+  time.hidden=time.disabled=!$('#known').value;
+  if(!time.disabled) time.focus();
+};
+form.oninput=()=>$('#day').setCustomValidity('');
+form.onsubmit=event=>{
+  event.preventDefault();
+  const y=+$('#year').value,m=+$('#month').value,d=+$('#day').value;
+  let data;
+  try{
+    data=chart(y,m,d,time.disabled?null:time.valueAsNumber/60000,zone.value===''?null:+zone.value);
+  }catch{
+    $('#day').setCustomValidity('Please enter a real calendar date.');
+    $('#day').reportValidity();return;
+  }
+  form.reset();time.hidden=time.disabled=true;$('#zoneHint').hidden=true;
+  $('#start').hidden=true;$('#busy').hidden=false;$('#busy').focus();
+  phase=1;cancelAnimationFrame(frame);animate();
+  setTimeout(()=>{
+    cancelAnimationFrame(frame);render(data);
+    $('#busy').hidden=true;$('#result').hidden=false;
+    $('h2').focus();window.scrollTo(0,0);
+  },reduced.matches?0:1900);
+};
+$('#again').onclick=()=>{
+  $('#result').hidden=true;$('#start').hidden=false;phase=0;
+  $('#month').focus();window.scrollTo(0,0);animate();
+};
+
+function card(id,counts){
+  const el=document.createElement('canvas');
+  el.width=1080;el.height=1920;
+  const c=el.getContext('2d'),accent=colors[id>>1];
+  function say(txt,x,y,size,color=cream,align='center'){
+    c.font='bold '+size+'px ui-monospace,monospace';c.textAlign=align;c.fillStyle=color;
+    c.fillText(txt,x,y,920);
+  }
+  box(c,0,0,1080,1920,ink);
+  c.imageSmoothingEnabled=false;
+  for(const x of [38,1034]) box(c,x,64,8,1792,'#64518c');
+  for(const y of [56,1856]) box(c,46,y,988,8,'#64518c');
+  for(const x of [48,1032])for(const y of [66,1854]) star(c,x,y,30,gold);
+  c.drawImage($('#title'),148,125,784,196);
+  c.drawImage($('#portrait'),72,355,936,648);
+  say(spirits[id][0],540,1090,86);
+  say(kind(id),540,1175,55,accent);
+  mix(counts).forEach((v,i)=>{
+    const y=1280+i*80;
+    say(elements[i],114,y,41,colors[i],'left');
+    box(c,310,y-30,470,30,'#332c60');box(c,310,y-30,Math.round(4.7*v),30,colors[i]);
+    say(Number(v.toFixed(1))+'%',967,y,41,cream,'right');
+  });
+  say('Which guardian are you?',540,1735,48,gold);
+  say('mimitti  •  For fun only',540,1800,32,'#c1bbdf');
+  return el;
+}
+let link,file;
+function prepareShare(id,counts){
+  const url=new URL(location.protocol==='file:'?'https://ctmimitti.github.io/pixel-tests/element/':location.href);
+  url.search='?r='+slug(id);url.hash='';link=url.href;
+  const text='I got '+spirits[id][0]+' ('+kind(id)+')! What’s your birth element?';
+  $('#tweet').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(link);
+  $('#manual').hidden=$('#send').hidden=true;$('#status').textContent='';
+  file=null;
+  const current=link;
+  card(id,counts).toBlob(blob=>{
+    if(!blob || current!==link)return;
+    file=new File([blob],slug(id)+'.png',{type:'image/png'});
+    $('#send').hidden=!(navigator.share && navigator.canShare?.({files:[file]}));
+  },'image/png');
+}
+$('#save').onclick=()=>{
+  if(!file){$('#status').textContent='Card not ready. Try again in a moment.';return}
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(file);a.download=file.name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+$('#send').onclick=async()=>{
+  try{await navigator.share({files:[file]})}
+  catch(err){if(err.name!=='AbortError')$('#status').textContent='Couldn’t share. Try saving the card.'}
+};
+$('#copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(link);$('#status').textContent='Link copied!'}
+  catch{
+    const input=$('#manual');input.hidden=false;input.value=link;input.select();
+    $('#status').textContent='Copy the selected link below.';
+  }
+};
+</script>
+</body>
+</html>

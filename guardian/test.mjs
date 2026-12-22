@@ -1,0 +1,11 @@
+import fs from 'node:fs';import assert from 'node:assert';
+const html=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8');
+const core=html.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
+const {G,paths,duo}=new Function(core+';return{G,paths,duo}')();
+const n=paths();console.log(n);
+assert.equal(Object.keys(n).length,12,'모든 수호동물이 나와야 한다');
+assert.equal(Object.values(n).reduce((a,b)=>a+b),192);
+assert(Math.min(...Object.values(n))>=6&&Math.max(...Object.values(n))<=28,'한쪽으로 몰리면 안 된다');
+for(const a of G)for(const b of G)assert.equal(duo(a,b).move,duo(b,a).move);
+assert(!/<script src|https?:\/\/(?!ctmimitti\.github\.io|twitter\.com)/.test(html),'바깥 주소가 있다');
+console.log('통과');
