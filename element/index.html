@@ -141,7 +141,7 @@ td[lang]{font-size:20px;white-space:nowrap;padding:5px}
 <select id="known"><option value="">I don't know</option><option value="yes">Enter time</option></select>
 <input id="time" type="time" aria-label="Local birth time" hidden disabled required></div>
 <div><label for="zone"><canvas class="icon" width="16" height="16"></canvas>Time zone</label>
-<select id="zone" aria-label="Time zone at birth" aria-describedby="zoneHint"><option value="">Device</option></select></div>
+<select id="zone" aria-label="Time zone at birth" aria-describedby="zoneHint"><option value="">Same as phone</option></select></div>
 </div>
 <p id="zoneHint" class="small" hidden>Choose the UTC offset at your birthplace on that date, or use your device’s time zone.</p>
 <p id="privacy" class="small"><canvas class="icon" width="16" height="16"></canvas>Your birthday never leaves this device.</p>
@@ -367,7 +367,7 @@ const spirits=[
    'You befriend the host’s cat before you take off your coat.',
    'You trade a spare concert ticket for a haircut and a new friend.',
    'You know which two guests should sit together. You swap their name cards.',
-   'Finding a way around a very firm no.','Hinting at what you want in six separate texts.'],
+   'Finding the one open door in a closed mall.','Hinting at what you want in six separate texts.'],
   ['The Bonfire',
    'You start the birthday song in a key nobody else can reach.',
    'Your quiet dinner for two somehow needs a second table.',
@@ -377,7 +377,7 @@ const spirits=[
    'You turn off the big light in other people’s homes.',
    'You spot a friend going quiet and send them a very specific dog video.',
    'You spend longer picking the last song on a playlist than naming it.',
-   'Making one person in a crowd feel seen.','Reading the mood of a text from the number of dots.'],
+   'Making one person in a crowd feel seen.','Reading a whole mood into one period.'],
   ['The Mountain',
    'You take the same café seat so often the staff leave it empty.',
    'Your suitcase has a spare charger for a phone you’ve never owned.',
@@ -390,7 +390,7 @@ const spirits=[
    'Helping the shy new kid find a seat.','Adopting chores that already have owners.'],
   ['The Iron Knight',
    'You cut the plastic tag off a new shirt with the tool on your key ring.',
-   'You’re the friend who walks back in to dispute a $2 charge.',
+   'You’re the friend who tells the waiter the order is wrong. For someone else.',
    'You read the board game rules aloud, including the footnotes.',
    'Speaking up when everyone else studies the carpet.','Turning a friendly game into a court hearing.'],
   ['The Silver Gem',
@@ -424,8 +424,8 @@ function chemistry(a,b){
   const x=elements[a],y=elements[b];
   return ['Two '+x+' spirits! You double up on the same element.',
     x+' feeds '+y+' — you give your friend a boost.',
-    x+' checks '+y+' — you challenge your friend’s ideas.',
-    y+' checks '+x+' — your friend challenges your ideas.',
+    x+' keeps '+y+' in check — you call your friend out, with love.',
+    y+' keeps '+x+' in check — your friend calls you out, with love.',
     y+' feeds '+x+' — your friend gives you a boost.'][mod(b-a,5)];
 }
 function mix(counts){
