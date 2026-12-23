@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>One Night at the Inn: Which Job Were You Born For?</title>
+<meta name="description" content="Six very odd guests, six rooms, one goose. Drag everyone to bed, survive until morning, and find out which of 12 inn jobs you were born for.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="One Night at the Inn">
+<meta property="og:description" content="Six odd guests, six rooms, one goose. Put everyone to bed and find out which of 12 inn jobs you were born for.">
+<meta property="og:url" content="https://ctmimitti.github.io/pixel-tests/inn/">
+<meta property="og:image" content="https://ctmimitti.github.io/pixel-tests/inn/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#2b1d3f;--bg:#1f2a52;--fg:#ffe9c4;--dim:#b9c0e6;--panel:#fff1dc;--go:#ffb52e;--god:#b36f0c;--gofg:#2b1d3f;--alt:#34437d;--altd:#141c3b;--altfg:#ffe9c4;--link:#ffd27a;color-scheme:dark}
+.dawn{--bg:#f9c0a6;--fg:#2b1d3f;--dim:#5d3b52;--go:#1f6658;--god:#0f3d34;--gofg:#fffaf0;--alt:#fff1dc;--altd:#d58f75;--altfg:#2b1d3f;--link:#7a2340;color-scheme:light}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 "Trebuchet MS","Avenir Next",Verdana,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:440px;margin:0 auto;padding:12px 16px calc(32px + env(safe-area-inset-bottom,0px))}
+canvas{display:block;image-rendering:pixelated}
+h1,h2{margin:0}h1.p,h2.p{font-size:0;line-height:0}.p canvas{max-width:100%}
+p{margin:10px 0}.dim{color:var(--dim);font-size:15px}
+#game{-webkit-user-select:none;user-select:none;--k:2;width:calc(164px*var(--k));margin:0 auto}
+#h1{margin-bottom:6px}
+#house{position:relative;width:calc(164px*var(--k));height:calc(168px*var(--k))}#house>canvas{width:100%;height:100%}
+.rm{position:absolute;border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:0}
+.rm[data-r=attic]{clip-path:polygon(38% 0,100% 0,100% 100%,0 100%,0 60%)}.rm[data-r=leaky]{clip-path:polygon(0 0,62% 0,100% 60%,100% 100%,0 100%)}
+.rm.full{touch-action:none;cursor:grab}
+.pick .rm{box-shadow:inset 0 0 0 2px #ffe08a}.rm.over{box-shadow:inset 0 0 0 4px #fff!important;background:#fff3}
+#talk{background:var(--panel);color:var(--ink);border-radius:4px;padding:8px 12px;min-height:101px;font-size:16px;line-height:1.35;position:relative;margin-top:8px}
+#talk b{display:block;font-size:14px;color:#8a2f4a}
+#tray{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin-top:8px}
+#tray button{border:0;padding:4px 0 0;background:var(--alt);border-radius:4px;cursor:grab;touch-action:none;height:66px;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+#tray canvas{width:60px;height:60px;margin:0 auto;pointer-events:none;position:relative;left:50%;transform:translateX(-50%)}
+#tray .sel{background:#ffe08a}#tray .in{background:#182145;cursor:default}#tray .in canvas{opacity:0}
+#fly{position:fixed;left:0;top:0;pointer-events:none;z-index:9;width:calc(40px*var(--k,2));height:calc(40px*var(--k,2))}
+.bar{display:flex;gap:8px;margin-top:10px;align-items:stretch}
+button.b{font-family:inherit;font-weight:700;font-size:16px;line-height:1.2;color:var(--altfg);background:var(--alt);border:0;border-bottom:4px solid var(--altd);border-radius:4px;padding:11px 12px;min-height:48px;cursor:pointer;flex:1}
+button.go{background:var(--go);border-color:var(--god);color:var(--gofg);font-size:18px}
+#nightbar button{min-height:62px;font-size:20px}
+button.b:active{transform:translateY(2px)}
+:focus-visible{outline:4px solid #ff8f6b;outline-offset:2px}.dawn :focus-visible{outline-color:#7a2340}
+#log{list-style:none;margin:10px 0 0;padding:0}#log li{display:grid;grid-template-columns:58px 1fr;gap:12px;background:var(--panel);color:var(--ink);border-radius:4px;padding:10px 12px 10px 8px;font-size:16px;line-height:1.4;margin-top:20px;position:relative}
+#log li+li:before{content:"";position:absolute;left:34px;top:-20px;height:20px;border-left:4px dotted var(--ink)}#log canvas{width:60px;height:60px}#log b{display:block;font-size:14px;color:#8a2f4a}
+#scene{width:100%;aspect-ratio:96/88;border:4px solid var(--ink);border-radius:4px;background:var(--ink);cursor:pointer;padding:0}
+#tag{font-weight:700;font-size:19px;line-height:1.3;margin:4px 0 0}
+#todex{display:block;width:100%;min-height:44px;margin-top:4px;padding:0;border:0;background:none;font:inherit;font-weight:700;color:var(--link);text-decoration:underline;cursor:pointer}
+#name{outline:none}#say2:empty{display:none}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.nums div{background:var(--ink);color:#ffe9c4;border-radius:4px;padding:10px 12px;font-size:15px;line-height:1.3}.nums b{display:block;font-size:28px;line-height:1.15;color:#ffc861}
+.box{background:var(--panel);color:var(--ink);border-radius:4px;padding:12px 14px;margin-top:14px}
+.book{width:100%;border-collapse:collapse;font-size:15px;line-height:1.3}.book caption{text-align:left;font-weight:700;font-size:18px;padding-bottom:4px}.book td{padding:5px 0;border-top:2px solid #e6cfae;vertical-align:middle}.book td:first-child{width:50px}.book canvas{width:40px;height:40px}.book td:last-child{text-align:right;white-space:nowrap}.book span{display:block;color:#6b4a58;font-size:14px}.st{font-size:18px;letter-spacing:1px;color:#a85a00}
+.sect{margin-top:28px;border-top:4px solid var(--ink);padding-top:18px}
+#dex{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#dex li{background:var(--panel);color:var(--ink);border-radius:4px;padding:8px;font-size:14px;line-height:1.35}#dex canvas{width:100%;margin-bottom:6px}#dex b{display:block;font-size:15px}
+#pal{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;background:var(--alt);color:var(--altfg);border-radius:4px;padding:6px;margin-bottom:8px;font-size:15px;line-height:1.3}#pal canvas{width:72px;height:66px}
+footer{margin-top:24px;font-size:14px;color:var(--dim)}a{color:var(--link);font-weight:700}
+[hidden]{display:none!important}
+@media(min-width:700px) and (min-height:760px){main{max-width:492px;padding-left:0;padding-right:0}#game,#fly{--k:3}#talk{min-height:66px}#tray button{height:88px}#tray canvas{width:80px;height:80px}}
+@media(min-width:700px) and (min-height:760px) and (max-height:899px){.fr #game,.fr #fly{--k:2}.fr #tray button{height:66px}.fr #tray canvas{width:60px;height:60px}.fr #talk{min-height:101px}}
+</style></head><body><main>
+<section id="game">
+  <div id="pal" hidden><canvas width="96" height="88"></canvas><span></span></div>
+  <h1 class="p" id="h1"></h1>
+  <div id="house"><canvas id="inn" width="164" height="168" role="img" aria-label="A small inn, cut open to show six rooms"></canvas></div>
+  <div id="talk" role="status"></div>
+  <div id="tray" role="group" aria-label="Guests waiting at the door"></div>
+  <div class="bar" id="nightbar" hidden><button class="b go" id="gn" type="button">Good night, everybody</button></div>
+  <div class="bar" id="skipbar" hidden><button class="b" id="skip" type="button">Skip to morning</button></div>
+  <div id="morning" hidden><ol id="log"></ol><div class="bar"><button class="b go" id="meet" type="button">Which job was I born for?</button></div></div>
+</section>
+<section id="res" hidden>
+  <canvas id="scene" width="96" height="88" role="img"></canvas>
+  <p class="dim" id="tap" role="status" style="margin:6px 0 8px"></p>
+  <h1 class="p" id="name" tabindex="-1"></h1><p id="tag"></p>
+  <div class="bar"><button class="b go" id="save" type="button">Save card</button><button class="b go" id="share" type="button">Send to a friend</button></div>
+  <div class="bar"><button class="b" id="copy" type="button">Copy link</button><button class="b" id="again" type="button">Run another night</button></div>
+  <button id="todex" type="button"></button>
+  <p id="say2" role="status" class="dim"></p>
+  <div class="box" id="duo" hidden></div>
+  <p id="bio"></p><p id="why"></p>
+  <div class="nums" id="nums"></div><p id="rec"></p>
+  <div class="box"><table class="book"><caption>The guest book</caption><tbody id="book"></tbody></table></div>
+  <section class="sect"><h2 class="p" id="dexh"></h2><p class="dim" id="lines"></p><ul id="dex"></ul></section>
+</section>
+<footer><p>Just for fun. No goose was consulted, and this is not career advice.</p><p>Everything happens on this device and nothing leaves it. A shared link carries only the name of the job.</p><p><a href="https://ctmimitti.github.io/pixel-tests/">More pixel tests</a></p><p>© 2026 mimitti · Made with code and AI tools</p></footer>
+</main>
+<canvas id="fly" width="40" height="40" hidden></canvas>
+<script>
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,INK='#2b1d3f';
+const FONT={"A":[5,12,18,18,30,18,18,0],"B":[5,28,18,28,18,18,28,0],"C":[5,14,16,16,16,16,14,0],"D":[5,28,18,18,18,18,28,0],"E":[5,30,16,28,16,16,30,0],"F":[5,30,16,28,16,16,16,0],"G":[5,14,16,22,18,18,14,0],"H":[5,18,18,30,18,18,18,0],"I":[4,14,4,4,4,4,14,0],"J":[5,6,2,2,2,18,12,0],"K":[5,18,20,24,20,18,18,0],"L":[5,16,16,16,16,16,30,0],"M":[6,34,54,42,34,34,34,0],"N":[5,18,26,22,18,18,18,0],"O":[5,12,18,18,18,18,12,0],"P":[5,28,18,18,28,16,16,0],"Q":[5,12,18,18,18,20,10,0],"R":[5,28,18,18,28,20,18,0],"S":[5,14,16,12,2,2,28,0],"T":[6,62,8,8,8,8,8,0],"U":[5,18,18,18,18,18,12,0],"V":[6,34,34,34,20,20,8,0],"W":[6,34,34,42,42,42,20,0],"X":[5,18,18,12,12,18,18,0],"Y":[6,34,20,8,8,8,8,0],"Z":[5,30,2,4,8,16,30,0],"0":[5,12,18,22,26,18,12,0],"1":[5,8,24,8,8,8,28,0],"2":[5,30,2,30,16,16,30,0],"3":[5,30,2,14,2,2,30,0],"4":[5,4,12,20,30,4,4,0],"5":[5,30,16,30,2,2,30,0],"6":[5,30,16,30,18,18,30,0],"7":[5,30,2,4,8,8,8,0],"8":[5,12,18,12,18,18,12,0],"9":[5,30,18,30,2,2,30,0],"!":[2,2,2,2,2,0,2,0],"?":[5,28,2,4,8,0,8,0],".":[2,0,0,0,0,0,2,0],",":[3,0,0,0,0,2,2,4,0,0],"'":[2,2,2,0,0,0,0,0],"-":[4,0,0,14,0,0,0,0],":":[2,0,2,0,0,2,0,0],"/":[5,2,6,4,8,24,16,0],"×":[5,0,18,12,12,18,0,0],"a":[5,0,0,14,18,18,14,0,0,0],"b":[5,16,16,28,18,18,28,0,0,0],"c":[4,0,0,6,8,8,6,0,0,0],"d":[5,2,2,14,18,18,14,0,0,0],"e":[5,0,0,12,30,16,12,0,0,0],"f":[4,6,8,14,8,8,8,0,0,0],"g":[5,0,0,14,18,18,14,2,12,0],"h":[5,16,16,28,18,18,18,0,0,0],"i":[2,2,0,2,2,2,2,0,0,0],"j":[3,2,0,2,2,2,2,2,4,0],"k":[4,8,8,10,12,10,10,0,0,0],"l":[3,4,4,4,4,4,2,0,0,0],"m":[6,0,0,52,42,42,42,0,0,0],"n":[5,0,0,28,18,18,18,0,0,0],"o":[5,0,0,12,18,18,12,0,0,0],"p":[5,0,0,28,18,18,28,16,16,0],"q":[5,0,0,14,18,18,14,2,2,0],"r":[4,0,0,10,12,8,8,0,0,0],"s":[4,0,0,6,8,2,12,0,0,0],"t":[4,4,4,14,4,4,2,0,0,0],"u":[5,0,0,18,18,18,14,0,0,0],"v":[4,0,0,10,10,10,4,0,0,0],"w":[6,0,0,34,42,42,20,0,0,0],"x":[4,0,0,10,4,4,10,0,0,0],"y":[5,0,0,18,18,18,14,2,12,0],"z":[5,0,0,30,4,8,30,0,0,0],"+":[4,0,0,4,14,4,0,0,0,0],"%":[6,48,50,4,8,22,38,0],"(":[3,2,4,4,4,4,2,0,0,0],")":[3,4,2,2,2,2,4,0,0,0],"\"":[4,10,10,0,0,0,0,0,0,0],"#":[6,0,20,62,20,62,20,0,0,0]};
+function pw(s){let w=0;for(const c of s)w+=c===' '?4:(FONT[c]||FONT['?'])[0];return w}
+function ptext(x,s,X,Y,k,col){x.fillStyle=col;for(const c of s){if(c===' '){X+=4*k;continue}const g=FONT[c]||FONT['?'];for(let r=1;r<g.length;r++)for(let i=0;i<g[0];i++)if(g[r]>>(g[0]-1-i)&1)x.fillRect(X+i*k,Y+(r-1)*k,k,k);X+=g[0]*k}}
+function wrap(s,max){const o=[];let l='';for(const w of s.split(' ')){const t=l?l+' '+w:w;if(pw(t)>max&&l){o.push(l);l=w}else l=t}o.push(l);return o}
+const shade=(h,k)=>{const v=parseInt(h.slice(1),16);return'rgb('+[16,8,0].map(s=>Math.max(0,Math.min(255,((v>>s)&255)*k|0))).join()+')'};
+
+// ---- tiny drawing kit: every shape gets a dark outline, top-left light and dithered shade
+let g;const R_=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+function B(x,y,w,h,c,o){x=Math.round(x);y=Math.round(y);if(!o)R_(x-1,y-1,w+2,h+2,INK);R_(x,y,w,h,c);R_(x,y,w,1,shade(c,1.2));R_(x,y+h-1,w,1,shade(c,.78));R_(x+w-1,y,1,h,shade(c,.78))}
+function E(cx,cy,rx,ry,c,o){cx=Math.round(cx);cy=Math.round(cy);const a=[shade(c,1.18),c,shade(c,.8)];
+  const span=(X,Y,j)=>{const u=1-(j/(Y+.35))**2;return u<0?-1:Math.floor((X+.35)*Math.sqrt(u))};
+  if(!o){g.fillStyle=INK;for(let j=-Math.ceil(ry)-1;j<=ry+1;j++){const w=span(rx+1,ry+1,j);if(w>=0)g.fillRect(cx-w,cy+j,w*2+1,1)}}
+  for(let j=-Math.ceil(ry);j<=ry;j++){const w=span(rx,ry,j);for(let i=-w;i<=w;i++){const v=i/(rx+.5)*.45+j/(ry+.5)*.8,q=(cx+i+cy+j)&1;g.fillStyle=a[v>.62||(v>.45&&q)?2:v<-.66||(v<-.5&&q)?0:1];g.fillRect(cx+i,cy+j,1,1)}}}
+function P(pts,c,o){let y0=1e3,y1=-1e3;pts.forEach(p=>{y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});const S=[];for(let y=Math.floor(y0);y<=y1;y++){const X=[];pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length],a=p[1],b=q[1],Y=y+.01;if((a<=Y)!==(b<=Y))X.push(p[0]+(Y-a)/(b-a)*(q[0]-p[0]))});X.sort((a,b)=>a-b);for(let i=0;i+1<X.length;i+=2)S.push([Math.round(X[i]),y,Math.max(1,Math.round(X[i+1]-X[i]))])}
+  if(!o){g.fillStyle=INK;S.forEach(s=>{g.fillRect(s[0]-1,s[1],s[2]+2,1);g.fillRect(s[0],s[1]-1,s[2],3)})}S.forEach(s=>{R_(s[0],s[1],s[2],1,c);R_(s[0]+s[2]-1,s[1],1,1,shade(c,.8))})}
+function L(x0,y0,x1,y1,w,c){const n=Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1));for(let i=0;i<=n;i++)R_(x0+(x1-x0)*i/n-(w-1)/2,y0+(y1-y0)*i/n-(w-1)/2,w,w,c)}
+const LO=(a,b,c,d,w,k)=>{L(a,b,c,d,w+2,INK);L(a,b,c,d,w,k)};
+function eye(x,y,r,p,lx=0,ly=0){if(p.blink){R_(x-r,y,r*2+1,1,INK);return}E(x,y,r,r,'#ffffff');const k=Math.max(1,r-1),q=p.wow?0:1;R_(x+lx*q-(k>>1),y+ly*q-(k>>1),k+(k>1?1:0),k+(k>1?1:0),INK);if(r>2)R_(x+lx*q-(k>>1),y+ly*q-(k>>1),1,1,'#fff')}
+const cheek=(x,y)=>{R_(x,y,3,2,'#ff8f8a')};
+const GID=['ghost','knight','dragon','vampire','witch','golem'],RID=['attic','leaky','suite','cupboard','kitchen','cellar'];
+// comfort 0..3 for guest x room, rooms in RID order
+const FIT={ghost:[2,3,1,1,0,2],knight:[1,3,2,0,2,1],dragon:[2,0,2,2,3,1],vampire:[1,1,1,2,0,3],witch:[2,0,3,0,2,1],golem:[0,2,1,2,1,3]};
+// who shares a wall (side) or a floor (up = first room is above the second)
+const EDGE=[['attic','leaky',0],['suite','cupboard',0],['kitchen','cellar',0],['attic','suite',1],['leaky','cupboard',1],['suite','kitchen',1],['cupboard','cellar',1]];
+const fit=(g,r)=>FIT[g][RID.indexOf(r)];
+function near(r){return EDGE.filter(e=>e[0]===r||e[1]===r).map(e=>({r:e[0]===r?e[1]:e[0],via:!e[2]?'through the wall':e[0]===r?'down through the ceiling':'up through the floor'}))}
+// at = {guest:room}, order = guests in the order they first got a room, ch = how often a settled guest was moved
+function night(at,order,ch){const who={};GID.forEach(i=>who[at[i]]=i);const c=i=>fit(i,at[i]),C=GID.reduce((p,i)=>p+c(i),0),rank=i=>c(i)*10+order.indexOf(i);
+  let a=GID.slice().sort((p,q)=>rank(p)-rank(q))[0];if(c(a)>=2)a='knight';const seen=[a],inc=[],n=C<10?3:2;
+  while(inc.length<n){const o=near(at[a]).map(e=>({b:who[e.r],via:e.via})).filter(e=>!seen.includes(e.b)).sort((p,q)=>rank(p.b)-rank(q.b))[0];if(!o)break;inc.push({a,b:o.b,via:o.via});seen.push(a=o.b)}
+  const awake=GID.filter(i=>c(i)===0||(seen.includes(i)&&c(i)<3&&i!=='golem')),slept=6-awake.length;
+  const loud=[...new Set(['knight','golem'].flatMap(i=>near(at[i]).map(e=>who[e.r])))].filter(i=>i!=='knight'&&i!=='golem').length;
+  const m={at,order,ch,who,C,inc,awake,slept,naps:awake.includes('knight')?0:c('knight'),loud};m.id=job(m);return m}
+function job(m){const{at,order,ch,C,slept,loud,who}=m,by=(p,q)=>near(at[p]).some(e=>who[e.r]===q);
+  if(ch>=3)return'second';if(C>=14)return'pillow';if(slept<=1)return'sorry';
+  if(ch===0&&slept>=4&&order[0]===GID[0])return'onelook';
+  if(loud===4&&slept<=3)return'earplug';
+  for(const g of order){
+    if(g==='ghost'&&at.ghost==='leaky')return'bucket';
+    if(g==='dragon'&&at.dragon==='kitchen')return'breakfast';
+    if(g==='dragon'&&(by('dragon','witch')))return'fire';
+    if(g==='witch'&&at.witch==='suite')return'luggage';
+    if(g==='golem'&&['attic','leaky','suite'].includes(at.golem))return'floor';
+    if(g==='knight'&&(fit(g,at[g])===3||(fit(g,at[g])===2&&g===order[0])))return'goose';
+    if(at[g]==='cupboard'&&fit(g,'cupboard')>=2)return'cupboard'}
+  return'cupboard'}
+const GU={
+ghost:{n:'Damp Doris',s:'Doris',d:'a wet ghost',c:'#a9d6ea'},
+knight:{n:'Sir Bernard and Brenda',s:'Bernard + goose',d:'a knight and his goose',c:'#b9c0cf'},
+dragon:{n:'Crumb',s:'Crumb',d:'a very small dragon',c:'#7ecb6a'},
+vampire:{n:'Baron Beetroot',s:'The Baron',d:'a vampire on a diet',c:'#e9e2ee'},
+witch:{n:'Mabel Forty',s:'Mabel',d:'a witch with 40 suitcases',c:'#a77bd6'},
+golem:{n:'Lump',s:'Lump',d:'a sleepy golem',c:'#a49a8c'}};
+const RO={attic:'Attic',leaky:'Leaky room',suite:'Best suite',cupboard:'Cupboard',kitchen:'By the kitchen',cellar:'Cellar'};
+const LN={
+ghost:['Lovely. I have haunted worse attics. The moths have asked for a towel.','It rains on both sides of me. I have not felt this understood since 1804.','Silk sheets! They are a pond now. I will leave a tip. It will also be wet.','You put me in with a mop. We have agreed not to talk about it.','The stove keeps drying me. I am nine percent ghost and falling.','Dark, cold, and it echoes. My puddle has already found its own drain.'],
+knight:['Forty-one stairs in full armor. Brenda flew. Brenda never said she could fly.','Brenda has named the puddle Lake Brenda. I am allowed to sleep on the shore.','One bed. Brenda is in the middle of it. I have a very nice view of the rug.','Each time I breathe, a broom falls on my helmet. It will be a night of bells.','Brenda has smelled the bread. I would like to apologize now, for the bread.','Brenda honked. The echo honked back. They are not speaking, very loudly.'],
+dragon:['I can see the whole village! It looks flammable. Nice, I mean. It looks nice.','A drop landed on my fire. I do not have a fire now. I have a cough.','This pillow is bigger than my mother. I am going to climb it tomorrow.','Finally, a room my size! And you left me firewood. What do you mean, brooms?','Somebody left the oven on. Could you tuck it in around me, please?','Something down here is bigger than me. It is a turnip. I am watching it.'],
+vampire:['The window faces east. How cheerful. How deadly. Is there a thicker curtain?','Is this ordinary water? Please check. I will wait over here, on the ceiling.','Six mirrors, and I am in none of them. I had to comb my hair by guessing.','Narrow, upright, smells of wood. It is like home, but with a mop.','Day nine on beet juice, and you give me the room that smells of sausage.','No windows and forty bottles of something red. It is ketchup. I am fine. I am fine.'],
+witch:['Thirty-nine suitcases are up. The fortieth is on the stairs. So is your cook.','That drip is landing in suitcase twelve. Twelve is where I keep the dry things.','Room for all forty suitcases! I shall sleep on top of number thirty-one.','Thank you, this will do nicely for the broom. Now, where is my room?','I put one small thing in your soup. If it asks for a name, do not give it one.','I stacked the cases against the door. Seven is knocking. Ignore seven.'],
+golem:['Floor say creak. Lump say sorry. Floor say crack.','Drip on head. Moss happy. Moss soon bigger than Lump.','Bed had four legs. Now bed have no legs. Good low bed.','Lump fit, if nobody open door. Lump is door.','Warm wall. Lump lean on wall. Now wall lean on Lump.','Rock below. Rock beside. Rock above. Is like mother.']};
+// a does something to b, {v} = through the wall / down through the ceiling / up through the floor
+const IN={ghost:{
+knight:'Doris drips {v}. Brenda declares the bed a lake and defends it against Sir Bernard.',
+dragon:'Doris floats {v} to say hello. Crumb sneezes. The curtain now has a hole shaped like a hello.',
+vampire:'Doris moans {v}. The Baron politely moans back. It becomes a duet, and neither knows how to end it.',
+witch:'Doris leaks {v} into suitcase nineteen. It held dried frogs. They are no longer dried, or in it.',
+golem:'Doris drips {v} until a small fern opens on Lump\'s left shoulder.'},
+knight:{
+ghost:'Brenda honks {v}. Doris gets such a fright that she is, for a moment, dry.',
+dragon:'Brenda pecks a hole {v} and looks in with one eye. Crumb has never been so good and so quiet.',
+vampire:'Brenda honks {v} exactly like a rooster. The Baron hides for an hour from a sun that is not up.',
+witch:'Brenda gets in {v} and opens suitcase four. It was full of smaller suitcases. There are now 52.',
+golem:'Sir Bernard knocks {v} to apologize for Brenda. Lump knocks back, once. That was the plaster.'},
+dragon:{
+ghost:'Crumb hiccups a flame {v}. Doris turns to steam. The hallway is now a sauna, and popular.',
+knight:'Crumb hiccups {v} and heats the armor. Sir Bernard is lightly toasted on one side.',
+vampire:'Crumb\'s tiny flame glows {v}. The Baron screams "Sunrise!" and gets into a drawer.',
+witch:'Crumb sneezes {v}. Suitcase eight was fireworks. Suitcase nine was also fireworks.',
+golem:'Crumb crawls {v} and curls up in Lump\'s ear. Lump dreams of a campfire and smiles.'},
+vampire:{
+ghost:'The Baron sighs about sausages {v}. Doris is so moved that she weeps on the good carpet.',
+knight:'The Baron whispers {v}: "Is that a goose?" Brenda does not whisper back. Brenda is on her way.',
+dragon:'The Baron recites his diet {v}. Crumb learns the word "beetroot" and cries a little smoke.',
+witch:'The Baron taps {v} and begs for a snack. Mabel sends a turnip with a face. They all apologize.',
+golem:'The Baron sleepwalks {v} and tries a bite of Lump. Lump sleeps on. The Baron needs a dentist.'},
+witch:{
+ghost:'Suitcase seven bursts open {v}. It was all towels. Doris takes this very personally.',
+knight:'Mabel drops suitcase thirty {v}. It lands on a helmet, and the helmet has a head in it. Bong.',
+dragon:'Mabel\'s potion leaks {v}. Crumb is now two centimeters taller and unbearable about it.',
+vampire:'The smell of Mabel\'s garlic soap creeps {v}. The Baron spends the night with a turnip leaf up each nostril.',
+golem:'Eleven of Mabel\'s suitcases topple {v} onto Lump, who thinks it is a hug and holds them until morning.'},
+golem:{
+ghost:'Lump snores {v}. The draft blows Doris into the hallway, then back, then into the hallway.',
+knight:'Lump snores {v}. Brenda hears a love song. Sir Bernard hears an earthquake.',
+dragon:'Lump rolls over, and it comes {v}. Crumb moves into a slipper, for safety.',
+vampire:'Lump snores gravel {v}. The Baron counts sheep, gets hungry, and has to switch to turnips.',
+witch:'Lump snores {v}, and forty suitcases hop one step left. Mabel had them in alphabetical order.'}};
+// upstairs targets: water and suitcases do not fall up
+const UP={ghost:{
+knight:'Doris rises up through the floor to say good evening. Brenda sits on her. It is, Brenda finds, a water bed.',
+witch:'Doris floats up through the floor and into suitcase nineteen. It held dried frogs. They are no longer dried, or in it.',
+golem:'Doris floats up through the floor and rests on Lump until a small fern opens on his left shoulder.'},
+vampire:{golem:'The Baron sleepwalks upstairs and tries a bite of Lump. Lump sleeps on. The Baron needs a dentist.'},
+witch:{
+ghost:'Mabel sends a dry towel upstairs, as a kindness. Doris takes this very personally.',
+knight:'Mabel stacks her cases right up to the ceiling. The top one knocks. Brenda knocks back until dawn.',
+dragon:'Purple steam from Mabel\'s potion rises up through the floor. Crumb is now two centimeters taller and unbearable about it.',
+golem:'Mabel bangs on her ceiling with a broom to stop the snoring. Lump thinks it is a lullaby and snores along.'},
+golem:{dragon:'Lump snores up through the floor, and the floor bounces. Crumb moves into a slipper, for safety.'}};
+const J={
+sorry:{n:'Head of Apologies',bg:['#7f9bd1','#8ba6da','#5b4a86'],hint:'Let almost nobody sleep.',tag:'Sorry about the goose. And the ceiling. And you.',bio:'You own a drawer of apology cards sorted by type of liquid. Guests leave with one shoe, no sleep and your deepest regrets, and then they book again. Nobody has ever said sorry to them this well. One couple came back just for the flowers.',act:'apologizes to a guest who has not arrived yet',re:'signs the card without reading it'},
+goose:{n:'Goose Liaison',bg:['#7cc4b2','#89d0be','#4b8a5a'],hint:'Work out what the goose wants.',tag:'Speaks fluent honk. Has the scars.',bio:'The goose does not respect the knight, the king or the stairs. It respects you. You saw what she wanted and handed it over before she asked twice, and nobody at this inn has survived being asked twice. She has given you a pebble. It is a promotion.',act:'opens a meeting with a single honk',re:'offers bread and backs away slowly'},
+luggage:{n:'Suitcase Stacking Champion',bg:['#f0b45c','#f4c06c','#a5603a'],hint:'Give the suite to whoever packed the most.',tag:'Forty bags. One look. "Those can go up there."',bio:'You looked at a witch with forty suitcases and gave her the only room with a floor that big. You can pack a car so well that people take photos of it. You do not say "that will never fit." You say "turn it," quietly, and it fits.',act:'fits a wardrobe into a hatbox',re:'sits on the lid until it closes'},
+cupboard:{n:'Broom Cupboard Architect',bg:['#d99a6c','#dfa578','#7d4c36'],hint:'Make the smallest room feel like a choice.',tag:'It is not small. It is "all within reach."',bio:'Every inn has one terrible room, and you are the reason people ask for it by name. You moved a mop four inches and called it a dressing area. Guests say they never knew a shelf could be a balcony. It cannot. You were just very sure.',act:'turns a drawer into a guest room',re:'asks where the window went'},
+earplug:{n:'Midnight Earplug Officer',bg:['#4a3f7a','#544987','#2e2657'],hint:'Put the goose and the golem where everyone can hear.',tag:'WHAT? Oh. Yes. Room four is lovely and quiet.',bio:'You found the two loudest guests in the building and placed them, with real skill, next to everybody. Now you walk the halls at midnight with a bowl of earplugs, like a very sad Halloween. You have not heard a complaint in years. You have not heard anything.',act:'hands out earplugs on a silver tray',re:'answers a question nobody asked'},
+second:{n:'Minister of Second Thoughts',bg:['#ef8f86','#f39d94','#a14a62'],hint:'Keep moving people who had already sat down.',tag:'Room six! No, two. Sorry. Keep your coat on.',bio:'You have eight arms and every one of them is holding a different key. The guests had just unpacked when you came back in with a better idea. Annoyingly, it was often a better idea. You have ordered soup, changed to salad, and gone home with the soup.',act:'swaps all the room keys at breakfast',re:'moves the table, then moves it back'},
+onelook:{n:'One-Look Receptionist',bg:['#e9c58d','#eecf9c','#8a4f3d'],hint:'First come, first served, no changes, good night.',tag:'Next. Room two. Next. No, you keep the goose.',bio:'You looked up once. You served the queue from the front, gave six keys to six disasters, and never took one back. Then you sat on the bell so nobody could ring it. Other people make lists of pros and cons. You had already finished your milk.',act:'checks in a whole bus without looking up',re:'gets given a key and does not argue'},
+bucket:{n:'Captain of the Buckets',bg:['#3f8fa8','#4a9ab3','#2b5f73'],hint:'See a leak and think of someone.',tag:'It is not a leak. It is a feature with a splash.',bio:'Other inns fix the roof. You looked at the hole, looked at the wet ghost, and made two problems hold hands. You own eleven buckets and they all have names. When it rains you stand in the hallway and listen, like other people do at concerts.',act:'puts a bucket under a perfectly good ceiling',re:'names the bucket Susan'},
+breakfast:{n:'Breakfast Diplomat',bg:['#ffd77a','#ffdf90','#d58a4a'],hint:'Give the warmest room to the smallest guest.',tag:'Peace talks at eight. Bring a spoon.',bio:'You put a tiny dragon next to the oven, and in the morning the toast was perfect on both sides. That is your whole method. You seat enemies together, pass the jam, and wait. Two kingdoms once stopped a war at your table because neither could reach the butter.',act:'ends an argument with toast',re:'signs the treaty in jam'},
+pillow:{n:'Chief Pillow Engineer',bg:['#a9b6ee','#b5c1f3','#7a6bb5'],hint:'Make nearly everybody comfortable.',tag:'Tested nine pillows. Slept through the report.',bio:'You looked at six very strange guests and worried about their necks. You asked about drafts. You checked who hates sausage. You did the sums. You are the person who brings a spare jumper for somebody else, and it is always, somehow, the right size.',act:'measures the fluff with a ruler',re:'falls asleep during the introduction'},
+fire:{n:'Fire Safety Optimist',bg:['#6b3f6e','#76497a','#43254d'],hint:'Put the small dragon near the big luggage.',tag:'It is only a little bit on fire.',bio:'You put a dragon next to forty suitcases of unlabeled witch things and went to bed whistling. You own a fire extinguisher and think of it as a vase. The odd part is that it always works out. The inn is still standing, and now it has a skylight.',act:'lights a candle to look for the gas leak',re:'says it smells cozy'},
+floor:{n:'Inspector of Fallen Ceilings',bg:['#93b98a','#9ec495','#6b5846'],hint:'Send the heaviest guest upstairs.',tag:'Good news: every room is on the ground floor now.',bio:'You met a guest made of solid rock and gave him a room upstairs. The ceiling had questions. By three in the morning you had answered most of them with a ladder. You like to say a house needs to settle, and yours has settled into the kitchen.',act:'taps the wall and hands you the wall',re:'arrives one floor early'}};
+const NAP=['did not sleep at all','slept once','slept twice','slept three times'],NUM=['none','one','two','three','four','five','six'];
+function because(m){const o=GID.indexOf(m.order[0]),first=GU[m.order[0]].s==='Bernard + goose'?'the knight and his goose':GU[m.order[0]].s==='The Baron'?'the Baron':GU[m.order[0]].s,pos=g=>['first','second','third','fourth','fifth','last'][m.order.indexOf(g)],nm=g=>g==='knight'?'the knight and his goose':g==='vampire'?'the Baron':GU[g].s,rm=r=>({attic:'the attic',leaky:'the leaky room',suite:'the best suite',cupboard:'the broom cupboard',kitchen:'the room by the kitchen',cellar:'the cellar'})[r];
+switch(m.id){
+case'sorry':return`Why you: only ${NUM[m.slept]} of your 6 guests slept. We counted twice, out of politeness.`.replace('only none','not one');
+case'goose':return`Why you: you settled the goose ${pos('knight')} and gave her ${rm(m.at.knight)}. She rated it ${fit('knight',m.at.knight)} out of 3, which for a goose is a sonnet.`;
+case'luggage':return`Why you: you gave the best suite to the witch, and settled her ${pos('witch')}. That is 40 suitcases off your stairs.`;
+case'cupboard':return`Why you: ${nm(m.who.cupboard)} got the broom cupboard and rated it ${fit(m.who.cupboard,'cupboard')} out of 3.`+(fit(m.who.cupboard,'cupboard')<2?' You called it a success anyway.':' On purpose, we assume.');
+case'earplug':return`Why you: all 4 of the other guests got a wall or floor shared with the goose or the snoring golem. That is the maximum.`;
+case'second':return`Why you: you moved guests ${m.ch} times after they had already settled in.`;
+case'onelook':return`Why you: Doris was at the front of the queue, so you served her first. After that, 6 keys, 0 changes, and ${NUM[m.slept]} of 6 slept.`;
+case'bucket':return`Why you: you settled Doris ${pos('ghost')} and put the wettest guest under the wettest ceiling. She rated it 3 out of 3.`;
+case'breakfast':return`Why you: you settled Crumb ${pos('dragon')}, right by the kitchen oven. Rating: 3 out of 3, and a hug for the oven.`;
+case'pillow':return`Why you: your guests gave you ${m.C} comfort stars. 14 is already rare, and 16 is the most this inn can do.`;
+case'fire':return`Why you: Crumb, who sneezes fire, got ${rm(m.at.dragon)}. Mabel got ${rm(m.at.witch)}. Those two share a ${near(m.at.dragon).find(e=>e.r===m.at.witch).via.includes('wall')?'wall':'floor'}.`;
+case'floor':return`Why you: Lump weighs as much as a barn, and you settled him ${pos('golem')}, upstairs, in ${rm(m.at.golem)}.`}}
+// ---- guests: drawn around (0,0) = centre of the feet, about 36 pixels tall
+const G={
+ghost(t,p){const w=Math.sin(t*2)*p.m;E(0,0,13,1,'#5fb4d8',1);P([[-11,-3],[-12,-20],[-8,-29],[0,-32],[8,-29],[12,-20],[11,-3],[7,-6+w],[4,-2],[0,-6-w],[-4,-2],[-7,-6+w]],'#a9d6ea');R_(-9,-22,2,13,'#d8f1fa');
+  eye(-4,-19,3,p,0,1);eye(5,-19,3,p,0,1);cheek(-10,-14);cheek(8,-14);E(0,-12,2,p.wow?3:1,'#2f6a8c',1);
+  P([[-10,-27],[10,-27],[8,-33],[3,-37],[-4,-36],[-9,-32]],'#ff9a86');R_(-9,-30,18,2,'#fff1dc');E(6,-37,3,2,'#ff9a86');
+  LO(-11,-14,-14,-9+w,2,'#a9d6ea');LO(11,-14,14,-9-w,2,'#a9d6ea');const q=(t*(p.m?9:0))%14;R_(-14,-6+q*.4,1,2,'#5fb4d8');R_(13,-7+q*.5,1,2,'#5fb4d8')},
+knight(t,p){const w=Math.sin(t*3)*p.m,o=p.wow||(p.m&&t%4>3.4);B(-13,-4,5,4,'#7f889c');B(-5,-4,5,4,'#7f889c');E(-6,-11,8,8,'#b9c0cf');R_(-7,-16,2,11,'#dfe4ee');R_(-12,-9,13,2,'#d2553f');
+  B(-13,-29,14,12,'#b9c0cf');R_(-12,-24,13,4,INK);if(!p.blink){R_(-9,-23,2,2,'#ffffff');R_(-3,-23,2,2,'#ffffff')}for(let i=0;i<3;i++)R_(-9+i*3,-19,1,1,INK);P([[-7,-30],[-5,-37],[4,-36+w],[1,-31]],'#d2553f');
+  LO(-13,-14,-15,-8,2,'#9aa2b5');
+  L(8,-3,8,0,1,'#f0a63a');L(12,-3,12,0,1,'#f0a63a');E(9,-7,7,5,'#fffaf0');P([[14,-9],[18,-13],[15,-5]],'#fffaf0');E(10,-7,4,2,'#e3dccb',1);LO(5,-9,5,-18,2,'#fffaf0');E(5,-20,3,3,'#fffaf0');if(p.blink)R_(4,-21,2,1,INK);else R_(5,-21,1,2,INK);
+  if(o){P([[2,-22],[2,-20],[-3,-23]],'#f0a63a');P([[2,-19],[2,-17],[-3,-16]],'#e0852b');L(-2,-28,0,-26,1,INK)}else P([[2,-21],[2,-18],[-3,-19]],'#f0a63a');R_(3,-14,4,2,'#d2553f')},
+dragon(t,p){const f=p.m?Math.sin(t*(p.wow?26:6))*2:0;B(-12,-5,24,5,'#c9577a');R_(-11,-3,22,1,'#f3a5bb');R_(-13,-4,2,2,'#ffcf5c');R_(12,-4,2,2,'#ffcf5c');
+  P([[-4,-13],[-13,-19-f],[-11,-11]],'#f2a03d');P([[4,-13],[13,-19-f],[11,-11]],'#f2a03d');P([[5,-8],[13,-7],[15,-12],[10,-9]],'#7ecb6a');E(0,-10,5,5,'#7ecb6a');E(0,-9,3,4,'#f8eab0',1);
+  E(0,-18,7,6,'#7ecb6a');P([[-6,-23],[-7,-28],[-3,-24]],'#fff1dc');P([[6,-23],[7,-28],[3,-24]],'#fff1dc');eye(-3,-19,2,p);eye(3,-19,2,p);R_(-2,-15,1,1,INK);R_(2,-15,1,1,INK);cheek(-7,-16);cheek(5,-16);
+  if(p.wow||(p.m&&t%5>4.5)){E(0,-32,2,3,'#ff7a45');R_(0,-32,1,2,'#ffe58a')}else if(p.m){const q=t*4%8;g.globalAlpha=.7;R_(1+Math.sin(t*3)*1.5,-27-q,2,2,'#cfd6e6');g.globalAlpha=1}},
+vampire(t,p){const w=Math.sin(t*2)*p.m;B(-6,-3,5,3,'#2f2b3d');B(2,-3,5,3,'#2f2b3d');P([[-5,-20],[5,-20],[12,-3],[-12,-3]],'#7a1f3d');P([[-4,-18],[4,-18],[6,-3],[-6,-3]],'#463b63');R_(-2,-17,5,11,'#fffaf0');P([[-3,-17],[3,-17],[0,-12]],'#d2553f',1);
+  P([[-10,-13],[-9,-26],[-3,-18]],'#a32a4f');P([[10,-13],[9,-26],[3,-18]],'#a32a4f');P([[-6,-26],[-11,-29],[-6,-22]],'#e9e2ee');P([[6,-26],[11,-29],[6,-22]],'#e9e2ee');E(0,-25,7,7,'#e9e2ee');P([[-7,-26],[-6,-32],[0,-34],[6,-32],[7,-26],[3,-30],[0,-26],[-3,-30]],'#3a2b4a',1);
+  eye(-3,-24,2,p);eye(3,-24,2,p);R_(-2,-20,5,1,INK);R_(-2,-19,1,2,'#ffffff');R_(2,-19,1,2,'#ffffff');
+  LO(8,-13,13,-15+w,2,'#7a1f3d');B(12,-23+w,5,8,'#d7ecf5');R_(12,-20+w,5,5,'#c02d5c');L(15,-24+w,17,-28+w,1,'#ffffff');P([[13,-24+w],[11,-28+w],[14,-27+w]],'#6fae4e',1)},
+witch(t,p){const w=Math.sin(t*2)*p.m;const c=['#c8803c','#5aa39a','#d2553f','#e0b04a'];
+  [[-17,-8,9,8,0],[-18,-15,9,6,1],[-16,-21,7,5,2],[9,-7,9,7,3],[9,-14,8,6,2],[10,-20+w,7,5,0]].forEach(q=>{B(q[0],q[1],q[2],q[3],c[q[4]]);R_(q[0]+(q[2]>>1)-1,q[1],2,q[3],shade(c[q[4]],.7));R_(q[0]+(q[2]>>1)-1,q[1]-2,3,1,INK)});
+  P([[-4,-18],[4,-18],[8,-1],[-8,-1]],'#7a4fb0');R_(-6,-7,12,2,'#ffcf5c');E(0,-21,6,6,'#f2c49c');P([[-7,-21],[-5,-27],[-3,-22],[-6,-14]],'#e8743c',1);P([[7,-21],[5,-27],[3,-22],[6,-14]],'#e8743c',1);
+  eye(-2,-21,2,p);eye(3,-21,2,p);E(0,-18,1,1,'#d99a72',1);R_(-1,-16,4,1,INK);P([[-6,-27],[6,-27],[3,-33],[7,-38+w],[-1,-36]],'#5d3a94');B(-11,-27,22,2,'#5d3a94');R_(-5,-29,10,2,'#ffcf5c')},
+golem(t,p){const w=p.wow?-3:0;B(-9,-5,7,5,'#8a8074');B(2,-5,7,5,'#8a8074');B(-11,-22,22,17,'#a49a8c');B(-16,-20,5,14,'#958b7e');B(11,-20,5,14,'#958b7e');B(-8,-33,16,13,'#b3a99b');
+  L(-9,-14,-5,-11,1,'#6d6459');L(-5,-11,-6,-8,1,'#6d6459');L(5,-19,8,-15,1,'#6d6459');[[-9,-22,4],[7,-22,3],[-14,-20,2]].forEach(q=>E(q[0],q[1],q[2],1,'#6fae4e',1));E(6,-12,2,2,'#ffcf5c',1);
+  if(!p.blink){eye(-3,-26,2,p);eye(4,-26,2,p);if(!p.wow){R_(-6,-29,6,2,'#958b7e');R_(2,-29,6,2,'#958b7e')}}else{R_(-6,-28,5,3,'#958b7e');R_(2,-28,5,3,'#958b7e');R_(-6,-26,5,1,INK);R_(2,-26,5,1,INK)}R_(-2,-22,5,1,INK);if(p.blink)R_(2,-21,1,1,'#8fd0e8');
+  P([[-9,-33],[8,-33],[11,-37],[3,-39]],'#4f79b8');R_(-8,-34,16,2,'#fff1dc');E(12,-35+w,2,2,'#fff1dc')}};
+function guest(x,id,X,Y,t,o={}){g=x;const m=calm||o.still?0:1,wow=!!o.wow,p={m,wow,blink:o.z?true:!wow&&m&&(t+GID.indexOf(id)*.7)%3.6<.13};x.save();x.translate(Math.round(X),Math.round(Y-(wow&&!calm?Math.abs(Math.sin(t*9))*4:0)));G[id](t+GID.indexOf(id),p);x.restore();g=x}
+
+// ---- the inn, cut open. 164 x 168 pixels
+const HW=164,HH=168,GE={attic:[8,14,72,46],leaky:[84,14,72,46],suite:[8,64,88,46],cupboard:[100,64,56,46],kitchen:[8,114,78,46],cellar:[90,114,66,46]};
+const spot=r=>{const q=GE[r];return[q[0]+(q[2]>>1)+({suite:-4,kitchen:8,cellar:-6,cupboard:2}[r]||0),q[1]+q[3]-1]};
+function plate(s,x,y){const w=pw(s);R_(x-2,y-1,w+3,9,INK);ptext(g,s,x,y,1,'#ffe9c4')}
+function paper(q,a,b,n){R_(q[0],q[1],q[2],q[3],a);for(let i=0;i<q[2];i+=n*2)R_(q[0]+i,q[1],n,q[3],b)}
+function bed(x,y,w,c){B(x,y-7,w,5,c);B(x,y-9,9,3,'#fff1dc');B(x-2,y-14,2,14,'#6b432c');B(x+w,y-9,2,9,'#6b432c')}
+function house(dawn){
+  // hill, body, roof
+  R_(0,160,164,8,dawn?'#5e8f5a':'#23443f');
+  B(112,2,12,12,'#8f4a45');for(let i=0;i<3;i++)R_(112+(i&1)*4,5+i*3,6,1,'#6d3334');
+  R_(4,40,156,122,INK);R_(5,41,154,120,'#8a5a3c');P([[1,41],[31,9],[133,9],[163,41]],'#b2473f');for(let j=0;j<4;j++)for(let i=0;i<20;i++){const y=12+j*8,k=31-(y-9)*.94;const X=k+i*8+(j&1)*4;if(X<163-(k-1)-7)R_(X,y,5,1,'#8c3134')}
+  let q=GE.attic;paper(q,'#8c6246','#7f573e',8);for(let i=0;i<5;i++)R_(q[0],q[1]+i*9+7,q[2],1,'#6b4632');E(66,32,7,7,'#6b4632');E(66,32,5,5,dawn?'#ffd7a0':'#33427c',1);R_(66,27,1,11,'#6b4632');R_(61,32,11,1,'#6b4632');B(11,50,14,9,'#5aa39a');R_(17,50,2,9,'#ffcf5c');for(let i=0;i<5;i++)L(79,15,79-i*3,15+(4-i)*3,1,'#c5a98c');
+  q=GE.leaky;paper(q,'#4f8f97','#589aa2',6);E(142,17,9,4,'#3a6d78',1);E(108,28,6,3,'#437c86',1);E(99,33,3,4,'#437c86',1);R_(84,57,72,3,'#3a6d78');B(137,50,11,9,'#b9c0cf');R_(137,52,11,1,'#7f889c');E(142,50,4,1,'#5fb4d8',1);bed(88,60,16,'#e0b04a');
+  q=GE.suite;paper(q,'#a83f5e','#b64a69',6);for(let i=0;i<7;i++)for(let j=0;j<3;j++)R_(13+i*12,75+j*10,2,2,'#e58aa0');R_(8,106,88,4,'#ffcf5c');R_(8,107,88,2,'#d9a23a');
+    B(69,72,24,3,'#ffcf5c');P([[70,75],[76,75],[72,88],[70,100]],'#ffe9c4');P([[86,75],[92,75],[92,100],[90,88]],'#ffe9c4');B(70,99,23,8,'#e9e2ee');B(71,95,9,4,'#ffffff');B(11,78,14,20,'#ffcf5c');R_(13,80,10,16,'#bfe3ea');L(14,90,20,82,1,'#ffffff');
+  q=GE.cupboard;paper(q,'#c08a4e','#b8824a',5);B(102,86,10,2,'#6b432c');B(103,80,3,5,'#6fae4e');B(108,79,3,6,'#d2553f');B(102,98,10,2,'#6b432c');B(104,93,6,4,'#5aa39a');LO(150,76,147,101,1,'#7d5230');P([[144,100],[150,101],[152,109],[142,109]],'#ffcf5c');LO(140,74,142,99,1,'#7d5230');for(let i=0;i<4;i++)R_(139+i*2,100,1,9,'#fff1dc');
+  q=GE.kitchen;paper(q,'#e8b25c','#e2a94f',8);R_(8,140,78,20,'#b8743a');for(let i=0;i<10;i++)R_(8+i*8,140,1,20,'#9c5f2f');B(10,136,21,23,'#4a4458');B(13,145,15,9,'#2b1d3f');R_(14,149,13,4,'#ff7a45');R_(16,147,3,3,'#ffcf5c');R_(22,147,3,3,'#ffcf5c');R_(12,139,2,2,'#ffcf5c');R_(16,139,2,2,'#ffcf5c');B(16,114,6,14,'#6a6478');B(13,129,14,6,'#d2553f');B(66,132,17,2,'#6b432c');E(71,129,4,2,'#c8803c');E(79,129,3,2,'#c8803c');
+  q=GE.cellar;R_(...q,'#5a5a78');for(let j=0;j<6;j++)for(let i=0;i<6;i++)R_(90+i*12+(j&1)*6,115+j*8,Math.min(10,66-i*12-(j&1)*6),1,'#6b6b8a'),i*12+(j&1)*6<66&&R_(90+i*12+(j&1)*6,115+j*8,1,6,'#6b6b8a');B(144,137,12,22,'#8a5a3c');for(const k of[141,154])R_(144,k,12,1,'#e0b04a');E(150,148,2,2,'#4a2f23',1);B(137,128,19,2,'#4a2f23');for(let i=0;i<4;i++)B(139+i*4,123,2,4,'#c02d5c');
+  R_(86,110,4,52,INK);R_(156,110,4,50,INK);R_(87,111,2,51,'#8a5a3c');
+  // roof corners in front of the attic rooms, beams
+  P([[5,13],[35,13],[5,45]],'#8c3134',1);P([[159,13],[129,13],[159,45]],'#8c3134',1);L(8,42,35,13,1,INK);L(156,42,129,13,1,INK);
+  g.globalCompositeOperation='destination-out';P([[-1,7],[30,7],[-1,40]],'#000000',1);P([[165,7],[134,7],[165,40]],'#000000',1);g.globalCompositeOperation='source-over';L(1,41,30,9,1,INK);L(163,41,134,9,1,INK);
+  g.globalCompositeOperation='destination-over';if(dawn){E(148,16,10,10,'#fff3c4',1);E(148,16,13,13,'#ffe08a',1);E(14,14,9,3,'#ffe3d6',1)}else{for(let i=-8;i<9;i++)for(let j=-8;j<9;j++)if(i*i+j*j<66&&(i-4)**2+(j+2)**2>50)R_(152+i,12+j,1,1,'#fff1c4');for(let i=0;i<22;i++)R_(i*47%163,i*13%40,1,1,i%3?'#8c9ad0':'#fff1c4')}g.globalCompositeOperation='source-over';
+  for(const y of[60,110]){R_(4,y,156,4,INK);R_(5,y+1,154,2,'#c08a52')}R_(80,14,4,46,INK);R_(81,14,2,46,'#c08a52');R_(96,64,4,46,INK);R_(97,64,2,46,'#c08a52');
+  plate(RO.attic,38,16);plate(RO.leaky,88,16);plate(RO.suite,11,66);plate('Cupboard',103,66);plate('By the kitchen',25,116);plate(RO.cellar,93,116);
+  R_(0,160,164,1,dawn?'#79ad6c':'#34605a')}
+function emote(k,x,y){E(x,y,6,5,'#ffffff');R_(x-4,y+6,2,2,'#ffffff');R_(x-5,y+8,1,1,'#ffffff');if(k===3){R_(x-3,y-2,3,2,'#e0435c');R_(x+1,y-2,3,2,'#e0435c');R_(x-3,y-1,7,2,'#e0435c');R_(x-2,y+1,5,1,'#e0435c');R_(x-1,y+2,3,1,'#e0435c');R_(x,y+3,1,1,'#e0435c')}else if(k===2){R_(x-2,y-1,1,1,INK);R_(x+2,y-1,1,1,INK);R_(x-2,y+1,1,1,INK);R_(x+2,y+1,1,1,INK);R_(x-1,y+2,3,1,INK)}else if(k===1)for(let i=0;i<3;i++)R_(x-3+i*3,y,1,2,INK);else{R_(x,y-3,2,4,'#d2553f');R_(x,y+2,2,2,'#d2553f')}}
+
+// ---- the twelve jobs. floor y=78, centre x=48
+const D={
+sorry(t,p){const b=y=>y+p.bob,w=Math.sin(t*2)*p.m;E(36,75,7,4,'#a86a3c');E(60,75,7,4,'#a86a3c');E(48,b(62),17,15,'#c98a52');E(48,b(65),9,11,'#fff1dc',1);P([[43,b(51)],[53,b(51)],[48,b(60)]],'#d2553f');
+  E(48,b(35),17,15,'#c98a52');E(48,b(43),11,8,'#fff1dc');P([[33,b(26)],[22,b(34)],[20+w,b(56)],[29+w,b(57)],[35,b(38)]],'#8a5230');P([[63,b(26)],[74,b(34)],[76-w,b(56)],[67-w,b(57)],[61,b(38)]],'#8a5230');E(48,b(38),4,3,INK,1);R_(46,b(37),2,1,'#ffffff');L(48,b(41),48,b(45),1,INK);L(43,b(48),48,b(45),1,INK);L(53,b(48),48,b(45),1,INK);
+  eye(41,b(31),4,p,0,1);eye(55,b(31),4,p,0,1);L(34,b(27),42,b(23),1,INK);L(62,b(27),54,b(23),1,INK);
+  [[14,20],[20,14],[26,19],[17,27],[24,27]].forEach((q,i)=>{L(q[0],q[1]+40,21,72,1,'#4f8f4a');E(q[0],b(q[1]+34),4,4,['#ff8fa3','#ffcf5c','#ffffff','#c792e8','#ff7a45'][i]);R_(q[0],b(q[1]+34),1,1,INK)});P([[13,65],[30,65],[22,79]],'#e9e2ee');
+  B(62,b(57),30,18,'#fff8e6');ptext(g,'Sorry',67,b(60),1,'#b2323f');R_(66,b(70),20,1,'#c9b8a0');LO(61,b(56),62,b(71),3,'#c98a52')},
+goose(t,p){const b=y=>y+p.bob,h=p.wow||(p.m&&t%3>2.4);L(41,72,41,77,3,'#f0a63a');L(55,72,55,77,3,'#f0a63a');L(36,78,44,78,2,'#f0a63a');L(50,78,58,78,2,'#f0a63a');E(50,b(59),22,14,'#fffaf0');P([[66,b(54)],[83,b(42)],[78,b(56)],[68,b(66)]],'#fffaf0');E(54,b(58),13,8,'#e3dccb');for(let i=0;i<3;i++)L(48+i*6,b(62),54+i*6,b(59),1,'#b9ae97');
+  P([[30,b(58)],[32,b(28)],[44,b(28)],[46,b(52)]],'#fffaf0');E(37,b(24),10,9,'#fffaf0');if(h){P([[28,b(20)],[28,b(25)],[13,b(17)]],'#f0a63a');P([[28,b(26)],[28,b(30)],[14,b(33)]],'#e0852b');R_(23,b(25),5,2,'#d2553f');ptext(g,'HONK',2,b(5),1,INK)}else{P([[28,b(22)],[28,b(29)],[13,b(27)]],'#f0a63a');L(16,b(27),27,b(27),1,INK)}
+  eye(36,b(21),4,p,-1);L(31,b(15),39,b(17),1,INK);L(29,b(14),45,b(14),2,INK);E(46,b(24),4,5,'#2f6f66');L(45,b(29),31,b(33),1,INK);E(30,b(33),1,1,'#d2553f');
+  P([[36,b(47)],[43,b(47)],[40,b(51)]],'#b2323f');P([[38,b(51)],[42,b(51)],[45,b(63)],[40,b(67)],[36,b(63)]],'#b2323f');
+  B(70,60,20,17,'#8a5230');B(76,57,8,2,'#5b3420');R_(70,67,20,1,'#5b3420');R_(78,66,4,3,'#ffcf5c');B(6,b(48),18,22,'#c98a52');R_(8,b(51),14,17,'#fff8e6');for(let i=0;i<4;i++)R_(10,b(54+i*3),i%2?7:10,1,'#7f889c');LO(26,b(58),33,b(56),3,'#fffaf0')},
+luggage(t,p){const b=y=>y+p.bob,w=Math.sin(t*2)*1.5*p.m+(p.wow?3:0),c=['#d2553f','#5aa39a','#7a4fb0','#e8d49a','#4f79b8'];
+  [[22,46,46,15,0],[27,33,34,12,1],[33,22,26,10,2],[29,11,20,10,3],[36,3,12,7,4]].forEach((q,i)=>{const X=q[0]+w*i*.4;B(X,b(q[1]),q[2],q[3],c[q[4]]);R_(X+4,b(q[1]),2,q[3],shade(c[q[4]],.7));R_(X+q[2]-6,b(q[1]),2,q[3],shade(c[q[4]],.7));R_(X+q[2]/2-2,b(q[1])+q[3]/2-1,4,2,'#ffcf5c')});E(38+w,b(52),3,3,'#ffcf5c',1);ptext(g,'40',56,b(50),1,'#fff1dc');
+  for(let i=0;i<3;i++){LO(30+i*9,70,24+i*9-(i<1?4:0),77,2,'#d9573a');LO(60+i*5,70,66+i*6,77,2,'#d9573a')}E(50,b(67),24,8,'#f07a4e');
+  LO(66,b(62),67+w,b(46),2,'#f07a4e');LO(74,b(63),79+w,b(47),2,'#f07a4e');eye(67+w,b(43),5,p,1);eye(80+w,b(44),5,p,-1);R_(66,b(66),9,1,INK);R_(65,b(65),1,1,INK);R_(75,b(65),1,1,INK);cheek(60,b(66));cheek(78,b(66));
+  LO(28,b(66),14,b(58),4,'#f07a4e');E(12,b(50),8,8,'#f07a4e');P([[9,b(40)],[14,b(40)],[12,b(50)]],'#a5603a',1)},
+cupboard(t,p){const b=y=>y+p.bob,w=Math.sin(t*3)*2*p.m;LO(12,20,15,58,2,'#7d5230');P([[8,58],[23,58],[27,78],[4,78]],'#ffcf5c');for(let i=0;i<4;i++)L(10+i*4,61,8+i*5,76,1,'#c98f2c');
+  B(70,12,24,3,'#5b3420');B(73,3,5,8,'#6fae4e');B(81,5,8,6,'#d2553f');let x=62;LO(60,72,76,72+w*.4,2,'#e8a5a0');LO(76,72,82,60+w,2,'#e8a5a0');E(38,76,6,3,'#e8a5a0');E(56,76,6,3,'#e8a5a0');E(47,b(63),14,13,'#9aa2b5');E(47,b(66),8,9,'#e3e6ee',1);
+  E(30,b(29),11,11,'#9aa2b5');E(30,b(30),7,7,'#f0b4b0',1);E(65,b(29),11,11,'#9aa2b5');E(65,b(30),7,7,'#f0b4b0',1);E(47,b(39),15,13,'#9aa2b5');eye(41,b(37),4,p,0,1);eye(54,b(37),4,p,0,1);E(47,b(45),2,2,'#e0607a');R_(46,b(48),4,3,'#ffffff');R_(47,b(48),1,3,INK);for(const k of[-1,1]){L(47+k*5,b(45),47+k*14,b(43),1,INK);L(47+k*5,b(46),47+k*14,b(48),1,INK)}
+  E(47,b(25),12,7,'#ffb52e');R_(33,b(28),29,4,INK);R_(34,b(28),27,3,'#ffb52e');R_(46,b(18),3,10,'#ffe08a');
+  P([[24,b(57)],[71,b(55)],[73,b(74)],[26,b(76)]],'#3f6fb8');L(30,b(61),44,b(60),1,'#cfe2ff');L(30,b(61),31,b(71),1,'#cfe2ff');L(31,b(71),45,b(70),1,'#cfe2ff');L(44,b(60),45,b(70),1,'#cfe2ff');L(38,b(61),38,b(66),1,'#cfe2ff');ptext(g,'Wow',49,b(61),1,'#ffffff');E(25,b(62),3,3,'#9aa2b5');E(71,b(61),3,3,'#9aa2b5')},
+earplug(t,p){const b=y=>y+p.bob,w=Math.sin(t*2)*2*p.m;E(37,76,9,3,'#fffaf0');E(59,76,9,3,'#fffaf0');E(48,b(63),16,14,'#4f79b8');for(let i=0;i<4;i++)R_(47,b(54+i*5),2,2,'#ffcf5c');
+  P([[38,b(28)],[27,b(4)],[36,b(2)],[46,b(24)]],'#fffaf0');P([[38,b(22)],[31,b(7)],[35,b(6)],[42,b(22)]],'#f7b7c0',1);P([[52,b(24)],[60,b(6)],[78,b(12)+w],[76,b(18)+w],[64,b(14)],[59,b(28)]],'#fffaf0');
+  E(48,b(38),16,14,'#fffaf0');for(let a=0;a<=20;a++){const q=Math.PI*(1+a/20);R_(47+Math.cos(q)*19,b(36)+Math.sin(q)*16,3,3,'#d2553f')}E(29,b(39),6,8,'#f07a4e');E(67,b(39),6,8,'#f07a4e');eye(41,b(37),4,p,1);eye(55,b(37),4,p,1);cheek(35,b(43));cheek(58,b(43));P([[46,b(42)],[51,b(42)],[48,b(45)]],'#e0607a',1);E(48,b(48),2,p.wow?3:1,INK,1);
+  LO(34,b(57),22,b(62),4,'#4f79b8');B(6,b(62),27,2,'#dfe4ee');[[10,0],[16,1],[22,2],[28,0]].forEach(q=>{P([[q[0]-2,b(61)],[q[0]+2,b(61)],[q[0]+1,b(55)],[q[0]-1,b(55)]],['#ffcf5c','#ff8fa3','#8fe0b0'][q[1]])});
+  LO(62,b(57),77,b(58),4,'#4f79b8');B(74,b(47),9,13,'#ffe58a');B(73,b(45),11,2,'#6b432c');B(73,b(60),11,2,'#6b432c');R_(77,b(51),3,6,'#ff7a45');if(p.wow)ptext(g,'WHAT?',4,24,1,'#ffffff')},
+second(t,p){const b=y=>y+p.bob,c='#b45bb0';const A=[[-1,14,26],[-1,8,44],[-1,14,62],[-1,30,74],[1,82,26],[1,88,44],[1,82,62],[1,66,74]];
+  A.forEach((q,i)=>{const w=Math.sin(t*2.4+i)*3*p.m,x0=48+q[0]*10,y0=b(54);const mx=(x0+q[1])/2+q[0]*3,my=(y0+q[2])/2+10;let a=[x0,y0];for(let k=1;k<=6;k++){const u=k/6,X=(1-u)**2*x0+2*u*(1-u)*mx+u*u*q[1],Y=(1-u)**2*y0+2*u*(1-u)*my+u*u*(b(q[2])+w);LO(a[0],a[1],X,Y,k<4?5:3,c);a=[X,Y]}
+    if(i%4<3){const X=q[1],Y=b(q[2])+w;E(X,Y-7,3,3,'#ffcf5c');R_(X,Y-7,1,1,INK);LO(X,Y-4,X,Y+4,1,'#ffcf5c');R_(X+1,Y+2,2,1,'#ffcf5c');R_(X+1,Y+4,2,1,'#ffcf5c')}});
+  E(48,b(36),20,22,c);E(48,b(54),14,8,c,1);for(const q of[[34,26],[38,20],[62,28],[58,19]])E(q[0],b(q[1]),2,1,'#cf86cb',1);eye(40,b(38),6,p,p.wow?0:Math.round(Math.sin(t)*2*p.m)-(p.m?0:2));eye(56,b(38),6,p,p.wow?0:Math.round(Math.sin(t)*2*p.m)+(p.m?0:2));L(35,b(28),43,b(30),2,INK);L(53,b(27),61,b(27),2,INK);for(let i=0;i<5;i++)R_(43+i*2,b(50)+(i&1),2,1,INK);cheek(30,b(46));cheek(63,b(46));
+  B(39,b(10),18,6,'#2f2b3d');B(35,b(15),26,2,'#2f2b3d');R_(39,b(13),18,2,'#ffcf5c')},
+onelook(t,p){const b=y=>y+p.bob,w=Math.sin(t*2)*4*p.m;for(let i=0;i<6;i++){B(6+i%3*11,8+(i/3|0)*14,8,10,'#5b3420');if(i!==4){E(10+i%3*11,12+(i/3|0)*14,1,1,'#ffcf5c');R_(10+i%3*11,13+(i/3|0)*14,1,4,'#ffcf5c')}}
+  let px=66,py=b(60);for(let i=1;i<8;i++){const X=66+i*2.4,Y=b(60)-i*i*.55+Math.sin(i*.6+t*2)*2*p.m;LO(px,py,X,Y,3,'#f29a4a');px=X;py=Y}
+  E(50,b(52),18,17,'#f29a4a');E(48,b(56),9,12,'#fff1dc',1);P([[36,b(26)],[33,b(8)],[47,b(20)]],'#f29a4a');P([[62,b(26)],[65,b(8)],[51,b(20)]],'#f29a4a');P([[37,b(22)],[36,b(13)],[43,b(20)]],'#f7b7a3',1);P([[61,b(22)],[62,b(13)],[55,b(20)]],'#f7b7a3',1);E(49,b(31),17,13,'#f29a4a');for(const k of[45,49,53])R_(k,b(19),2,5,'#c9692a');
+  if(p.wow){eye(42,b(30),4,p);eye(56,b(30),4,p)}else for(const k of[42,56]){E(k,b(31),4,3,'#fff6c9');R_(k-4,b(28),9,3,'#d9803a');R_(k-4,b(30),9,1,INK);if(!p.blink)R_(k,b(31),1,3,INK)}
+  E(49,b(37),2,1,'#e0607a');L(45,b(40),49,b(39),1,INK);L(53,b(40),49,b(39),1,INK);for(const k of[-1,1]){L(49+k*8,b(37),49+k*20,b(35),1,'#fff1dc');L(49+k*8,b(39),49+k*20,b(41),1,'#fff1dc')}R_(39,b(43),20,3,'#4f79b8');E(49,b(47),2,2,'#ffcf5c');
+  B(0,69,96,19,'#7d4c36');R_(0,69,96,3,'#b0744e');for(let i=0;i<6;i++)R_(4+i*16,76,10,8,'#6b3f2d');E(38,68,6,2,'#fff1dc');E(60,68,6,2,'#fff1dc');E(15,66,8,5,'#ffcf5c');R_(6,68,19,3,INK);R_(7,68,17,2,'#d9a23a');E(15,60,1,1,'#ffcf5c');B(74,58,9,11,'#d7ecf5');R_(74,62,9,7,'#ffffff')},
+bucket(t,p){const b=y=>y+p.bob;for(let i=0;i<5;i++){const q=(i*17+(p.m?t*34:20))%64;R_(9+i*19,q,1,3,'#bfe8f5');R_(9+i*19,3,2,2,'#bfe8f5')}
+  E(26,75,10,3,'#5aa64a');E(70,75,10,3,'#5aa64a');E(48,b(60),21,16,'#7cc85c');E(48,b(63),14,11,'#e6f0b0',1);E(30,b(66),9,9,'#7cc85c');E(66,b(66),9,9,'#7cc85c');E(48,b(43),21,13,'#7cc85c');E(36,b(32),8,8,'#7cc85c');E(60,b(32),8,8,'#7cc85c');eye(36,b(32),5,p,1);eye(60,b(32),5,p,-1);
+  L(34,b(46),62,b(46),1,INK);R_(33,b(45),1,1,INK);R_(63,b(45),1,1,INK);if(p.wow)E(48,b(49),6,3,'#b2323f');cheek(31,b(48));cheek(62,b(48));R_(46,b(41),1,1,INK);R_(50,b(41),1,1,INK);
+  P([[36,b(23)],[60,b(23)],[57,b(5)],[39,b(5)]],'#c5ccd9');R_(35,b(21),27,3,'#8f98ab');R_(41,b(8),2,12,'#eef1f7');E(48,b(13),5,4,'#ffcf5c');ptext(g,'1',47,b(10),1,INK);
+  L(29,b(58),33,b(56),1,'#4f8f3a');[[4,'#d2553f'],[77,'#ffb52e']].forEach(([X,c],i)=>{P([[X,62],[X+15,62],[X+13,78],[X+2,78]],c);E(X+7,62,7,2,'#5fc0e0');R_(X+1,68,13,1,shade(c,.75));if(p.m){const q=t*2+i;if(q%1<.4){R_(X+3,58,1,2,'#bfe8f5');R_(X+11,57,1,2,'#bfe8f5')}}});LO(27,b(60),19,b(63),3,'#7cc85c');LO(69,b(60),76,b(63),3,'#7cc85c')},
+breakfast(t,p){const b=y=>y+p.bob,w=Math.sin(t*2.4)*2*p.m;B(9,74,78,4,'#fffaf0');R_(16,75,64,1,'#dcd6e6');P([[37,75],[59,75],[54,66],[42,66]],'#4f79b8');E(48,b(34),17,24,'#ffeccb');P([[29,b(50)],[67,b(50)],[60,b(67)],[36,b(67)]],'#4f79b8');R_(29,b(51),38,2,'#cfe2ff');for(let i=0;i<4;i++)R_(36+i*7,b(57),3,3,'#ffcf5c');
+  P([[33,b(20)],[37,b(10)],[59,b(10)],[63,b(20)],[58,b(17)],[53,b(22)],[48,b(17)],[43,b(22)],[38,b(17)]],'#fffaf0',1);E(48,b(9),11,3,'#ffb52e',1);
+  eye(41,b(31),4,p,1);eye(55,b(31),4,p,-1);cheek(34,b(37));cheek(60,b(37));L(38,b(40),48,b(38),2,'#8a5230');L(48,b(38),58,b(40),2,'#8a5230');R_(37,b(38),1,2,'#8a5230');R_(59,b(38),1,2,'#8a5230');R_(45,b(43),7,1,INK);P([[41,b(47)],[48,b(49)],[41,b(52)]],'#d2553f');P([[55,b(47)],[48,b(49)],[55,b(52)]],'#d2553f');
+  [[10,1],[80,-1]].forEach(([X,s],i)=>{const y=b(52)+(i?w:-w);B(X-6,y-10,13,28,'#d99a52');R_(X-4,y-8,9,24,'#f6d79a');eye(X-2,y-3,2,p,s);eye(X+3,y-3,2,p,s);R_(X-1,y+3,4,1,INK);LO(X+s*7,y+5,X+s*14,y-2,1,'#d99a52');L(X-3,75,X-3,77,2,INK);L(X+4,75,X+4,77,2,INK);const q=i?'#5aa39a':'#d2553f';L(X+s*14,y+3,X+s*14,y-20,1,INK);P([[X+s*14,y-20],[X+s*14-s*9,y-16],[X+s*14,y-12]],q)})},
+pillow(t,p){const b=y=>y+p.bob,w=Math.sin(t*2)*p.m;[['#ff9a86',75],['#ffe08a',68],['#8fe0c0',61]].forEach((q,i)=>{E(48+(i-1)*2,q[1],34-i*4,5,q[0]);R_(18+i*5,q[1],3,1,shade(q[0],.7));R_(76-i*4,q[1],3,1,shade(q[0],.7))});
+  for(const k of[36,60])B(k-3,b(53),6,6,'#3f3650');for(const q of[[30,46],[40,40],[56,40],[66,46],[34,52],[48,53],[62,52]])E(q[0],b(q[1]),9,7,'#fffaf0');E(48,b(46),20,9,'#fffaf0',1);
+  P([[33,b(28)],[22,b(33)+w],[25,b(38)+w],[35,b(34)]],'#3f3650');P([[63,b(28)],[74,b(33)-w],[71,b(38)-w],[61,b(34)]],'#3f3650');E(48,b(32),14,14,'#5a4d6e');for(const q of[[39,20],[48,16],[57,20]])E(q[0],b(q[1]),6,5,'#fffaf0');E(48,b(20),10,4,'#fffaf0',1);
+  for(const k of[41,55])E(k,b(31),6,6,'#ffcf5c');eye(41,b(31),4,p,1,1);eye(55,b(31),4,p,-1,1);R_(46,b(39),5,2,'#f7b7c0');R_(45,b(43),7,1,'#fffaf0');LO(63,b(14),76,b(24),1,'#ffb52e');R_(61,b(13),2,2,'#ff8fa3');
+  B(82,30,6,48,'#ffe9c4');for(let i=0;i<9;i++)R_(82,33+i*5,i%2?2:4,1,INK);LO(67,b(48),80,b(50),3,'#5a4d6e');ptext(g,'z',10,24-(p.m?t*3%6|0:0),1,'#ffffff');ptext(g,'Z',16,14-(p.m?t*3%6|0:0),1,'#ffffff')},
+fire(t,p){const b=y=>y+p.bob,f=Math.sin(t*7)*2*p.m+(p.wow?-6:0);g.globalAlpha=.16;E(48,b(24),34,24,'#ffcf5c',1);g.globalAlpha=1;E(48,76,24,4,'#d9a23a');E(76,74,5,4,'#d9a23a');E(76,74,2,1,'#43254d',1);
+  P([[34,75],[33,b(30)],[63,b(30)],[62,75]],'#fff1dc');P([[33,b(29)],[64,b(29)],[63,b(37)],[59,b(34)],[57,b(42)],[53,b(34)],[43,b(35)],[41,b(45)],[37,b(35)],[33,b(39)]],'#ffffff',1);P([[40,b(20)],[48,b(2)+f],[56,b(20)],[48,b(28)]],'#ff7a45');P([[43,b(20)],[48,b(9)+f],[53,b(20)],[48,b(27)]],'#ffe58a',1);
+  P([[31,b(31)],[39,b(23)],[57,b(23)],[65,b(31)]],'#d2323f');B(28,b(30),40,3,'#d2323f');P([[44,b(29)],[52,b(29)],[50,b(23)],[46,b(23)]],'#ffcf5c');
+  eye(42,b(43),4,p);eye(54,b(43),4,p);cheek(36,b(48));cheek(58,b(48));R_(43,b(51),11,1,INK);R_(44,b(52),9,2,'#b2323f');R_(42,b(50),1,1,INK);R_(54,b(50),1,1,INK);
+  LO(62,b(52),72,b(44)+f*.3,3,'#fff1dc');E(73,b(41)+f*.3,3,3,'#fff1dc');R_(72,b(35)+f*.3,2,4,'#fff1dc');LO(34,b(54),24,b(60),3,'#fff1dc');B(12,54,13,23,'#d2323f');B(14,50,8,3,'#3f3650');for(const [x,c]of[[12,'#ffcf5c'],[18,'#ff8fa3'],[24,'#ffffff']]){L(18,50,x,43,1,'#6fae4e');E(x,41,3,3,c);R_(x,41,1,1,INK)}R_(14,62,9,6,'#fff1dc');
+  for(let i=0;i<4;i++){const q=(i*11+(p.m?t*14:4))%40;R_(80+Math.sin(i+t)*4*p.m-i*3,40-q,1,1,'#ffb52e')}},
+floor(t,p){const b=y=>y+p.bob,w=Math.sin(t*2)*p.m;P([[0,0],[96,0],[96,8],[80,12],[74,8],[66,14],[58,6],[36,6],[30,13],[20,8],[12,13],[0,8]],'#f3e6cf');for(const q of[[14,0],[72,0]])R_(q[0],0,5,10,'#8a5a3c');R_(38,0,18,5,'#2f3f6e');R_(43,2,1,1,'#ffffff');R_(51,1,1,1,'#ffffff');
+  P([[42,8],[54,8],[88,72],[8,72]],'#b5cfa0',1);E(48,76,42,5,'#d9c9ae');for(const q of[[10,74,7],[24,77,6],[84,74,8],[70,78,6]])E(q[0],q[1],q[2],3,'#f3e6cf');E(48,b(58),19,19,'#5b5068');E(48,b(62),12,14,'#857894',1);P([[31,b(50)],[39,b(50)],[42,b(74)],[31,b(74)]],'#ff9a3c');P([[65,b(50)],[57,b(50)],[54,b(74)],[65,b(74)]],'#ff9a3c');R_(32,b(62),9,2,'#fff6c9');R_(55,b(62),9,2,'#fff6c9');
+  E(48,b(36),16,13,'#5b5068');for(const k of[41,55]){E(k,b(33),5,5,'#bfe3ea');if(p.blink)R_(k-3,b(33),7,1,INK);else R_(k,b(32),2,3,INK)}R_(46,b(33),4,1,INK);E(48,b(42),7,5,'#f0a5a8');E(48,b(39),3,2,'#e0607a');R_(46,b(46),5,2,'#ffffff');
+  E(48,b(22),14,8,'#ffcf5c');R_(32,b(26),33,3,INK);R_(33,b(26),31,2,'#ffcf5c');E(48,b(19),4,4,'#fff6d8');E(48,b(19),2,2,'#ffffff',1);
+  LO(31,b(55),18,b(50)+w,4,'#5b5068');E(15,b(48)+w,5,4,'#f0a5a8');B(3,b(31)+w,17,13,'#fff8e6');ptext(g,'Hmm',4,b(34)+w,1,'#b2323f');LO(65,b(55),76,b(58),4,'#5b5068');E(78,b(58),5,4,'#f0a5a8');LO(79,b(54),84,b(36),2,'#8a5a3c');B(77,b(31),14,6,'#7f889c');
+  if(p.m)for(let i=0;i<3;i++){const q=(t*22+i*21)%60;R_(26+i*21,10+q,2,2,'#f3e6cf')}}};
+function scene(id){const c=J[id].bg;R_(0,0,96,88,c[0]);for(let i=0;i<96;i+=16){R_(i,0,8,88,c[1])}for(let i=0;i<6;i++)for(let j=0;j<4;j++)R_(3+i*16,6+j*17,2,2,shade(c[0],.92));
+  R_(0,66,96,22,c[2]);R_(0,65,96,2,shade(c[2],1.35));for(let i=0;i<4;i++)R_(0,71+i*5,96,1,shade(c[2],.88));for(let i=0;i<10;i++)R_(i*31%96,67+(i%4)*5,1,4,shade(c[2],.88));g.globalAlpha=.3;E(48,80,34,3,'#000000',1);g.globalAlpha=1}
+function paint(x,id,t,poke,still){g=x;scene(id);const wow=poke>=0&&poke<.8,m=calm||still?0:1;D[id](t,{m,wow,blink:!wow&&m&&t%3.7<.13,bob:wow?(calm?0:-Math.sin(poke/.8*3.14)*5):Math.round(Math.sin(t*2.5)*.8*m)})}
+const ID=Object.keys(J),room=()=>Math.min(document.documentElement.clientWidth-32,document.querySelector('main').clientWidth-(innerWidth<700?32:0));
+function head(el,s,k,col){const l=wrap(s,Math.floor(room()/k)),c=document.createElement('canvas');c.width=Math.max(...l.map(pw))*k;c.height=(l.length*10-1)*k;const x=c.getContext('2d');l.forEach((q,i)=>ptext(x,q,0,i*10*k,k,col));el.replaceChildren(c);el.setAttribute('aria-label',s)}
+const pic=(id,w=40,o={still:1})=>{const c=document.createElement('canvas');c.width=c.height=w;c.setAttribute('aria-hidden','true');guest(c.getContext('2d'),id,w/2,w-1,1.2,o);return c};
+const cap=s=>s[0].toUpperCase()+s.slice(1),inc=q=>(q.via[0]==='u'&&UP[q.a]&&UP[q.a][q.b]||IN[q.a][q.b]).replace('{v}',q.via);
+
+// ---- state
+let at,order,ch,phase,sel=null,react=null,last=null,cur=null,friend=null,step=0,stepT=0,T0=performance.now(),poke=-9,timer=0,replay=false,dex=[],heard=new Set,best=0;
+try{dex=(sessionStorage.getItem('inn-jobs')||'').split(',').filter(i=>Object.hasOwn(J,i));heard=new Set((sessionStorage.getItem('inn-lines')||'').split(',').filter(Boolean));best=+sessionStorage.getItem('inn-best')||0}catch(e){}
+const keep=()=>{try{sessionStorage.setItem('inn-jobs',dex.join());sessionStorage.setItem('inn-lines',[...heard].join());sessionStorage.setItem('inn-best',best)}catch(e){}};
+const now=()=>(performance.now()-T0)/1e3,inn=$('inn').getContext('2d'),bg={};
+for(const d of[0,1]){const c=document.createElement('canvas');c.width=HW;c.height=HH;g=c.getContext('2d');house(d);bg[d]=c}
+const tb={},rb={};
+GID.forEach(id=>{const b=document.createElement('button');b.type='button';b.dataset.g=id;const c=document.createElement('canvas');c.width=c.height=40;b.append(c);$('tray').append(b);tb[id]=b});
+RID.forEach(r=>{const b=document.createElement('button'),q=GE[r];b.type='button';b.className='rm';b.dataset.r=r;b.style.cssText=`left:${q[0]/HW*100}%;top:${q[1]/HH*100}%;width:${q[2]/HW*100}%;height:${q[3]/HH*100}%`;$('house').append(b);rb[r]=b});
+const inRoom=r=>GID.find(i=>at[i]===r);
+function say(who,txt){const d=$('talk');d.replaceChildren();if(who){const b=document.createElement('b');b.textContent=who;d.append(b)}d.append(txt)}
+function sync(){const full=GID.every(i=>at[i]),play=phase==='play';GID.forEach(i=>{const b=tb[i];b.className=at[i]?'in':sel===i?'sel':'';b.disabled=!!at[i];b.setAttribute('aria-pressed',sel===i);b.setAttribute('aria-label',GU[i].n+', '+GU[i].d+(at[i]?', in '+RO[at[i]]:''))});
+  RID.forEach(r=>{const w=inRoom(r);rb[r].classList.toggle('full',!!w&&play);rb[r].disabled=!play;rb[r].setAttribute('aria-label',RO[r]+(w?', '+GU[w].n:', empty'))});
+  $('house').classList.toggle('pick',play&&!!sel);$('tray').hidden=!play||full;$('nightbar').hidden=!play||!full;$('skipbar').hidden=phase!=='night';$('morning').hidden=phase!=='morning'}
+function pickup(id){sel=id;say(GU[id].n+', '+GU[id].d,at[id]?'Moving again? Choose another room.':['I am dripping on your doormat. Which room?','We have a booking for one and a goose.','Hello! I am down here. No, lower.','Good evening. Is dinner included? Do not tell me.','I packed light. The other thirty-eight are outside.','Lump sleep now. Where.'][GID.indexOf(id)]);sync()}
+function put(id,r){const from=at[id],o=inRoom(r);sel=null;if(from===r){sync();return}
+  if(from||o)ch++;at[id]=r;if(!order.includes(id))order.push(id);if(o)at[o]=from||null;
+  const k=GID.indexOf(id)*6+RID.indexOf(r);heard.add(String(k));keep();react={id,t:now(),k:fit(id,r)};say(GU[id].n+', '+RO[r].toLowerCase(),LN[id][RID.indexOf(r)]+(o?(from?` (${GU[o].s} swaps rooms.)`:` (${GU[o].s} is back at the door.)`):''));sync();if(GID.every(i=>at[i]))$('nightbar').scrollIntoView({block:'nearest'})}
+function tapRoom(r,key){if(phase!=='play')return;const w=inRoom(r);if(sel){put(sel,r);if(key){const n=GID.find(i=>!at[i]);(n?tb[n]:$('gn')).focus()}}else if(w)pickup(w);else say('','That room is empty. Pick a guest first, then a room.')}
+
+// ---- one hand for mouse and finger: a short press is a tap, a move is a drag
+let drag=null;const fly=$('fly'),fx=fly.getContext('2d');
+function roomAt(x,y){const q=$('house').getBoundingClientRect(),X=(x-q.left)/q.width*HW,Y=(y-q.top)/q.height*HH;return RID.find(r=>{const e=GE[r];return X>=e[0]-2&&X<=e[0]+e[2]+2&&Y>=e[1]-2&&Y<=e[1]+e[3]+2})}
+function moveFly(e){const w=fly.offsetWidth;fly.style.transform=`translate(${e.clientX-w/2}px,${e.clientY-w*.7}px)`;const r=roomAt(e.clientX,e.clientY-w*.12);drag.r=r;RID.forEach(k=>rb[k].classList.toggle('over',k===r))}
+function down(e){if(phase!=='play'||!e.isPrimary||e.button>0||drag)return;const b=e.currentTarget,id=b.dataset.g||inRoom(b.dataset.r);drag={id,b,x:e.clientX,y:e.clientY,on:false,p:e.pointerId}}
+addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.p)return;if(!drag.id)return;if(!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7){drag.on=true;pickup(drag.id);fly.hidden=false}if(drag.on)moveFly(e)});
+function endDrag(){fly.hidden=true;RID.forEach(k=>rb[k].classList.remove('over'));drag=null}
+let mute=0;
+addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.p)return;const d=drag;if(d.on){moveFly(e);const r=drag.r;endDrag();mute=performance.now();if(r)put(d.id,r);else{sel=null;say(GU[d.id].n,'I was put down on nothing. Try a room, please.');sync()}}else{endDrag();const q=d.b.getBoundingClientRect();if(e.clientX<q.left||e.clientX>q.right||e.clientY<q.top||e.clientY>q.bottom)return;mute=performance.now();d.b.dataset.g?tapGuest(d.b.dataset.g):tapRoom(d.b.dataset.r)}});
+addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.p){endDrag();sel=null;sync()}});
+// taps are handled on pointer up; a click that arrives without one comes from a keyboard or a screen reader
+const dragged=()=>performance.now()-mute<500;
+function tapGuest(i,key){if(phase!=='play'||at[i])return;if(sel===i){sel=null;say('','Changed your mind? They can wait. Pick anybody.');sync();return}pickup(i);if(key){const r=RID.find(r=>!inRoom(r));if(r)rb[r].focus()}}
+GID.forEach(i=>{tb[i].addEventListener('pointerdown',down);tb[i].onclick=e=>{if(e.detail===0||!dragged())tapGuest(i,e.detail===0)}});
+RID.forEach(r=>{rb[r].addEventListener('pointerdown',down);rb[r].onclick=e=>{if(e.detail===0||!dragged())tapRoom(r,e.detail===0)}});
+$('game').addEventListener('contextmenu',e=>e.preventDefault());$('game').addEventListener('dragstart',e=>e.preventDefault());
+addEventListener('keydown',e=>{if(phase!=='play'||$('game').hidden)return;if(e.key==='Escape'&&sel){sel=null;if(drag)endDrag();say('','Nobody picked. Pick a guest.');sync()}
+  const f=document.activeElement;if(f&&f.dataset&&f.dataset.r&&/^Arrow/.test(e.key)){e.preventDefault();let i=RID.indexOf(f.dataset.r);i+={ArrowLeft:-1,ArrowRight:1,ArrowUp:-2,ArrowDown:2}[e.key];if(RID[i])rb[RID[i]].focus()}
+  else if(f&&f.dataset&&f.dataset.g&&/^Arrow(Left|Right)/.test(e.key)){e.preventDefault();const L=GID.filter(i=>!at[i]),k=L.indexOf(f.dataset.g)+(e.key==='ArrowLeft'?-1:1);if(L[k])tb[L[k]].focus()}});
+
+// ---- drawing the house
+function drawInn(t){const x=inn,dawn=phase==='morning',dark=phase==='night';x.clearRect(0,0,HW,HH);x.drawImage(bg[dawn?1:0],0,0);g=x;const q=dark?last.inc[step]:null,lit=q?[q.a,q.b]:[];
+  const d=calm?6:(t*26)%34;R_(142,17+d,1,3,'#bfe8f5');if(!calm&&d>30){R_(139,47,1,1,'#bfe8f5');R_(145,46,1,1,'#bfe8f5')}
+  if(!calm){const k=t*3|0;R_(15,148-(k&1),2,3,'#ffe58a');R_(21,148-(k+1&1),2,3,'#ffe58a')}
+  for(let i=0;i<3;i++){const s=calm?i*4:(t*5+i*6)%18;g.globalAlpha=Math.max(0,.6-s/30);if(s<9)E(118+Math.sin(s*.5)*2,2-s*.4,2,1,'#d9dcec',1);g.globalAlpha=1}
+  if(dark)RID.forEach(r=>{if(lit.includes(inRoom(r)))return;x.globalAlpha=.68;if(r==='attic')P([[35,14],[80,14],[80,60],[8,60],[8,42]],'#141c3b',1);else if(r==='leaky')P([[84,14],[129,14],[156,42],[156,60],[84,60]],'#141c3b',1);else R_(...GE[r],'#141c3b');x.globalAlpha=1});
+  GID.forEach(id=>{const r=at[id];if(!r||(drag&&drag.on&&drag.id===id))return;const[X,Y]=spot(r),a=react&&react.id===id&&t-react.t<2.6,sleep=(dark&&(!lit.includes(id)||(id==='golem'&&!last.awake.includes(id))))||(dawn&&!last.awake.includes(id));
+    if(dark&&sleep)x.globalAlpha=.6;guest(x,id,X,Y,t,{wow:(a&&t-react.t<.75)||(lit.includes(id)&&(id!=='golem')&&t%1.2<.7),z:sleep});x.globalAlpha=1;
+    if(a)emote(react.k,X+15,Y-32);if(dark&&sleep&&!calm)ptext(x,'z',X+13,Y-32-(t*4+X)%6,1,'#ffe9c4');if(dawn)emote(last.awake.includes(id)?0:3,X+15,Y-32)
+    if(sel===id&&!a){P([[X-3,Y-44],[X+3,Y-44],[X,Y-40]],'#ffe08a')}});
+  if(q){const A=spot(at[q.a]),B_=spot(at[q.b]),k=calm?.5:(t*1.3)%1;for(let i=0;i<3;i++){const u=Math.max(0,k-i*.09);E(A[0]+(B_[0]-A[0])*u,A[1]-20+(B_[1]-A[1])*u,2-(i>>1),2-(i>>1),'#ffcf5c')}}}
+let lastF=0;function loop(ms){requestAnimationFrame(loop);if(ms-lastF<(calm?200:62)||document.hidden)return;lastF=ms;const t=now();
+  if(cur){paint(sc,cur.id,t,t-poke);return}drawInn(t);if(phase==='play'&&!$('tray').hidden)GID.forEach(i=>{if(at[i])return;const x=tb[i].firstChild.getContext('2d');x.clearRect(0,0,40,40);guest(x,i,20,39,t,{wow:sel===i})});
+  if(drag&&drag.on){fx.clearRect(0,0,40,40);guest(fx,drag.id,20,39,t,{wow:true})}}
+
+// ---- night, then morning
+const CLOCK=['1:20 a.m.','2:45 a.m.','4:10 a.m.'];
+const wide=()=>innerWidth>=700&&innerHeight>=760&&!(friend&&innerHeight<900),title=s=>head($('h1'),s,wide()?4:3,phase==='morning'?INK:'#ffc861');
+function dawn(on){document.documentElement.classList.toggle('dawn',on)}
+function goNight(){if(!GID.every(i=>at[i]))return;last=night({...at},order.slice(),ch);sel=null;react=null;phase='night';sync();step=-1;$('skip').focus({preventScroll:true});say('11:00 p.m.','Lights out. The inn is quiet. That will not last.');clearTimeout(timer);const next=()=>{step++;if(step>=last.inc.length){goMorning();return}say(CLOCK[step],inc(last.inc[step]));timer=setTimeout(next,3600)};timer=setTimeout(next,1300)}
+function goMorning(){clearTimeout(timer);phase='morning';cur=null;dawn(true);title('GOOD MORNING');sync();const n=last.slept;say('7:00 a.m.',(n===6?'All 6 guests slept.':n===0?'Nobody slept. Not one.':`${n} of 6 guests slept.`)+` The goose ${NAP[last.naps]}. Here is what happened.`);
+  $('log').replaceChildren(...last.inc.map((q,i)=>{const li=document.createElement('li'),d=document.createElement('div'),b=document.createElement('b');b.textContent=CLOCK[i]+(i?', because of that':'');const back=!last.awake.includes(q.b)&&q.b!=='golem';d.append(b,inc(q)+(back?` (${q.b==='knight'?'They were':GU[q.b].s+' was'} asleep again in a minute. Good room.)`:''));li.append(pic(q.b,40,{still:1,wow:q.b!=='golem',z:q.b==='golem'&&!last.awake.includes('golem')}),d);return li}));$('meet').focus({preventScroll:true})}
+$('gn').onclick=goNight;$('skip').onclick=goMorning;$('meet').onclick=()=>show(true);
+
+// ---- result
+const sc=$('scene').getContext('2d'),HI=['It stood up straight. It thinks you are the manager.','It has added this tap to your bill.','It says checkout was an hour ago.','It would like a tip. Not advice. A tip.'];let pk=0;
+$('scene').onclick=()=>{poke=now();$('tap').textContent=HI[pk++%HI.length]};
+const link=()=>location.origin+location.pathname+'#r='+cur.id;
+const slept=m=>`${m.slept} of 6 guests slept. The goose ${NAP[m.naps]}.`;
+const fitK=(s,w)=>{for(const k of[5,4,3])if(wrap(s,Math.floor(w/k)).length<=2&&Math.max(...s.split(' ').map(pw))*k<=w)return k;return 3};
+function show(push){const m=cur=last,c=J[m.id],old=best;phase='result';dawn(true);if(!dex.includes(m.id))dex.push(m.id);best=Math.max(best,m.C);keep();
+  $('game').hidden=true;$('res').hidden=false;const N=c.n.toUpperCase();head($('name'),N,fitK(N,room()),INK);$('scene').setAttribute('aria-label',c.n+', a pixel character at work in the inn');
+  $('tag').textContent=c.tag;$('bio').textContent=c.bio;$('why').textContent=because(m);$('tap').textContent='Your colleague for life. Tap to say hello.';$('say2').textContent='';
+  $('nums').innerHTML=[[m.slept+' of 6','guests slept'],[m.naps,m.naps===1?'goose nap':'goose naps'],[m.ch,m.ch===1?'change of mind':'changes of mind'],[m.loud,(m.loud===1?'guest':'guests')+' next to the goose or the snoring']].map(q=>`<div><b>${q[0]}</b>${q[1]}</div>`).join('');
+  $('rec').textContent=`Comfort: ${m.C} stars out of a possible 16. `+(old?m.C>old?`New record. It was ${old}.`:`Your record is ${best}.`:'Can the same six sleep better tomorrow?');
+  $('book').replaceChildren(...order_(m).map(i=>{const r=document.createElement('tr'),a=document.createElement('td'),b=document.createElement('td'),d=document.createElement('td'),k=fit(i,m.at[i]);a.append(pic(i,40,{still:1,z:!m.awake.includes(i)}));const s=document.createElement('span');s.textContent=RO[m.at[i]]+(m.awake.includes(i)?', awake':', slept');b.append(GU[i].n,s);d.innerHTML=`<span class="st" role="img" aria-label="${k} of 3 stars">${'★'.repeat(k)+'☆'.repeat(3-k)}</span>`;r.append(a,b,d);return r}));
+  const f=friend&&J[friend];$('duo').hidden=!f;if(f)$('duo').textContent=friend===m.id?`Two nights, one inn, and you are both ${c.n}. The first one ${c.act}. The second one ${c.act}, again. The guests ask to speak to anybody else.`:`Your friend is the ${f.n}. You are the ${c.n}. On your first shift together, your friend ${f.act}, and you ${you(c.re)}. Then you ${you(c.act)}, and your friend ${f.re}.`;
+  showDex();T0=performance.now();poke=-9;if(push)history.pushState({r:1},'','#result');scrollTo(0,0);$('name').focus({preventScroll:true})}
+const order_=m=>m.order;
+// "apologizes and backs away" -> "apologize and back away" for the lines that speak to the player
+const V={apologizes:'apologize',signs:'sign',opens:'open',offers:'offer',backs:'back',fits:'fit',sits:'sit',turns:'turn',asks:'ask',hands:'hand',answers:'answer',swaps:'swap',moves:'move',checks:'check',gets:'get',does:'do',puts:'put',names:'name',ends:'end',measures:'measure',falls:'fall',lights:'light',says:'say',taps:'tap',arrives:'arrive'};
+const you=s=>s.split(' ').map((w,i,a)=>(i===0||['and','then'].includes(a[i-1]))&&V[w]||w).join(' ');
+$('todex').onclick=()=>$('dexh').scrollIntoView({behavior:calm?'auto':'smooth'});
+function showDex(){$('todex').textContent=dex.length+' of 12 jobs found. See the rest';head($('dexh'),dex.length+' OF 12 JOBS FOUND',3,INK);$('lines').textContent=`You have heard ${heard.size} of the 36 things guests say about rooms. Who you settle first, and where, changes the job. Finds stay until you close this tab.`;$('dex').replaceChildren(...ID.map(i=>{const li=document.createElement('li'),c=document.createElement('canvas'),got=dex.includes(i);c.width=96;c.height=got?88:30;const x=c.getContext('2d');if(got)paint(x,i,1.2,-1,1);else{x.fillStyle=INK;x.fillRect(0,0,96,30);ptext(x,'?',42,4,3,'#ffc861')}c.setAttribute('aria-hidden','true');const b=document.createElement('b'),s=document.createElement('span');b.textContent=got?J[i].n:'Job still open';s.textContent=got?J[i].tag:J[i].hint;li.append(c,b,s);return li}))}
+function start(){clearTimeout(timer);cur=null;last=null;at={};order=[];ch=0;sel=null;react=null;phase='play';if(drag)endDrag();dawn(false);$('res').hidden=true;$('game').hidden=false;const h=location.hash.match(/^#r=(\w+)$/);friend=h&&Object.hasOwn(J,h[1])?h[1]:friend;
+  $('pal').hidden=!friend;if(friend){paint($('pal').firstElementChild.getContext('2d'),friend,1.2,-1,1);$('pal').lastElementChild.innerHTML='';const b=document.createElement('b');b.textContent=J[friend].n+'.';$('pal').lastElementChild.append('Your friend ran this inn and turned out to be the ',b,' Your turn.')}
+  document.body.classList.toggle('fr',!!friend);title('ONE NIGHT AT THE INN');say('Six guests, six rooms','Drag each guest into a room, or tap a guest and then a room. By morning you will have a job.');sync();scrollTo(0,0)}
+$('again').onclick=()=>{if(location.hash==='#result'&&history.state&&history.state.r){replay=true;history.back()}else start()};
+addEventListener('popstate',()=>{if(location.hash==='#result'&&last)show(false);else if(replay||!last){replay=false;start()}else{const h=location.hash.match(/^#r=(\w+)$/);if(h&&h[1]!==friend){start();return}$('res').hidden=true;$('game').hidden=false;at={...last.at};goMorning();scrollTo(0,0)}});
+// ---- card
+function card(){const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d'),s=document.createElement('canvas');s.width=96;s.height=88;const k=J[cur.id],m=cur;paint(s.getContext('2d'),cur.id,1.2,-1,1);x.fillStyle='#f9c0a6';x.fillRect(0,0,1080,1920);x.imageSmoothingEnabled=false;
+  const mid=(t,y,z,cl,w=970)=>{const l=wrap(t,Math.floor(w/z));l.forEach((q,i)=>ptext(x,q,Math.round((1080-pw(q)*z)/2),y+i*11*z,z,cl));return y+l.length*11*z};
+  x.fillStyle='#1f2a52';x.fillRect(0,0,1080,560);for(let i=0;i<30;i++){x.fillStyle=i%3?'#8c9ad0':'#fff1c4';x.fillRect(i*367%1070,i*131%540,8,8)}
+  mid('At the inn, I was born to be',112,6,'#ffe9c4');x.fillStyle=INK;x.fillRect(144,200,792,728);x.drawImage(s,156,212,768,704);
+  const N=k.n.toUpperCase(),z=[12,11,10,9,8].find(z=>wrap(N,Math.floor(970/z)).length<=2&&Math.max(...N.split(' ').map(pw))*z<=970)||8;let y=mid(N,968,z,INK);y=mid(k.tag,y+4,6,'#8a2f4a',pw(k.tag)*6>960?760:970)+18;
+  x.fillStyle='#fff1dc';x.fillRect(72,y,936,310);GID.forEach((id,i)=>{const p=pic(id,40,{still:1,z:!m.awake.includes(id)});x.drawImage(p,84+i*152,y+14,152,152)});let q=mid(m.slept+' of 6 guests slept.',y+184,6,INK);mid('The goose '+NAP[m.naps]+'.',q-6,6,INK);
+  mid('Where would you put the goose?',1762,5,INK);mid('ctmimitti.github.io/pixel-tests/inn',1826,4,'#5d3b52');mid('mimitti 2026',1876,3,'#5d3b52');return c}
+const blob=()=>new Promise(r=>card().toBlob(r,'image/png'));
+function dl(b){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='my-inn-job.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)}
+$('save').onclick=async()=>{const b=await blob(),f=new File([b],'my-inn-job.png',{type:'image/png'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}dl(b);$('say2').textContent='Card saved to your downloads.'};
+async function copy(t){try{await navigator.clipboard.writeText(t);$('say2').textContent='Link copied. Paste it to a friend.'}catch(e){$('say2').textContent=link()}}
+$('copy').onclick=()=>copy(link());
+$('share').onclick=async()=>{const t='I ran an inn for one night. I was born to be '+J[cur.id].n+'. Where would you put the goose?';if(navigator.share){try{await navigator.share({text:t,url:link()});return}catch(e){if(e.name==='AbortError')return}}copy(t+' '+link())};
+/* Filming and testing only.
+   __test.place('ghost','leaky')          put one guest in a room, with reaction and line
+   __test.play(rooms, order, changes)     rooms = room per guest in __test.guests order; fills the inn, then use .night() .morning() .result()
+   __test.draw(ctx,jobId,t) .guest(ctx,id,x,y,t) .card() .state()                                      */
+window.__test={ids:ID,names:ID.map(i=>J[i].n),guests:GID,rooms:RID,place:put,play(r,o=GID,c=0){start();GID.forEach((i,k)=>at[i]=r[k]);order=[...o];ch=c;last=night({...at},order.slice(),ch);sync();return last.id},night:goNight,morning(){last=last||night({...at},order.slice(),ch);goMorning()},result(){last=last||night({...at},order.slice(),ch);show(location.hash!=='#result');return last.id},state:()=>({at,order,ch,phase}),draw:(x,i,t=1.2)=>paint(x,i,t,-1,1),guest,text:ptext,card,GU,because,eval:night};
+if(location.hash==='#result')history.replaceState(null,'',location.pathname);
+start();requestAnimationFrame(loop);
+</script></body></html>

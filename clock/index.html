@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>What Time Does Your Brain Run On?</title>
+<meta name="description" content="Hold a button. Let go when you feel 3 seconds have passed. Four rounds, one rude snail, and one of 12 pixel clock creatures.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="What time does your brain run on?">
+<meta property="og:description" content="Hold for 3 seconds. No clock. Four rounds, one rude snail, 12 clock creatures. Which one keeps your time?">
+<meta property="og:url" content="https://ctmimitti.github.io/pixel-tests/clock/">
+<meta property="og:image" content="https://ctmimitti.github.io/pixel-tests/clock/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#ffd24a;--ink:#2a1a3e;--dim:#5a4350;--paper:#fff3c9;--red:#f0483e;--deep:#a3231f;--teal:#125f63;color-scheme:light}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Trebuchet MS","Avenir Next",Verdana,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:440px;margin:0 auto;padding:16px 16px calc(32px + env(safe-area-inset-bottom,0px))}
+canvas{display:block;image-rendering:pixelated}
+h1,h2{margin:0}h1.p,h2.p{font-size:0;line-height:0}.p canvas{max-width:100%}
+p{margin:10px 0}.dim{color:var(--dim);font-size:15px}
+#stage,#scene{width:100%;border:4px solid var(--ink);border-radius:6px;background:var(--ink)}
+#stage{aspect-ratio:96/56;margin-top:12px}#scene{aspect-ratio:96/88;cursor:pointer;padding:0}
+#ask{font-size:22px;line-height:1.2;margin:12px 0 2px}#sub{margin:0;min-height:48px;line-height:1.4}
+#hold{display:block;width:232px;height:232px;margin:4px auto 0;padding:0;border:0;background:none;cursor:pointer;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#hold canvas{width:232px;height:232px;pointer-events:none}
+#hold,#hold *,#game{-webkit-user-select:none;user-select:none}
+.under{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+#dots{display:flex;gap:6px}#dots i{width:16px;height:16px;border:3px solid var(--ink);border-radius:3px}#dots i.on{background:var(--ink)}
+.bar{display:flex;gap:8px;margin-top:10px;align-items:stretch}
+button.b,.btn{font-family:inherit;font-weight:700;font-size:16px;line-height:1.2;color:var(--ink);background:var(--paper);border:0;border-bottom:4px solid #c99a1d;border-radius:6px;padding:11px 14px;min-height:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;flex:1}
+button.go{background:var(--red);border-color:var(--deep);color:#1d0612;font-size:19px}
+button.b:active{transform:translateY(2px)}
+#snd{flex:none;font-size:14px;min-height:44px;padding:8px 12px}
+:focus-visible{outline:4px solid var(--teal);outline-offset:3px;border-radius:6px}
+#tag{font-weight:700;font-size:19px;line-height:1.3;margin:4px 0 0}
+.box{background:var(--paper);border-radius:6px;padding:12px 14px;margin-top:14px}.box p{margin:6px 0}.box p:first-child{margin-top:0}.box p:last-child{margin-bottom:0}
+#sec{font-size:22px;font-weight:700;line-height:1.25}
+.race{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.race div{background:var(--ink);color:#fff3c9;border-radius:4px;padding:8px 10px;font-size:14px}.race b{display:block;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums;color:#ffd24a}
+.row{display:grid;grid-template-columns:82px 1fr 58px;gap:8px;align-items:center;font-size:15px;margin:9px 0}.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.row i{display:block;height:16px;background:#ecd58c;position:relative;border-radius:2px}.row i:before{content:"";position:absolute;left:calc(50% - 1px);top:-3px;width:2px;height:22px;background:var(--ink)}.row i b{position:absolute;top:0;height:16px;width:10px;margin-left:-5px;background:var(--red)}
+.sect{margin-top:28px;border-top:4px solid var(--ink);padding-top:18px}
+#dex{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#dex li{background:var(--paper);border-radius:6px;padding:8px;font-size:14px;line-height:1.35}#dex canvas{width:100%;border-radius:4px;margin-bottom:6px}#dex b{display:block;font-size:15px}
+#name{outline:none}#say2:empty{display:none}
+footer{margin-top:28px;font-size:14px;color:var(--dim)}a{color:var(--teal);font-weight:700}
+[hidden]{display:none!important}
+body.dark,html.dark{background:#000}body.dark main>*:not(#game),body.dark #game>*:not(#hold){visibility:hidden}body.dark #hold{opacity:0}
+</style></head><body><main>
+<section id="game">
+  <h1 class="p" id="h1"></h1>
+  <canvas id="stage" width="96" height="56" role="img" aria-label="A clock wearing a blindfold"></canvas>
+  <h2 id="ask"></h2><p id="sub" role="status"></p>
+  <button id="hold" type="button" aria-label="Hold this button, let go when the time is up"><canvas id="btn" width="116" height="116"></canvas></button>
+  <div class="under"><div id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div><button class="b" id="snd" type="button" aria-pressed="false">Sound: off</button></div>
+  <div class="bar" id="meetbar" hidden><button class="b go" id="meet" type="button">Meet your creature</button></div>
+</section>
+<section id="res" hidden>
+  <canvas id="scene" width="96" height="88" role="img"></canvas>
+  <p class="dim" id="tap" role="status" style="margin:6px 0 10px"></p>
+  <h1 class="p" id="name" tabindex="-1"></h1><p id="tag"></p>
+  <div class="bar"><button class="b go" id="save" type="button">Save card</button><button class="b go" id="share" type="button">Send to a friend</button></div>
+  <div class="bar"><button class="b" id="copy" type="button">Copy link</button><button class="b" id="again" type="button">Play again</button></div>
+  <p id="say2" role="status" class="dim"></p>
+  <div class="box" id="duo" hidden></div>
+  <p id="bio"></p><p id="why"></p>
+  <div class="box"><p id="sec"></p><p id="film"></p><p id="egg"></p>
+    <div class="race" aria-hidden="true"><div>Since you got here<b id="rt">0.0 s</b></div><div>By your clock<b id="yt">0.0 s</b></div></div></div>
+  <div class="box"><p><b id="score"></b></p><div id="rows"></div><p class="dim" id="legend">The line is the target. Left is early, right is late.</p><p id="wob"></p></div>
+  <section class="sect"><h2 class="p" id="dexh"></h2><p class="dim">How you let go decides who turns up. Found creatures stay until you close this tab.</p><ul id="dex"></ul></section>
+</section>
+<footer><p>Just for fun. This times one thumb on one button. It is not a diagnosis of anything.</p><p>Everything is measured on this device and nothing leaves it. A shared link carries only the creature's name.</p><p><a href="https://ctmimitti.github.io/pixel-tests/">More pixel tests</a></p><p>© 2026 mimitti · Made with code and AI tools</p></footer>
+</main>
+<script>
+const FONT={"A":[5,12,18,18,30,18,18,0],"B":[5,28,18,28,18,18,28,0],"C":[5,14,16,16,16,16,14,0],"D":[5,28,18,18,18,18,28,0],"E":[5,30,16,28,16,16,30,0],"F":[5,30,16,28,16,16,16,0],"G":[5,14,16,22,18,18,14,0],"H":[5,18,18,30,18,18,18,0],"I":[4,14,4,4,4,4,14,0],"J":[5,6,2,2,2,18,12,0],"K":[5,18,20,24,20,18,18,0],"L":[5,16,16,16,16,16,30,0],"M":[6,34,54,42,34,34,34,0],"N":[5,18,26,22,18,18,18,0],"O":[5,12,18,18,18,18,12,0],"P":[5,28,18,18,28,16,16,0],"Q":[5,12,18,18,18,20,10,0],"R":[5,28,18,18,28,20,18,0],"S":[5,14,16,12,2,2,28,0],"T":[6,62,8,8,8,8,8,0],"U":[5,18,18,18,18,18,12,0],"V":[6,34,34,34,20,20,8,0],"W":[6,34,34,42,42,42,20,0],"X":[5,18,18,12,12,18,18,0],"Y":[6,34,20,8,8,8,8,0],"Z":[5,30,2,4,8,16,30,0],"0":[5,12,18,22,26,18,12,0],"1":[5,8,24,8,8,8,28,0],"2":[5,30,2,30,16,16,30,0],"3":[5,30,2,14,2,2,30,0],"4":[5,4,12,20,30,4,4,0],"5":[5,30,16,30,2,2,30,0],"6":[5,30,16,30,18,18,30,0],"7":[5,30,2,4,8,8,8,0],"8":[5,12,18,12,18,18,12,0],"9":[5,30,18,30,2,2,30,0],"!":[2,2,2,2,2,0,2,0],"?":[5,28,2,4,8,0,8,0],".":[2,0,0,0,0,0,2,0],",":[3,0,0,0,0,2,2,4,0,0],"'":[2,2,2,0,0,0,0,0],"-":[4,0,0,14,0,0,0,0],":":[2,0,2,0,0,2,0,0],"/":[5,2,6,4,8,24,16,0],"×":[5,0,18,12,12,18,0,0],"a":[5,0,0,14,18,18,14,0,0,0],"b":[5,16,16,28,18,18,28,0,0,0],"c":[4,0,0,6,8,8,6,0,0,0],"d":[5,2,2,14,18,18,14,0,0,0],"e":[5,0,0,12,30,16,12,0,0,0],"f":[4,6,8,14,8,8,8,0,0,0],"g":[5,0,0,14,18,18,14,2,12,0],"h":[5,16,16,28,18,18,18,0,0,0],"i":[2,2,0,2,2,2,2,0,0,0],"j":[3,2,0,2,2,2,2,2,4,0],"k":[4,8,8,10,12,10,10,0,0,0],"l":[3,4,4,4,4,4,2,0,0,0],"m":[6,0,0,52,42,42,42,0,0,0],"n":[5,0,0,28,18,18,18,0,0,0],"o":[5,0,0,12,18,18,12,0,0,0],"p":[5,0,0,28,18,18,28,16,16,0],"q":[5,0,0,14,18,18,14,2,2,0],"r":[4,0,0,10,12,8,8,0,0,0],"s":[4,0,0,6,8,2,12,0,0,0],"t":[4,4,4,14,4,4,2,0,0,0],"u":[5,0,0,18,18,18,14,0,0,0],"v":[4,0,0,10,10,10,4,0,0,0],"w":[6,0,0,34,42,42,20,0,0,0],"x":[4,0,0,10,4,4,10,0,0,0],"y":[5,0,0,18,18,18,14,2,12,0],"z":[5,0,0,30,4,8,30,0,0,0],"+":[4,0,0,4,14,4,0,0,0,0],"%":[6,48,50,4,8,22,38,0],"(":[3,2,4,4,4,4,2,0,0,0],")":[3,4,2,2,2,2,4,0,0,0],"\"":[4,10,10,0,0,0,0,0,0,0],"#":[6,0,20,62,20,62,20,0,0,0]};
+/*LOGIC*/
+const T=[3,5,7,4],LAB=['calm','snail','ticking','dark'];
+// a = four real hold lengths in seconds. Ratio above 1 means the player let go late.
+function measure(a){const r=a.map((v,i)=>v/T[i]),av=v=>v.reduce((p,c)=>p+c,0)/v.length,R=av(r),miss=av(r.map(v=>Math.abs(v-1))),
+  sd=Math.sqrt(r.reduce((p,v)=>p+(v-R)**2,0)/3),d=r.map((v,i)=>v-av(r.filter((_,j)=>j!==i)));
+  let o=1;for(const i of[2,3])if(Math.abs(d[i])>Math.abs(d[o]))o=i;
+  const top=Math.max(...d.map(Math.abs))===Math.abs(d[o]);let id;
+  if(miss<=.055)id='owl';else if(sd>=.17)id='thirteen';else if(sd<=.045)id='ron';
+  else if(top&&Math.abs(d[o])>=.145)id=o===1?'snail':o===2?'gnome':d[3]<0?'moth':'bat';
+  else if(R<=.8)id='rooster';else if(R<.945)id='goblin';else if(R<=1.055)id='ray';else if(R<1.2)id='bear';else id='sundial';
+  return{id,a,r,R,miss,sd,d,o,score:Math.max(0,Math.round(100-miss*100)),late:R>1}}
+const mins=m=>m+(m===1?' minute':' minutes'),clock=s=>{s=Math.round(s);return(s/60|0)+' min '+(s%60)+' s'};
+// A second that lasts R real seconds means your clock counts real/R. Slow clock (R>1): the film is over before you expect it.
+function film(R){const d=Math.round(120/R-120);return d===0?'By your clock, a 2 hour film ends right on time.':d<0?`By your clock, a 2 hour film ends ${mins(-d)} early.`:`By your clock, a 2 hour film runs ${mins(d)} over.`}
+function egg(R){const s=Math.round(240*R),d=s-240;return`Count out a 4 minute egg in your head and it cooks for ${clock(s)}. `+(Math.abs(d)<8?'Perfect egg.':d<0?(d<-40?'That is a warm drink.':'Bring a spoon.'):(d>40?'That bounces.':'Firm. Very firm.'))}
+function why(m){const s=(i)=>Math.abs(m.d[i]*T[i]).toFixed(1)+' s '+(m.d[i]<0?'earlier':'later'),p=Math.round(Math.abs(m.R-1)*100)+'%',w=m.late?'late':'early';
+  switch(m.id){case'owl':return`Why you: your average miss was only ${(m.miss*100).toFixed(1)}% across all four rounds.`;
+  case'thirteen':return`Why you: your releases ran from ${Math.round(Math.min(...m.r)*100)}% to ${Math.round(Math.max(...m.r)*100)}% of the target. No two rounds agree.`;
+  case'ron':return`Why you: you were ${p} ${w} on average, and all four rounds landed within a hair of the same mistake.`;
+  case'snail':return`Why you: with the snail on screen you let go ${s(1)} than your other rounds predict.`;
+  case'gnome':return`Why you: with the ticking on you let go ${s(2)} than your other rounds predict.`;
+  case'moth':case'bat':return`Why you: in the dark you let go ${s(3)} than your other rounds predict.`+(Math.abs(m.r[3]-1)<Math.min(...[0,1,2].map(i=>Math.abs(m.r[i]-1)))?' Oddly, it was also your most accurate round. The dark suits you.':'');
+  case'ray':return`Why you: single rounds missed by ${Math.round(m.miss*100)}% on average, but the misses cancel out. Overall you were ${Math.round(Math.abs(m.R-1)*100)===0?'dead on':p+' '+w}.`;
+  default:return`Why you: you let go ${p} ${w} on average.`}}
+/*END*/
+const C={
+owl:{n:'Atomic Agnes',c:'#4fa9b8',bg:['#2f4a6d','#36547b','#22365a'],hint:'Miss by almost nothing, four times.',tag:'Corrects the oven. The oven thanks her.',bio:'Agnes has never owned a watch because watches kept asking her for the time. She says "about four seconds" and means 4.02. Friends stopped inviting her to New Year countdowns after she told the whole room they were late.',act:'announces the exact time',re:'was corrected by 0.2 seconds'},
+thirteen:{n:"Thirteen O'Clock",c:'#c65bd0',bg:['#f28f5b','#f59d6d','#a94a4a'],hint:'Make every round disagree with the others.',tag:'It is noon. It is also Thursday, twice.',bio:"Thirteen O'Clock has three eyes in three time zones. It once arrived at a party before it was invited, left before it arrived, and still got the good chips. Do not ask how long the pasta has been in. It will say \"yes.\"",act:'arrives yesterday',re:'has to be told what day it is'},
+ron:{n:'Conductor Ron',c:'#3b4a78',bg:['#8fc7a8','#9bd0b3','#5b7f6b'],hint:'Be wrong by the same amount every time.',tag:'Wrong by the same amount since 1974.',bio:"Conductor Ron's train has never been on time, and has never once surprised anybody. The whole town set their clocks to his mistake and it works beautifully. He considers other clocks to be a matter of opinion.",act:'blows a whistle at the usual wrong moment',re:'adjusts the timetable around it'},
+snail:{n:'Snail Stan',c:'#e98a4b',bg:['#8fd0e8','#9ed8ed','#5da04e'],hint:'Let the snail get to you.',tag:'You had one job. You watched the snail.',bio:'Snail Stan owns the scarf, the mug and the signed lettuce. He came to time five seconds and left with a favorite athlete. When asked for the result he says "she was robbed," and he is talking about a snail.',act:'stops to cheer for a snail',re:'agrees to hold the banner'},
+gnome:{n:'Metro Gnome',c:'#d8433b',bg:['#e8c49a','#edcda8','#8a5a3c'],hint:'Let the ticking push you around.',tag:'Follows any beat. Even the dishwasher.',bio:'Metro Gnome walks at the speed of whatever is playing. One dripping tap and dinner is a waltz. It crossed a road next to a techno club last spring and has not technically stopped.',act:'starts nodding to a dripping tap',re:'taps along, badly'},
+moth:{n:'Nope Moth',c:'#cdb59a',bg:['#3b3159','#443966','#2a2342'],hint:'Bail out early when the lights go off.',tag:'Lights went out. So did you.',bio:'Nope Moth packs a lamp for a trip to the fridge. It counted "one, two, that is plenty" and turned the lights back on for everybody. It has read zero ghost stories and finished none of them.',act:'switches every lamp on',re:'asks who touched the lights'},
+bat:{n:'Blackout Bat',c:'#7a5cc0',bg:['#1d2347','#232a54','#141833'],hint:'Get comfortable in the dark and overstay.',tag:'The dark was lovely. You stayed for dessert.',bio:'Blackout Bat hears "it will be dark for four seconds" and brings a pillow. It calls power cuts "room service." It once waited politely in a cupboard for a surprise party that was next door.',act:'turns the lights off and sighs happily',re:'bumps into the sofa'},
+rooster:{n:'4 A.M. Rooster',c:'#f4f0e4',bg:['#f7a072','#f9b088','#7da453'],hint:'Let go far too early.',tag:'Good morning! It is not morning.',bio:'4 A.M. Rooster has already had breakfast, lunch, and an argument about dinner. It claps before the song ends and says "bless you" before the sneeze. The sun has asked it, in writing, to wait.',act:'is on the doorstep before sunrise',re:'is woken up at 4'},
+goblin:{n:'Microwave Goblin',c:'#7cb84a',bg:['#7fbfc0','#8bc9ca','#4e6b75'],hint:'Let go a little too early.',tag:'Opens the door with 0:02 still on it.',bio:'Microwave Goblin has never heard the beep. The middle of its lasagna is frozen and it calls that "a surprise." It stands up when the plane is still moving and presses the elevator button again to encourage it.',act:'opens the oven to check, again',re:'gets half-frozen lasagna'},
+ray:{n:'Twice-a-Day Ray',c:'#5a8fd8',bg:['#1f6f86','#257a92','#c9a866'],hint:'Be early, be late, and let it cancel out.',tag:'Wrong both ways. Right on average.',bio:'Ray is ten minutes early to one thing and ten minutes late to the next, and calls it punctual. One eye watches the start, the other watches the end. A stopped clock is right twice a day, and Ray sends it a birthday card.',act:'shows up early, leaves, and comes back late',re:'meets it in the middle'},
+bear:{n:'Snooze Bear',c:'#a8693f',bg:['#5a6fae','#6479b8','#4a3a63'],hint:'Let go a little too late.',tag:'Five more minutes. Then those minutes.',bio:'Snooze Bear says "leaving now" from inside the shower. It has pressed snooze so often that the button has a dent and a nickname. The toast is not burnt, it is "finished." It has seen the credits of every film and the start of none.',act:'texts "nearly there" from bed',re:'brings it a pillow'},
+sundial:{n:'Sundial Sid',c:'#8e9a94',bg:['#f3c766','#f6d079','#b98b45'],hint:'Let go far, far too late.',tag:'Will reply to your text this century.',bio:'Sid heard a joke in spring and laughed in autumn. A bird built a nest on him during one phone call. He does not think he is slow, he thinks everybody else is having an emergency, and he hopes they are all right.',act:'says hello, eventually',re:'waits politely, for ages'}};
+const ID=Object.keys(C),$=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,INK='#2a1a3e';
+function pw(s){let w=0;for(const c of s)w+=c===' '?4:(FONT[c]||FONT['?'])[0];return w}
+function ptext(x,s,X,Y,k,col){x.fillStyle=col;for(const c of s){if(c===' '){X+=4*k;continue}const g=FONT[c]||FONT['?'];for(let r=1;r<g.length;r++)for(let i=0;i<g[0];i++)if(g[r]>>(g[0]-1-i)&1)x.fillRect(X+i*k,Y+(r-1)*k,k,k);X+=g[0]*k}}
+function wrap(s,max){const o=[];let l='';for(const w of s.split(' ')){const t=l?l+' '+w:w;if(pw(t)>max&&l){o.push(l);l=w}else l=t}o.push(l);return o}
+const room=()=>Math.min(408,document.documentElement.clientWidth-32);
+function head(el,s,k,col){const L=wrap(s,Math.floor(room()/k)),c=document.createElement('canvas');c.width=Math.max(...L.map(pw))*k;c.height=L.length*11*k;const x=c.getContext('2d');L.forEach((l,i)=>ptext(x,l,0,i*11*k,k,col||INK));el.replaceChildren(c);el.setAttribute('aria-label',s)}
+const shade=(h,k)=>{const v=parseInt(h.slice(1),16);return'rgb('+[16,8,0].map(s=>Math.max(0,Math.min(255,((v>>s)&255)*k|0))).join()+')'};
+
+// ---- tiny drawing kit: every shape gets a dark outline, top-left light and dithered shade
+let g;const R_=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+function B(x,y,w,h,c,o){x=Math.round(x);y=Math.round(y);if(!o)R_(x-1,y-1,w+2,h+2,INK);R_(x,y,w,h,c);R_(x,y,w,1,shade(c,1.2));R_(x,y+h-1,w,1,shade(c,.78));R_(x+w-1,y,1,h,shade(c,.78))}
+function E(cx,cy,rx,ry,c,o){cx=Math.round(cx);cy=Math.round(cy);const a=[shade(c,1.18),c,shade(c,.8)];
+  const span=(X,Y,j)=>{const u=1-(j/(Y+.35))**2;return u<0?-1:Math.floor((X+.35)*Math.sqrt(u))};
+  if(!o){g.fillStyle=INK;for(let j=-Math.ceil(ry)-1;j<=ry+1;j++){const w=span(rx+1,ry+1,j);if(w>=0)g.fillRect(cx-w,cy+j,w*2+1,1)}}
+  for(let j=-Math.ceil(ry);j<=ry;j++){const w=span(rx,ry,j);for(let i=-w;i<=w;i++){const v=i/(rx+.5)*.45+j/(ry+.5)*.8,q=(cx+i+cy+j)&1;g.fillStyle=a[v>.62||(v>.45&&q)?2:v<-.66||(v<-.5&&q)?0:1];g.fillRect(cx+i,cy+j,1,1)}}}
+function P(pts,c,o){let y0=1e3,y1=-1e3;pts.forEach(p=>{y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});const S=[];for(let y=Math.floor(y0);y<=y1;y++){const X=[];pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length],a=p[1],b=q[1],Y=y+.01;if((a<=Y)!==(b<=Y))X.push(p[0]+(Y-a)/(b-a)*(q[0]-p[0]))});X.sort((a,b)=>a-b);for(let i=0;i+1<X.length;i+=2)S.push([Math.round(X[i]),y,Math.max(1,Math.round(X[i+1]-X[i]))])}
+  if(!o){g.fillStyle=INK;S.forEach(s=>{g.fillRect(s[0]-1,s[1],s[2]+2,1);g.fillRect(s[0],s[1]-1,s[2],3)})}S.forEach(s=>{R_(s[0],s[1],s[2],1,c);R_(s[0]+s[2]-1,s[1],1,1,shade(c,.8))})}
+function L(x0,y0,x1,y1,w,c){const n=Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1));for(let i=0;i<=n;i++)R_(x0+(x1-x0)*i/n-(w-1)/2,y0+(y1-y0)*i/n-(w-1)/2,w,w,c)}
+const LO=(a,b,c,d,w,k)=>{L(a,b,c,d,w+2,INK);L(a,b,c,d,w,k)};
+function face(x,y,r,sec,bad){E(x,y,r+1,r+1,'#e0a83a');E(x,y,r-1,r-1,'#fff8e2',1);for(let i=0;i<4;i++)R_(x+[0,r-2,0,2-r][i],y+[2-r,0,r-2,0][i],1,1,INK);const a=sec/60*6.283*(bad||1)-1.57,b=a/12+.6;L(x,y,x+Math.cos(b)*(r-4),y+Math.sin(b)*(r-4),1,INK);L(x,y,x+Math.cos(a)*(r-2),y+Math.sin(a)*(r-2),1,'#f0483e');R_(x,y,1,1,INK)}
+function eye(x,y,r,p,lx=0,ly=0){if(p.blink){R_(x-r,y,r*2+1,1,INK);return}E(x,y,r,r,'#ffffff');const k=Math.max(1,r-1),q=p.wow?0:1;R_(x+lx*q-(k>>1),y+ly*q-(k>>1),k+(k>1?1:0),k+(k>1?1:0),INK);if(r>2)R_(x+lx*q-(k>>1),y+ly*q-(k>>1),1,1,'#fff')}
+const cheek=(x,y)=>{R_(x,y,3,2,'#ff8f8a')};
+// each draws at floor y=78, centre x=48. t seconds, p pose, s seconds on the player's own clock
+const D={
+owl(t,p,s){const f=p.wow?6:Math.sin(t*2)*1;const b=y=>y+p.bob;
+  for(const k of[42,54]){B(k-3,75,6,3,'#f0a63a')}
+  E(30-f/2,b(56),6,15,'#3a8494');E(66+f/2,b(56),6,15,'#3a8494');
+  P([[32,b(30)],[33,b(14)],[45,b(26)]],'#4fa9b8');P([[64,b(30)],[63,b(14)],[51,b(26)]],'#4fa9b8');
+  E(48,b(51),19,24,'#4fa9b8');E(48,b(59),12,14,'#d9f0ea',1);for(let i=0;i<4;i++)for(let j=0;j<3;j++)R_(33+i*2+(j&1),b(50+j*4),1,2,'#3a8494'),R_(57+i*2+(j&1),b(50+j*4),1,2,'#3a8494');
+  E(39,b(37),8,8,'#ffe7a8');E(57,b(37),8,8,'#ffe7a8');eye(40,b(37),5,p,1);eye(56,b(37),5,p,-1);L(33,b(28),43,b(30),1,INK);L(63,b(28),53,b(30),1,INK);
+  P([[45,b(42)],[51,b(42)],[48,b(49)]],'#f0a63a');face(48,b(61),9,s*6);
+  for(let i=0;i<3;i++){const a=t*(calm?0:1.6)+i*2.1,X=48+Math.cos(a)*34,Y=b(48+Math.sin(a)*8+(i-1)*Math.cos(a)*16);E(X,Y,2,2,'#ffd24a')}},
+thirteen(t,p,s){const w=Math.sin(t*3)*3*p.m,b=y=>y+p.bob;for(const k of[36,60])for(let i=0;i<5;i++)LO(k-4,76-i*3,k+4,75-i*3,1,'#c9ccd8');B(30,75,12,3,'#f0483e');B(54,75,12,3,'#57c785');
+  LO(30,b(44),14,b(34+w),3,'#c65bd0');LO(66,b(44),83,b(52-w),3,'#c65bd0');E(13,b(33+w),3,3,'#ffd24a');E(84,b(52-w),3,3,'#ffd24a');
+  for(let i=0;i<14;i++){const a=i/14*6.283;P([[48+Math.cos(a-.2)*20,b(43+Math.sin(a-.2)*18)],[48+Math.cos(a)*(27+(i%3)*2),b(43+Math.sin(a)*(24+i%2*3))],[48+Math.cos(a+.2)*20,b(43+Math.sin(a+.2)*18)]],i%2?'#c65bd0':'#8d3f9e')}
+  E(48,b(43),21,19,'#c65bd0');eye(38,b(33),6,p,Math.sin(t*2)*2,-1);eye(55,b(30),4,p,-1,Math.sin(t*3));eye(62,b(39),2,p);
+  face(43,b(50),8,s*6,-9);ptext(g,'13',53,b(46),1,'#ffd24a');R_(53,b(56),9,2,INK);R_(54,b(56),2,1,'#fff');R_(58,b(56),2,1,'#fff');LO(40,b(24),36+w,b(13),1,'#c9ccd8');E(36+w,b(12),2,2,'#f0483e')},
+ron(t,p,s){const b=y=>y+p.bob,w=p.wow?-14:Math.sin(t*2)*2*p.m;B(35,75,11,3,'#f0a63a');B(50,75,11,3,'#f0a63a');
+  E(48,b(53),19,24,'#3b4a78');E(48,b(57),13,18,'#fdf6e2',1);E(48,b(35),14,12,'#3b4a78',1);E(42,b(37),6,6,'#fdf6e2',1);E(54,b(37),6,6,'#fdf6e2',1);
+  eye(43,b(36),3,p,1);eye(53,b(36),3,p,1);P([[43,b(41)],[55,b(41)],[49,b(47)]],'#f0a63a');L(37,b(48),59,b(48),3,'#f0483e');P([[44,b(49)],[52,b(49)],[48,b(58)]],'#f0483e');
+  B(33,b(19),30,7,'#a3231f');R_(33,b(23),30,2,'#ffd24a');B(31,b(26),34,3,'#2f3350');E(48,b(21),2,2,'#ffd24a');
+  LO(30,b(48),23,b(60),4,'#3b4a78');LO(66,b(48),77,b(46+w),4,'#3b4a78');L(77,b(49+w),77,b(54+w),1,'#ffd24a');face(77,b(60+w),6,s*6);
+  R_(39,b(64),2,2,'#ffd24a');R_(39,b(69),2,2,'#ffd24a');E(22,b(62),3,2,'#e0a83a')},
+snail(t,p,s){const b=y=>y+p.bob,w=Math.sin(t*3)*2*p.m;E(46,74,33,4,'#f3b886');E(76,b(58),9,16,'#f3b886');R_(68,70,14,6,'#f3b886');
+  E(40,b(50),23,23,'#e98a4b');for(let a=0;a<15;a+=.05){const r=21-a*.78;if(r>11)R_(40+Math.cos(a)*r,b(50)+Math.sin(a)*r,1,1,'#a3502a')}face(40,b(50),11,s*6);
+  LO(72,b(44),69+w,b(30),2,'#f3b886');LO(80,b(44),84+w,b(31),2,'#f3b886');eye(69+w,b(28),4,p,1);eye(85+w,b(29),4,p,1);
+  cheek(71,b(56));R_(77,b(56),6,1,INK);R_(76,b(55),1,1,INK);R_(83,b(55),1,1,INK);if(p.wow)R_(78,b(57),4,3,'#a3231f');
+  B(68,b(64),17,4,'#f0483e');for(let i=0;i<4;i++)R_(70+i*4,b(64),2,4,'#fff3c9');B(66,b(66),4,9,'#f0483e');R_(66,b(70),4,2,'#fff3c9');
+  L(12,b(20),16,b(62),1,INK);const f=w;P([[13,b(16)],[37,b(21)+f],[14,b(30)]],'#ffd24a');ptext(g,'GO',16,b(19),1,'#a3231f')},
+gnome(t,p,s){const b=y=>y+p.bob,a=Math.sin(t*4)*(p.wow?1.1:.55)*(calm?.3:1);B(35,73,12,5,'#4a2f23');B(50,73,12,5,'#4a2f23');E(48,b(60),17,14,'#2f7f88');R_(32,b(64),33,3,'#4a2f23');B(45,b(63),6,5,'#ffd24a');
+  LO(32,b(56),24,b(64),4,'#2f7f88');LO(64,b(56),72,b(64),4,'#2f7f88');E(23,b(66),3,3,'#f0bd95');E(73,b(66),3,3,'#f0bd95');
+  P([[30,b(38)],[66,b(38)],[53,b(3)],[43,b(3)]],'#d8433b');for(let i=0;i<6;i++)R_(47-(i&1),b(9+i*5),i&1?4:2,1,'#fff3c9');
+  E(48,b(43),13,9,'#f0bd95');P([[33,b(44)],[63,b(44)],[58,b(60)],[48,b(68)],[38,b(60)]],'#fdf6e2');E(48,b(44),4,3,'#f09a80');for(let i=0;i<5;i++)L(39+i*4,b(52),41+i*3.2,b(59),1,'#d6cbb0');
+  B(29,b(36),38,4,'#a3231f');eye(42,b(41),2,p);eye(54,b(41),2,p);
+  const X=48+Math.sin(a)*34,Y=b(36)-Math.cos(a)*32;LO(48,b(36),X,Y,1,'#e8e8ee');E(48+Math.sin(a)*22,b(36)-Math.cos(a)*22,3,3,'#ffd24a')},
+moth(t,p,s){const b=y=>y+p.bob-3,f=calm?0:Math.sin(t*(p.wow?26:7))*4;
+  for(const k of[-1,1]){P([[48+k*6,b(40)],[48+k*(36-f),b(16)],[48+k*(41-f),b(38)],[48+k*22,b(54)]],'#cdb59a');P([[48+k*6,b(48)],[48+k*(30-f),b(50)],[48+k*(26-f),b(70)],[48+k*12,b(66)]],'#a98c70');E(48+k*(28-f*.6),b(34),6,6,'#7a4b52');E(48+k*(28-f*.6),b(34),3,3,'#ffd24a',1);E(48+k*(20-f*.4),b(59),3,3,'#7a4b52',1);LO(48+k*4,b(26),48+k*14,b(12),1,'#8a6a55');for(let i=0;i<4;i++)L(48+k*(6+i*2.5),b(23-i*3.4),48+k*(10+i*2.5),b(23-i*3.4),1,'#8a6a55')}
+  E(48,b(56),10,17,'#e6d3ba');for(let i=0;i<4;i++)R_(41,b(56+i*4),15,1,'#b89a7d');E(48,b(43),13,6,'#fdf2dc');E(48,b(33),12,11,'#e6d3ba');eye(43,b(32),5,p,0,1);eye(54,b(32),5,p,0,1);cheek(37,b(38));cheek(57,b(38));R_(46,b(40),5,3,INK);R_(47,b(41),3,1,'#ff8f8a');
+  const G=b(64);g.globalAlpha=.25;E(48,G+3,16+Math.sin(t*5)*p.m,13,'#ffe58a',1);g.globalAlpha=1;LO(40,b(52),43,G-3,2,'#8a6a55');LO(56,b(52),53,G-3,2,'#8a6a55');B(44,G-4,9,3,'#5a4350');B(43,G,11,9,'#ffe58a');R_(47,G+2,3,5,'#ff9a3c');B(42,G+10,13,2,'#5a4350')},
+bat(t,p,s){const w=calm?0:Math.sin(t*1.5)*2,b=y=>y-p.bob;B(10,6,76,4,'#8a5a3c');for(let i=0;i<6;i++)R_(16+i*13,7,5,1,'#6b432c');const o=p.wow?12:0;
+  for(const k of[40,56]){LO(k,b(12),k,b(22),2,'#5a4196');R_(k-3,b(4),2,5,INK);R_(k,b(4),2,5,INK);R_(k+3,b(4),2,5,INK)}
+  E(48,b(35),15,18,'#7a5cc0');E(48,b(36),9,13,'#a58ade',1);
+  for(const k of[-1,1])P([[48+k*10,b(24)],[48+k*(22+o),b(26)],[48+k*(26+o*1.4),b(44)],[48+k*(20+o),b(56)],[48+k*(16+o*.6),b(50)],[48+k*(11+o*.3),b(57)],[48+k*7,b(48)]],'#5a4196');
+  P([[34+w,b(60)],[33+w,b(80)],[45+w,b(70)]],'#7a5cc0');P([[62+w,b(60)],[63+w,b(80)],[51+w,b(70)]],'#7a5cc0');E(48+w,b(60),16,12,'#7a5cc0');
+  eye(41+w,b(63),4,p,0,1);eye(55+w,b(63),4,p,0,1);cheek(33+w,b(58));cheek(60+w,b(58));L(43+w,b(55),48+w,b(53),1,INK);L(48+w,b(53),53+w,b(55),1,INK);P([[44+w,b(54)],[46+w,b(54)],[45+w,b(50)]],'#ffffff',1);
+  L(48,b(48),48+w,b(40),1,'#ffd24a');face(48,b(37),7,s*6);if(!p.wow)ptext(g,'z',74,28-(t*3%5|0),1,'#eaf1ff')},
+rooster(t,p,s){const b=y=>y+p.bob,o=p.wow||(t%3>2.2&&!calm)?1:0;LO(42,68,42,76,2,'#f0a63a');LO(54,68,54,76,2,'#f0a63a');L(38,77,46,77,2,'#f0a63a');L(50,77,59,77,2,'#f0a63a');
+  [['#125f63',8,30],['#2f9e8f',6,40],['#f0483e',9,50],['#ffb03a',14,58]].forEach(q=>P([[30,b(48)],[q[1],b(q[2]-8)],[q[1]+3,b(q[2]+4)],[32,b(66)]],q[0]));
+  E(46,b(56),19,14,'#f4f0e4');P([[48,b(60)],[52,b(26)],[68,b(26)],[66,b(60)]],'#f4f0e4');E(60,b(28),10,10,'#f4f0e4');P([[50,b(52)],[67,b(52)],[62,b(62)],[56,b(56)],[52,b(64)]],'#f0a63a',1);
+  for(let i=0;i<3;i++)E(53+i*6,b(15-(i==1?3:0)),4,5,'#f0483e');R_(51,b(19),18,3,'#f4f0e4');E(67,b(40),3,5,'#f0483e');
+  P([[69,b(25-o*3)],[69,b(31-o*2)],[82,b(28-o*5)]],'#ffb03a');P([[69,b(31+o)],[69,b(35+o*2)],[79,b(33+o*4)]],'#e08a22');eye(62,b(26),4,p,1);L(57,b(20),65,b(21),1,INK);
+  E(40,b(56),10,7,'#dcd3bd');for(let i=0;i<3;i++)L(33+i*5,b(60),37+i*5,b(58),1,'#a99e86');LO(66,b(46),72,b(52),1,'#e0a83a');face(75,b(58),7,s*6);if(o){L(85,b(16),89,b(12),1,INK);L(87,b(22),93,b(21),1,INK);L(81,b(12),82,b(7),1,INK)}},
+goblin(t,p,s){const b=y=>y+p.bob;B(12,48,72,28,'#e9e4d6');B(16,76,7,2,'#5a4350');B(73,76,7,2,'#5a4350');B(17,52,46,20,'#3a2f45');R_(18,53,44,18,'#6b4a2e');R_(18,53,44,8,'#ffcf6a');
+  const w=Math.sin(t*3)*2*p.m;P([[34,b(28)],[8,b(18+w)],[32,b(40)]],'#7cb84a');P([[58,b(28)],[84,b(18-w)],[60,b(40)]],'#7cb84a');P([[30,b(30)],[15,b(22+w)],[30,b(36)]],'#e59a9a',1);P([[62,b(30)],[77,b(22-w)],[62,b(36)]],'#e59a9a',1);
+  E(46,b(35),17,16,'#7cb84a');eye(39,b(31),5,p,1,1);eye(54,b(31),4,p,1,1);L(33,b(23),43,b(26),1,INK);L(50,b(26),59,b(24),1,INK);E(47,b(37),3,2,'#5f9636');R_(37,b(42),19,4,INK);[38,43,48,52].forEach((k,i)=>R_(k,b(42),2,i&1?2:3,'#fff'));LO(45,b(20),42,b(13),1,'#5f9636');LO(48,b(20),50,b(12),1,'#5f9636');E(33,b(41),1,1,'#5f9636',1);
+  R_(18,56,44,1,INK);E(27,b(54),5,4,'#7cb84a');E(60,b(54),5,4,'#7cb84a');R_(25,b(55),1,3,INK);R_(28,b(55),1,3,INK);R_(59,b(55),1,3,INK);R_(62,b(55),1,3,INK);
+  B(27,62,28,7,'#f0483e');R_(29,62,24,2,'#ffe58a');R_(33,64,4,2,'#ffb03a');R_(44,65,5,2,'#ffb03a');
+  B(67,52,14,8,'#1d2b22');const q=t%1<.6||calm?'#7dff8a':'#2d6b38';[[69,0],[74,1],[78,2]].forEach(([k,i])=>{if(i<2){R_(k,53,3,1,q);R_(k,57,3,1,q);if(!i||1)R_(k,53,1,5,q),R_(k+2,53,1,5,q)}else{R_(k,53,2,1,q);R_(k+1,54,1,1,q);R_(k,55,2,1,q);R_(k,56,1,1,q);R_(k,57,2,1,q)}});R_(72.5,54,1,1,q);R_(72.5,56,1,1,q);
+  for(let i=0;i<6;i++)R_(68+i%3*5,63+(i/3|0)*4,3,2,'#a99e86')},
+ray(t,p,s){const b=y=>y+p.bob*2-4,f=calm?0:Math.sin(t*2.4)*6*(p.wow?1.8:1);for(let i=0;i<5;i++){const q=(t*(calm?0:7)+i*19)%80;E(12+i*18+(i%2)*4,78-q,1+i%2,1+i%2,'#8fd8e8',1)}
+  let px=48,py=b(62);for(let i=0;i<18;i++){const X=48+Math.sin(i*.35-t*2.4*p.m)*i*.5,Y=b(62)+i*1.2;LO(px,py,X,Y,1,'#3d6db0');px=X;py=Y}
+  P([[48,b(20)],[62,b(26)],[88,b(42)+f],[76,b(50)+f*.5],[60,b(62)],[48,b(66)],[36,b(62)],[20,b(50)+f*.5],[8,b(42)+f],[34,b(26)]],'#5a8fd8');
+  P([[36,b(24)],[33,b(12)],[42,b(21)]],'#5a8fd8');P([[60,b(24)],[63,b(12)],[54,b(21)]],'#5a8fd8');E(48,b(42),15,18,'#dff0ff',1);
+  [[22,40],[28,46],[72,41],[67,47],[30,37],[66,36]].forEach((q,i)=>E(q[0],b(q[1])+(i<4?f*.5:0),2,1,'#a9cdf5',1));
+  eye(40,b(30),5,p,-2);eye(56,b(30),5,p,2);cheek(35,b(37));cheek(58,b(37));R_(44,b(38),9,1,INK);R_(43,b(37),1,1,INK);R_(53,b(37),1,1,INK);
+  face(48,b(50),9,10);LO(43,b(47),53,b(53),1,'#fff');LO(43,b(53),53,b(47),1,'#fff')},
+bear(t,p,s){const b=y=>y+p.bob,z=!p.wow;E(48,b(60),24,18,'#a8693f');E(48,b(62),15,13,'#dcae7c',1);E(28,74,9,5,'#a8693f');E(68,74,9,5,'#a8693f');E(24,74,3,3,'#dcae7c',1);E(72,74,3,3,'#dcae7c',1);
+  E(33,b(22),6,6,'#a8693f');E(33,b(22),3,3,'#dcae7c',1);E(63,b(22),6,6,'#a8693f');E(48,b(34),20,16,'#a8693f');E(48,b(41),9,7,'#ecc79a');E(48,b(38),3,2,INK,1);L(48,b(40),48,b(43),1,INK);if(z){L(44,b(43),48,b(44),1,INK);L(52,b(43),48,b(44),1,INK)}else E(48,b(45),3,2,'#a3231f');
+  if(z){for(const k of[36,54]){L(k,b(32),k+3,b(34),1,INK);L(k+3,b(34),k+6,b(32),1,INK)}}else{eye(39,b(31),4,p);eye(57,b(31),4,p)}cheek(33,b(38));cheek(60,b(38));
+  P([[32,b(22)],[64,b(19)],[74,b(5)],[52,b(6)]],'#4aa8a0');L(41,b(17),66,b(15),2,'#fff3c9');L(50,b(10),71,b(9),2,'#fff3c9');P([[68,b(6)],[76,b(5)],[79,b(22)]],'#4aa8a0');E(79,b(24),3,3,'#fff8e2');LO(33,b(23),64,b(20),3,'#fff8e2');
+  E(42,b(53),3,3,'#e0a83a');E(54,b(53),3,3,'#e0a83a');face(48,b(62),10,s*6);LO(28,b(55),37,b(63+Math.sin(t*2)*1.5*p.m),5,'#a8693f');LO(68,b(56),61,b(67),5,'#a8693f');
+  if(z){ptext(g,'z',14,30-(t*4%6|0),1,'#fff');ptext(g,'Z',7,20-(t*4%6|0),1,'#fff')}},
+sundial(t,p,s){const b=y=>y+p.bob*.5;E(27,74,8,4,'#6f7b75');E(65,74,8,4,'#6f7b75');E(46,b(58),30,18,'#8e9a94');
+  [[28,52],[38,64],[56,66],[64,54],[24,62]].forEach(q=>{L(q[0],b(q[1]),q[0]+4,b(q[1]+3),1,'#5d6963');L(q[0]+4,b(q[1]+3),q[0]+3,b(q[1]+7),1,'#5d6963')});
+  E(46,b(43),24,6,'#d8cfb4');for(let i=0;i<9;i++){const a=i/8*3.14;R_(46+Math.cos(a)*20,b(43)-Math.sin(a)*3+1,2,1,INK)}const h=calm?.6:(t*.15)%2-1;L(46,b(43),46+h*15,b(45),2,'#8f8468');P([[42,b(43)],[50,b(43)],[50,b(22)]],'#e0a83a');
+  [[20,49],[16,56],[68,47],[36,48]].forEach((q,i)=>{E(q[0],b(q[1]),4,2,'#6ea34e',1);R_(q[0]+1,b(q[1]-3),1,2,'#6ea34e')});E(16,b(51),1,1,'#ff8fc7',1);
+  E(78,b(56),12,11,'#8e9a94');R_(66,b(56),6,8,'#8e9a94');eye(76,b(54),3,p,1);eye(85,b(54),3,p,1);if(!p.wow){R_(72,b(50),9,4,'#76827c');R_(82,b(50),8,4,'#76827c');R_(72,b(53),9,1,INK);R_(82,b(53),8,1,INK)}L(76,b(62),85,b(62),1,INK);R_(75,b(61),1,1,INK);
+  const y=b(20)-(p.wow?6:0);E(51,y-3,5,4,'#4aa8ff');E(55,y-7,3,3,'#4aa8ff');P([[58,y-8],[58,y-5],[62,y-6]],'#ffb03a');R_(56,y-8,1,1,INK);P([[47,y-4],[41,y-8],[46,y-1]],'#2f7fc9');R_(50,y+2,1,2,INK);R_(53,y+2,1,2,INK)}};
+const FY={bat:1,ray:1};
+function room_(id){const c=C[id].bg;R_(0,0,96,88,c[0]);for(let i=0;i<96;i+=12)R_(i,0,6,88,c[1]);if(id==='bat'||id==='moth')for(let i=0;i<16;i++)R_(i*37%95,i*23%60+3,1,1,'#fff3c9');
+  if(id==='snail'){E(18,12,8,3,'#ffffff',1);E(70,8,10,3,'#ffffff',1)}if(id==='rooster'){E(20,72,13,13,'#ffe58a',1)}
+  R_(0,70,96,18,c[2]);R_(0,70,96,1,shade(c[2],1.3));for(let i=0;i<14;i++)R_(i*29%93,73+i*5%14,5,1,shade(c[2],.85));if(!FY[id]){g.globalAlpha=.3;E(48,79,34,3,'#000000',1);g.globalAlpha=1}}
+function paint(x,id,t,poke,s,still){g=x;room_(id);const wow=poke>=0&&poke<.7,m=calm||still?0:1,p={m,wow,blink:!wow&&m&&t%3.7<.13,bob:wow?(calm?0:-Math.sin(poke/.7*3.14)*6):Math.round(Math.sin(t*2.5)*.8*m)};D[id](t,p,s==null?10:s)}
+
+// ---- stage
+const st=$('stage').getContext('2d');
+function mini(x,y,t,run){g=st;E(x,y+3,8,2,'#f3b886');E(x+7,y-1,2,4,'#f3b886');E(x-2,y-3,6,6,'#e98a4b');E(x-2,y-3,3,3,'#ffd24a',1);LO(x+7,y-4,x+6,y-9,1,'#f3b886');LO(x+9,y-4,x+11,y-9,1,'#f3b886');R_(x+6,y-10,2,2,INK);R_(x+11,y-10,2,2,INK);B(x+5,y+1,6,1,'#f0483e');if(run)for(let i=0;i<3;i++)R_(x-14-i*3-(t*30%4),y-5+i*4,5,1,'#ffffff')}
+function blind(x,y,lift){B(x-9,y+13,4,5,'#a3231f');B(x+6,y+13,4,5,'#a3231f');E(x-8,y-12,5,4,'#e0a83a');E(x+8,y-12,5,4,'#e0a83a');E(x,y,16,15,'#f0483e');E(x,y,12,11,'#fff8e2',1);for(let i=0;i<12;i++)R_(x+Math.round(Math.sin(i*.5236)*10),y+Math.round(Math.cos(i*.5236)*9),1,1,INK);
+  if(lift){eye(x-4,y-2,3,{},0,0);eye(x+5,y-2,3,{},0,0);R_(x-3,y+5,7,1,INK);R_(x-4,y+4,1,1,INK);R_(x+4,y+4,1,1,INK)}else{B(x-15,y-5,31,7,'#125f63');P([[x+16,y-3],[x+25,y-7],[x+24,y-1]],'#125f63');P([[x+16,y-1],[x+24,y+1],[x+21,y+6]],'#0e4c50');R_(x-2,y+6,4,1,INK)}}
+let snailT=4,round=0,holds=[],hs=0,phase='idle',shown=null,sound=false,ac=null,ticks=0,lock=0,cur=null,last=null,friend=null,raf=0,T0=0,poke=-9,dex=[],best=0;
+try{dex=(sessionStorage.getItem('clock-found')||'').split(',').filter(i=>C[i]);best=+sessionStorage.getItem('clock-best')||0}catch(e){}
+const tickPhase=t=>t+.055*t*t; // ticks start at one per second and creep up to nearly two
+function drawStage(el){g=st;const night=round===3&&phase==='hold';if(night){R_(0,0,96,56,'#000000');return}
+  const kind=phase==='shown'?9:round;
+  R_(0,0,96,56,'#8ed0c4');for(let i=0;i<96;i+=8)for(let j=0;j<42;j+=8)R_(i+(j/8&1)*4,j,2,2,'#a3ddd1');R_(0,42,96,14,'#8a5a3c');R_(0,42,96,2,'#b07a50');for(let i=0;i<7;i++)R_(i*31%90,46+i*3%9,9,1,'#744a30');
+  if(kind===1){R_(0,0,96,56,'#8fd0e8');E(20,9,9,3,'#ffffff',1);E(66,6,11,3,'#ffffff',1);for(let i=0;i<8;i++)E(i*14,31,8,6,'#4d9a4a',1);R_(0,33,96,23,'#6bb554');R_(0,37,96,14,'#e2b877');R_(0,44,96,1,'#cda163');for(let i=0;i<8;i++)R_(82+(i&1)*2,37+i*2-(i%2),2,2,INK),R_(82+(i&1?0:2),37+i*2-(i%2),2,2,'#fff');LO(90,37,90,16,1,'#fff');P([[79,15],[89,17],[80,24]],'#f0483e');
+    let f=phase==='hold'?Math.min(1,el/snailT):0;if(calm)f=Math.floor(f*8)/8;mini(12+f*66,43,el,phase==='hold'&&f<1&&!calm);if(f>=1){ptext(st,'I won!',44,20,1,INK)}}
+  else if(kind===2){const a=phase==='hold'?Math.sin(tickPhase(el)*Math.PI):0,n=Math.floor(tickPhase(el)+.5);P([[34,48],[62,48],[54,8],[42,8]],'#a8693f');P([[38,42],[58,42],[53,13],[43,13]],'#fff3c9',1);for(let i=0;i<6;i++)R_(46,16+i*4,4,1,'#a8693f');B(31,46,34,4,'#6b432c');
+    const q=calm?(n&1?.25:-.25)*(phase==='hold'):a*.5,X=48+Math.sin(q)*36,Y=42-Math.cos(q)*36;LO(48,42,X,Y,1,'#5a4350');E(48+Math.sin(q)*20,42-Math.cos(q)*20,3,3,'#f0483e');if(phase==='hold')ptext(st,n&1?'tick':'tock',n&1?8:72,16,1,INK)}
+  else if(kind===9&&holds.length<4){B(20,14,56,30,'#fff3c9');P([[20,14],[76,14],[48,31]],'#ecd58c');E(48,30,6,6,'#a3231f');E(48,30,3,3,'#f0483e',1);ptext(st,'Round '+holds.length+' sealed',Math.round((96-pw('Round '+holds.length+' sealed'))/2),3,1,INK);ptext(st,'No peeking yet',Math.round((96-pw('No peeking yet'))/2),47,1,'#fff3c9')}
+  else if(kind===9){B(8,3,80,50,'#fff3c9');holds.forEach((v,i)=>{const y=6+i*11,m=v.toFixed(2)+' s';ptext(st,T[i]+' s?',13,y,1,'#a3231f');ptext(st,m,82-pw(m),y,1,INK);if(i<3)R_(12,y+9,72,1,'#ecd58c')})}
+  else blind(48,27,0);
+  if(phase==='idle'&&round===3){R_(0,0,96,56,'#1a1330');E(48,22,7,8,'#ffe58a');B(44,30,9,5,'#8b8fa3');LO(66,8,66,26,1,'#c9ccd8');E(66,28,2,2,'#f0483e')}}
+const bt=$('btn').getContext('2d');bt.scale(2,2);function drawBtn(dn){bt.clearRect(0,0,58,58);g=bt;E(28,33,26,21,'#5a4350');E(28,31,26,21,'#8b7b86');const y=dn?28:21;g.fillStyle=INK;E(28,30,20,16,'#a3231f');if(!dn)R_(7,22,43,8,'#a3231f'),R_(6,22,1,8,INK),R_(50,22,1,8,INK);E(28,y,20,15,dn?'#ff6b52':'#f0483e');const s=dn?'HOLDING':'HOLD';ptext(bt,s,Math.round(57-(pw(s)-1)*(dn?1:1.5))/2,y-(dn?3:5),dn?1:1.5,'#fff3c9')}
+const ASK=['Hold for 3 seconds.','Hold for 5 seconds.','Hold for 7 seconds.','Hold for 4 seconds.'],SUB=['No clock. Let go when it feels like 3 seconds.','A snail will race past. The snail is not a clock.','Something will tick. It gets impatient. Do not.','The lights will go off. That is all that happens.'];
+function talk(msg){const i=round;if(i<4){$('ask').textContent='Round '+(i+1)+': '+ASK[i].toLowerCase();$('sub').textContent=msg||SUB[i]}
+  [...$('dots').children].forEach((d,j)=>d.classList.toggle('on',j<holds.length))}
+const dark=on=>{document.body.classList.toggle('dark',on);document.documentElement.classList.toggle('dark',on)};
+function beep(n){if(!sound||!ac)return;const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;o.type='square';o.frequency.value=n&1?880:660;v.gain.setValueAtTime(.06,t);v.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.06)}
+function loop(){if(phase!=='hold')return;const el=(performance.now()-hs)/1e3;if(el>=T[round]*3){hold_void('That was three times too long, so we stopped it. Are you awake? Try again.');return}if(round===2){const n=Math.floor(tickPhase(el)+.5);if(n>ticks){ticks=n;beep(n)}}drawStage(el);requestAnimationFrame(loop)}
+let by=null;
+function press(who){const now=performance.now();if(phase==='hold'||phase==='done'||round>3||now<lock)return false;by=who;phase='hold';ticks=0;snailT=[3.3,3.7,6.4,7][Math.random()*4|0];$('hold').setAttribute('data-down','1');$('sub').textContent='Let go when you feel it.';$('ask').textContent=T[round]+' seconds. Counting...';drawBtn(true);if(round===3)dark(true);hs=performance.now();requestAnimationFrame(loop);return true}
+function rest(){dark(false);by=null;drawBtn(false);$('hold').removeAttribute('data-down')}
+function hold_void(msg){if(phase!=='hold')return;phase='idle';rest();lock=performance.now()+300;talk(msg);drawStage(0)}
+function release(who){if(phase!=='hold'||who!==by)return;const v=(performance.now()-hs)/1e3;if(v<.3){hold_void('That was a tap. This one needs a hold.');return}
+  if(v>=T[round]*3){hold_void('That was three times too long. Try again.');return}
+  const viaKey=who[0]==='k';rest();holds.push(v);shown={v,T:T[round]};round++;phase='shown';lock=performance.now()+450;drawStage(0);
+  if(round===4){phase='done';phase='shown';drawStage(0);phase='done';$('ask').textContent='Done. Somebody is here for you.';$('sub').textContent='It keeps time exactly the way you do.';$('hold').hidden=true;$('snd').hidden=true;$('meetbar').hidden=false;talk();if(viaKey)$('meet').focus({preventScroll:true});$('meetbar').scrollIntoView({block:'nearest'})}else talk()}
+const H=$('hold');
+H.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button>0)return;e.preventDefault();if(press('p'+e.pointerId))try{H.setPointerCapture(e.pointerId)}catch(_){}});
+H.addEventListener('pointerup',e=>release('p'+e.pointerId));
+H.addEventListener('pointercancel',e=>{if(by==='p'+e.pointerId)hold_void('Your device interrupted that hold. It does not count.')});
+H.addEventListener('lostpointercapture',e=>{if(by==='p'+e.pointerId)hold_void('We lost your finger. It does not count.')});
+for(const k of['contextmenu','selectstart','dragstart'])$('game').addEventListener(k,e=>e.preventDefault());
+H.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});H.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+const key=e=>e.key===' '||e.key==='Enter';
+H.addEventListener('keydown',e=>{if(e.key==='Escape')hold_void('Cancelled. Try again.');if(!key(e))return;e.preventDefault();if(!e.repeat)press('k'+e.key)});
+H.addEventListener('keyup',e=>{if(key(e)){e.preventDefault();release('k'+e.key)}});H.addEventListener('click',e=>e.preventDefault());
+H.addEventListener('blur',()=>{if(by&&by[0]==='k')hold_void('You left the button. It does not count.')});
+addEventListener('blur',()=>hold_void('You looked away, so that one does not count.'));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hold_void('You left the page, so that one does not count.')});
+$('snd').onclick=()=>{sound=!sound;if(sound){try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();beep(1)}catch(e){}}$('snd').textContent='Sound: '+(sound?'on':'off');$('snd').setAttribute('aria-pressed',sound)};
+
+// ---- result
+const sc=$('scene').getContext('2d'),HI=['It jumped. Right on its own schedule.','It says you tapped late. Or early. It lost count.','It checked its clock and nodded.','It has added this to its calendar.'];let pk=0;
+function tick(){if(!cur){raf=0;return}const t=(performance.now()-T0)/1e3;paint(sc,cur.id,t,t-poke,t/cur.R);$('rt').textContent=t.toFixed(1)+' s';$('yt').textContent=(t/cur.R).toFixed(1)+' s';raf=requestAnimationFrame(tick)}
+$('scene').onclick=()=>{poke=(performance.now()-T0)/1e3;$('tap').textContent=HI[pk++%HI.length]};
+const link=()=>location.origin+location.pathname+'#r='+cur.id;
+const nameK=s=>Math.max(...s.split(' ').map(pw))*5>room()||pw(s)*4>room()*2?3:pw(s)*5<=room()?5:pw(s)*4<=room()?4:4;
+function show(a,push){const m=measure(a),c=C[m.id];cur=last=m;m.a=a;const first=!dex.includes(m.id),old=best;if(first)dex.push(m.id);best=Math.max(best,m.score);try{sessionStorage.setItem('clock-found',dex.join());sessionStorage.setItem('clock-best',best)}catch(e){}
+  $('game').hidden=true;$('res').hidden=false;head($('name'),c.n.toUpperCase(),nameK(c.n.toUpperCase()));$('scene').setAttribute('aria-label',c.n+', a pixel clock creature');
+  $('tag').textContent=c.tag;$('bio').textContent=c.bio;$('why').textContent=why(m);$('tap').textContent='Tap it. It is on your time now.';$('say2').textContent='';
+  $('sec').textContent='Your second lasts '+m.R.toFixed(2)+' s.';$('film').textContent=film(m.R);$('egg').textContent=egg(m.R);
+  $('score').textContent=`Accuracy: ${m.score} out of 100. `+(old?m.score>old?`New best! It was ${old}.`:`Your best this visit is ${best}.`:'Beat it next time.');
+  $('rows').innerHTML=a.map((v,i)=>`<div class="row"><span>${T[i]} s ${LAB[i]}</span><i><b style="left:${Math.max(3,Math.min(97,50+(m.r[i]-1)*80))}%"></b></i><span>${v.toFixed(2)} s</span></div>`).join('');
+  const x=m.d[m.o]*T[m.o];$('wob').textContent=`Your rounds wobble by ±${Math.round(m.sd*100)}%. `+(Math.abs(x)<.1?'No distraction moved you at all. The snail is offended.':`The ${['','snail','ticking','dark'][m.o]} moved you most: about ${Math.abs(x).toFixed(1)} s ${x<0?'earlier':'later'} than your other rounds.`);
+  const f=friend&&C[friend];$('duo').hidden=!f;if(f)$('duo').textContent=friend===m.id?`You and your friend are both ${c.n}. First one ${c.act}, then the other ${c.act}. Nobody else can eat dinner with you two.`:`Your friend is ${f.n}. You are ${c.n}. You agree to meet at 8. ${f.n} ${f.act}, and ${c.n} ${c.re}. Then ${c.n} ${c.act}, and ${f.n} ${f.re}.`;
+  showDex();T0=performance.now();poke=-9;if(!raf)tick();if(push)history.pushState({r:1},'','#result');scrollTo(0,0);$('name').focus({preventScroll:true})}
+function showDex(){head($('dexh'),dex.length+' OF 12 FOUND',3);$('dex').replaceChildren(...ID.map(i=>{const li=document.createElement('li'),c=document.createElement('canvas'),got=dex.includes(i);c.width=96;c.height=88;const x=c.getContext('2d');paint(x,i,1.2,-1,10,1);if(!got){x.fillStyle='#2a1a3e';x.fillRect(0,0,96,88);ptext(x,'?',36,24,6,'#ffd24a')}c.setAttribute('aria-hidden','true');const b=document.createElement('b'),s=document.createElement('span');b.textContent=got?C[i].n:'Still out there';s.textContent=got?C[i].tag:C[i].hint;if(got)li.append(c);else{c.height=30;const y=c.getContext('2d');y.fillStyle='#2a1a3e';y.fillRect(0,0,96,30);ptext(y,'?',42,4,3,'#ffd24a');li.append(c)}li.append(b,s);return li}))}
+function start(){hold_void('');cur=null;round=0;holds=[];phase='idle';shown=null;lock=0;dark(false);$('res').hidden=true;$('game').hidden=false;$('hold').hidden=false;$('snd').hidden=false;$('meetbar').hidden=true;const h=location.hash.match(/^#r=(\w+)$/);friend=h&&Object.hasOwn(C,h[1])?h[1]:friend;
+  head($('h1'),friend?'YOUR FRIEND IS '+C[friend].n.toUpperCase()+'. TRY YOURS.':'WHAT TIME DOES YOUR BRAIN RUN ON?',3);talk();drawBtn(false);drawStage(0);scrollTo(0,0)}
+$('meet').onclick=()=>show(holds.slice(),true);
+$('again').onclick=()=>{if(location.hash==='#result'&&history.state&&history.state.r)history.back();else start()};
+addEventListener('popstate',()=>{if(location.hash==='#result'&&last)show(last.a,false);else start()});
+// ---- card
+function card(){const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d'),s=document.createElement('canvas');s.width=96;s.height=88;const k=C[cur.id],m=cur;paint(s.getContext('2d'),cur.id,1.2,-1,10,1);x.fillStyle='#ffd24a';x.fillRect(0,0,1080,1920);x.imageSmoothingEnabled=false;
+  const mid=(t,y,z,cl,w=970)=>{const l=wrap(t,Math.floor(w/z));l.forEach((q,i)=>ptext(x,q,Math.round((1080-pw(q)*z)/2),y+i*11*z,z,cl));return y+l.length*11*z};
+  mid('My brain runs on',120,7,'#5a4350');x.fillStyle=INK;x.fillRect(96,216,888,816);x.drawImage(s,108,228,864,792);
+  const N=k.n.toUpperCase(),z=pw(N)*13<=970?13:pw(N)*11<=970?11:pw(N)*9<=970?9:8;let y=mid(N,1082,z,INK);y=mid(k.tag,y+6,6,'#a3231f',pw(k.tag)*6>940?760:970)+26;
+  x.fillStyle='#fff3c9';x.fillRect(72,y,936,304);let q=mid('My second lasts '+m.R.toFixed(2)+' s',y+34,8,INK);q=mid(film(m.R).replace('your','my'),q+4,5,INK,760);mid('Accuracy '+m.score+' out of 100',q+10,5,'#125f63');
+  mid('Can you feel 3 seconds?',1734,6,INK);mid('ctmimitti.github.io/pixel-tests/clock',1808,4,'#5a4350');mid('mimitti 2026',1862,3,'#5a4350');return c}
+const blob=()=>new Promise(r=>card().toBlob(r,'image/png'));
+function dl(b){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='my-clock-creature.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)}
+$('save').onclick=async()=>{const b=await blob(),f=new File([b],'my-clock-creature.png',{type:'image/png'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}dl(b);$('say2').textContent='Card saved to your downloads.'};
+async function copy(t){try{await navigator.clipboard.writeText(t);$('say2').textContent='Link copied. Paste it to a friend.'}catch(e){$('say2').textContent=link()}}
+$('copy').onclick=()=>copy(link());
+$('share').onclick=async()=>{const t='My brain runs on '+C[cur.id].n+'. Can you feel 3 seconds?';if(navigator.share){try{await navigator.share({text:t,url:link()});return}catch(e){if(e.name==='AbortError')return}}copy(t+' '+link())};
+// filming and testing only: __test.result([3.1,5.2,6.8,4]) jumps to a result, __test.draw(ctx,id,t) paints one creature
+window.__test={ids:ID,names:ID.map(i=>C[i].n),result:a=>show(a.slice(0,4).map(Number),location.hash!=='#result'),draw:(x,id,t=1.2)=>paint(x,id,t,-1,10,1),text:ptext,card,measure};
+if(location.hash==='#result')history.replaceState(null,'',location.pathname);
+start();
+</script></body></html>
