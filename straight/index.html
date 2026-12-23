@@ -1,0 +1,194 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Is It Straight?</title><link rel="icon" href="data:,"><meta property="og:url" content="https://ctmimitti.github.io/pixel-tests/straight/">
+<meta name="description" content="Hang five pictures by torchlight in a crooked museum. A marble decides how level you really are.">
+<meta property="og:title" content="Is It Straight?"><meta property="og:description" content="Hang five pictures by torchlight. A mole checks them with a marble."><meta property="og:image" content="https://ctmimitti.github.io/pixel-tests/straight/og.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<!-- (c) 2026 mimitti / mikenekoro company. Made with code and AI tools. -->
+<style>*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%;overflow:hidden;background:#100a12;color:#f6e7c8;font:17px/1.45 ui-rounded,"Trebuchet MS",Verdana,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}button,a.b{font:inherit;font-weight:700;min-height:48px;border:3px solid #231521;border-radius:4px;background:#e2a437;color:#231521;padding:9px 18px;cursor:pointer;box-shadow:0 4px 0 #a96a22;text-decoration:none;display:inline-block;text-align:center;touch-action:manipulation;user-select:none;-webkit-user-select:none}button:active{transform:translateY(3px);box-shadow:0 1px 0 #a96a22}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.p{position:fixed;inset:0;overflow:auto;display:flex;padding:16px}.in{margin:auto;width:100%;max-width:400px;background:#231521;border:3px solid #e2a437;border-radius:4px;padding:20px}h1,h2{font-size:34px;line-height:1.08;margin:0 0 12px;color:#ffd97a;letter-spacing:-.5px}p{margin:0 0 12px}canvas.x{width:100%;image-rendering:pixelated;display:block}#pose{margin-bottom:12px;width:264px;margin-left:auto;margin-right:auto}.s{font-size:14px;color:#cdb9a6;margin:14px 0 0}#go{width:100%;font-size:20px}
+#ctl{position:fixed;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:22px;align-items:center;pointer-events:none}#ctl button{border-radius:50%;width:62px;height:62px;padding:0;pointer-events:auto}#ctl #hang{width:88px;height:88px;background:#cf5238;color:#fff6e0;box-shadow:0 4px 0 #8f2f2d;font-size:18px;line-height:1.05}
+#next{position:fixed;left:50%;translate:-50% 0;bottom:max(24px,env(safe-area-inset-bottom));white-space:nowrap}#mute{position:fixed;right:8px;top:8px;min-height:44px;background:none;border:0;box-shadow:none;color:#cdb9a6;font-size:13px;font-weight:400;padding:6px;z-index:3}
+#end{background:#100a12}.big{font-size:62px;line-height:1;color:#f6e7c8;font-weight:800}dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;margin:14px 0;border-top:2px solid #5a4a63;padding-top:12px}dt{color:#cdb9a6}dd{margin:0;text-align:right}#gal{margin:0 0 14px;border:3px solid #100a12}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}#pair{background:#2f5a55;padding:10px 12px;border-radius:4px}#msg{min-height:22px;font-size:14px;margin:12px 0 0;color:#ffd97a;overflow-wrap:anywhere}.alt{background:#77b0a5!important;box-shadow:0 4px 0 #3d6f66!important}</style></head><body>
+<canvas id="c" aria-label="A picture on a dark wall, lit by a torch"></canvas><button id="mute" aria-pressed="false">Sound on</button>
+<div id="ctl" hidden><button id="l" aria-label="Turn a little left">◀</button><button id="hang">Hang it</button><button id="r" aria-label="Turn a little right">▶</button></div><button id="next" hidden>Next picture</button>
+<main class="p" id="start"><div class="in"><canvas id="pose" class="x"></canvas><h1>Is it straight?</h1><p id="fr" hidden style="color:#ffd97a"></p><p>Doris runs a museum. She's a mole, so she can't see if the pictures are level. She checks with a marble.</p><p>Hang five of them by torchlight. Her brother did the wallpaper. Don't trust it.</p><button id="go">Pick up the torch</button><p class="s">Takes about a minute. Nothing you do is sent anywhere. Just for fun, not an eye test.</p></div></main>
+<section class="p" id="end" hidden><div class="in"><p style="margin:0">You hang pictures</p><p><span class="big" id="num"></span> <b>off level</b></p><h2 id="nm"></h2><p id="la" style="color:#ffd97a"></p><div class="row" style="margin-bottom:16px"><button id="save">Save card</button><button id="send">Test a friend</button></div><canvas id="gal" class="x" role="img" aria-label="Your five pictures, hung the way you left them"></canvas><p id="pair" hidden></p><p id="lb"></p><dl id="facts"></dl><div class="row"><button id="again" class="alt">Hang again</button><a class="b alt" href="../">More tests</a></div><p id="msg" role="status"></p></div></section>
+<script>
+// Pixel art, all drawn by code. (c) 2026 mimitti
+const C={ink:'#231521',wallA:'#2f5a55',wallB:'#28504c',wallC:'#3d6f66',cream:'#f6e7c8',mus:'#e2a437',musD:'#a96a22',musL:'#ffd97a',red:'#cf5238',redD:'#8f2f2d',pink:'#f2a09a',floor:'#6b3b2c',floorD:'#4d2822',mole:'#5a4a63',moleD:'#40334a',moleL:'#77657f'};
+function cv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function kit(g){
+ const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+ const E=(cx,cy,rx,ry,c)=>{g.fillStyle=c;for(let y=Math.ceil(cy-ry);y<=cy+ry;y++){const k=1-((y-cy)/(ry+.45))**2;if(k<0)continue;const w=Math.round(rx*Math.sqrt(k));g.fillRect(Math.round(cx)-w,y,2*w+1,1)}};
+ const P=(pts,c)=>{g.fillStyle=c;const ys=pts.map(p=>p[1]);for(let y=Math.min(...ys);y<=Math.max(...ys);y++){const xs=[];pts.forEach((a,i)=>{const b=pts[(i+1)%pts.length];if((a[1]<=y)!==(b[1]<=y))xs.push(a[0]+(y-a[1])/(b[1]-a[1])*(b[0]-a[0]))});xs.sort((a,b)=>a-b);for(let i=0;i+1<xs.length;i+=2)g.fillRect(Math.round(xs[i]),y,Math.max(1,Math.round(xs[i+1])-Math.round(xs[i])),1)}};
+ const M=(rows,x,y,pal)=>rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(pal[ch])R(x+i,y+j,1,1,pal[ch])}));
+ const D=(x,y,w,h,c)=>{g.fillStyle=c;for(let j=0;j<h;j++)for(let i=(j%2);i<w;i+=2)g.fillRect(x+i,y+j,1,1)};
+ return{R,E,P,M,D}}
+const FW=78,FH=62;
+function frame(g,w,h,a,b,c){const{R}=kit(g);R(0,0,w,h,C.ink);R(1,1,w-2,h-2,a);R(1,1,w-2,1,c);R(1,1,1,h-2,c);R(1,h-2,w-2,1,b);R(w-2,1,1,h-2,b);
+ for(let x=4;x<w-4;x+=4){R(x,3,2,1,c);R(x,h-4,2,1,b)}for(let y=4;y<h-4;y+=4){R(3,y,1,2,c);R(w-4,y,1,2,b)}
+ [[2,2],[w-6,2],[2,h-6],[w-6,h-6]].forEach(([x,y])=>{R(x,y,4,4,b);R(x,y,3,3,c)});R(6,6,w-12,h-12,C.ink)}
+const ART=[
+{t:'PORTRAIT OF A POTATO',s:'oil on canvas, butter on potato',f(g){const{R,E,D}=kit(g);frame(g,FW,FH,C.mus,C.musD,C.musL);
+ R(7,7,64,48,'#7d3440');D(7,7,64,14,'#923f48');g.save();g.beginPath();g.rect(7,7,64,48);g.clip();E(39,58,27,14,'#3a2742');g.restore();
+ E(39,33,17,20,'#8a5a30');E(39,32,16,19,'#c98f4e');E(36,28,12,14,'#dba763');E(32,22,5,5,'#ecc485');
+ [[48,24],[50,38],[29,42],[44,46],[27,32]].forEach(([x,y])=>{R(x,y,2,1,'#8a5a30')});
+ E(33,29,4,4,'#fff6e0');E(45,29,4,4,'#fff6e0');R(33,29,3,3,C.ink);R(45,29,3,3,C.ink);R(34,29,1,1,'#fff');R(46,29,1,1,'#fff');
+ R(29,24,8,2,'#6e4322');R(42,24,8,1,'#6e4322');
+ R(31,37,17,3,C.ink);R(29,36,4,3,C.ink);R(46,36,4,3,C.ink);R(28,34,2,3,C.ink);R(49,34,2,3,C.ink);R(36,42,7,1,'#6e4322');
+ E(39,50,8,3,'#fff6e0');R(38,49,3,6,C.red);R(33,49,5,4,C.red);R(41,49,5,4,C.red);R(38,50,3,2,C.redD);
+ R(29,7,21,6,C.ink);R(26,12,27,2,C.ink);R(29,10,21,2,C.red)}},
+{t:'FISH WHO PAID FOR THIS',s:'on loan from the fish',f(g){const{R,E,P,D}=kit(g);frame(g,FW,FH,'#c7ccd8','#7d8399','#f4f6ff');
+ R(7,7,64,48,'#23607c');R(7,7,64,14,'#2f7a94');D(7,20,64,3,'#2f7a94');R(7,48,64,7,'#c9a56a');D(7,47,64,2,'#c9a56a');
+ [[12,48,16],[16,50,11],[64,48,19],[60,50,12]].forEach(([x,y,h])=>{for(let i=0;i<h;i++)R(x+(i>>2)%2,y-i,2,1,i%5?'#3f9a63':'#6cc27a')});
+ P([[20,20],[31,31],[20,43],[23,31]],C.redD);P([[21,22],[30,31],[21,41],[24,31]],'#f0883a');
+ E(43,31,16,11,'#a94722');E(43,30,15,10,'#f0883a');E(42,27,11,6,'#ffb055');E(44,37,8,3,'#ffd9a0');
+ P([[36,20],[44,14],[48,21]],'#d2632a');P([[38,34],[33,42],[45,38]],'#d2632a');
+ E(51,28,4,4,'#fff6e0');R(52,28,3,3,C.ink);R(53,28,1,1,'#fff');R(48,23,7,1,C.ink);R(55,34,3,1,'#8a3a1c');R(54,33,1,1,'#8a3a1c');
+ R(42,17,17,2,C.ink);R(45,8,11,10,C.ink);R(45,14,11,2,C.mus);R(46,9,1,5,'#5a4a63');
+ R(62,24,3,3,'#8fd3e0');R(65,17,2,2,'#8fd3e0');R(62,13,1,1,'#8fd3e0')}},
+{t:'THE SEA, AFTER LUNCH',s:'the painter was leaning',f(g,tilt,dr=0,boat=1){const{R}=kit(g);frame(g,FW,FH,C.red,C.redD,'#f0826a');
+ const s=cv(100,100),q=s.getContext('2d'),k=kit(q);k.R(0,0,100,100,'#f3b56a');k.R(0,0,100,34,'#e8894f');k.D(0,33,100,4,'#e8894f');k.E(69,43,7,7,'#fff1c9');
+ if(dr)k.R(0,50,100,50,'#fbe3b0');const by=Math.min(dr,16);if(boat){q.save();q.translate(0,by);k.P([[37,53],[63,53],[58,60],[42,60]],'#5b2b2a');k.R(37,52,27,2,'#8f4a35');k.R(49,27,2,26,'#43201f');k.P([[52,29],[52,49],[65,49]],'#fff6e0');k.P([[48,32],[48,49],[39,49]],'#e9d3aa');k.R(51,25,6,3,C.red);
+ k.E(44,49,3,3,'#8b6a55');k.R(43,48,1,1,C.ink);k.R(45,48,1,1,C.ink);k.R(42,45,2,2,'#8b6a55');k.R(45,45,2,2,'#8b6a55');q.restore()}
+ if(dr<34)k.R(0,59+dr,100,41,'#1f5c74');for(let x=0;x<100;x+=8){k.R(x,58+dr,5,1,'#7fd0cf');k.R(x+3,64+dr,5,1,'#3a8597');k.R(x+1,71+dr,4,1,'#3a8597');k.R(x+5,78+dr,4,1,'#2b7084')}
+ g.save();g.beginPath();g.rect(7,7,64,48);g.clip();g.imageSmoothingEnabled=false;g.translate(39,31);g.rotate(tilt*Math.PI/180);g.drawImage(s,-50,-54);g.restore()}},
+{t:'TWO EGGS, NOT SPEAKING',s:'they were a pair until Tuesday',f(g){const{R,E,D,P}=kit(g);frame(g,FW,FH,'#8a5a3c','#54301f','#b98256');
+ R(7,7,64,48,'#e7c9a2');for(let x=9;x<71;x+=8)R(x,7,3,34,'#dfba8c');R(7,41,64,14,'#5e8a86');R(7,41,64,1,'#86b3aa');D(7,50,64,5,'#4b726f');
+ [[24,-1,'#fdf4e2','#e3cfae'],[54,1,'#dba277','#b67850']].forEach(([x,d,a,b])=>{E(x,49,9,2,'#456a68');R(x-1,42,3,6,C.mus);R(x-5,47,11,2,C.mus);E(x,28,10,13,b);E(x-1,27,9,12,a);R(x-10,34,21,6,C.mus);R(x-8,40,17,2,C.musD);R(x-10,34,21,1,C.musL);
+  R(x+d*6-2,25,3,3,C.ink);R(x+d*1-1,25,2,3,C.ink);R(x+d*6-3,22,4,1,'#6e4322');R(x+d*1-2,22,4,1,'#6e4322');R(x+d*4-1,31,4,1,'#6e4322');E(x+d*2,29,0,0,C.pink)});
+ R(38,14,3,2,'#c9a37a')}},
+{t:'CAT, DISAPPOINTED',s:'you know what you did',round:1,f(g){const{R,E,P}=kit(g);E(39,31,31,31,C.ink);E(39,31,30,30,C.mus);E(38,30,28,28,C.musL);E(39,31,27,27,C.musD);E(39,31,25,25,C.ink);E(39,31,24,24,'#5b7f9b');E(39,24,20,14,'#6d93ad');
+ g.save();g.beginPath();g.arc(39.5,31.5,24.5,0,7);g.clip();E(39,56,18,13,'#33303f');E(39,57,16,12,'#3d3a4b');g.restore();
+ P([[23,30],[24,11],[36,20]],'#33303f');P([[55,30],[54,11],[42,20]],'#33303f');P([[26,24],[27,15],[33,20]],C.pink);P([[52,24],[51,15],[45,20]],C.pink);
+ E(39,30,17,13,'#33303f');E(39,29,16,12,'#4b475b');E(39,37,8,6,'#efe6dc');R(38,18,3,9,'#efe6dc');
+ E(32,29,4,3,'#f2cf4a');E(46,29,4,3,'#f2cf4a');R(32,28,2,4,C.ink);R(46,28,2,4,C.ink);R(28,25,9,3,'#33303f');R(42,25,9,3,'#33303f');
+ R(38,34,3,2,C.pink);R(39,36,1,2,C.ink);R(35,39,4,1,C.ink);R(40,39,4,1,C.ink);R(34,40,1,1,C.ink);R(44,40,1,1,C.ink);
+ [[17,33],[17,37]].forEach(([x,y])=>{R(x,y,11,1,'#efe6dc');R(78-x-10,y,11,1,'#efe6dc')});R(33,48,13,3,C.red);R(38,50,3,3,C.musL)}}];
+function painting(i,tilt=0){const c=cv(FW,FH);ART[i].f(c.getContext('2d'),tilt);return c}
+function mole(mood=0,arm=0){const c=cv(48,46),g=c.getContext('2d'),{R,E,P}=kit(g);
+ E(22,31,16,14,C.ink);E(22,31,15,13,C.moleD);E(21,30,13,12,C.mole);E(22,17,14,13,C.ink);E(22,17,13,12,C.moleD);E(21,16,12,11,C.mole);E(17,11,5,4,C.moleL);
+ E(22,28,13,3,C.redD);E(22,27,13,3,C.mus);R(29,29,5,9,C.mus);R(29,31,5,1,C.musD);R(29,35,5,1,C.musD);R(29,38,1,2,C.mus);R(31,38,1,2,C.mus);R(33,38,1,2,C.mus);
+ E(33,19,5,4,C.ink);E(33,19,4,3,'#ee8f8c');R(32,17,2,1,'#ffd0c8');R(27,24,6,1,C.ink);
+ if(mood==1){R(26,23,1,1,C.ink);R(33,23,1,1,C.ink)}if(mood==2){R(28,24,4,3,C.ink)}
+ [[17],[27]].forEach(([x])=>{E(x,15,4,4,C.ink);E(x,15,3,3,'#bfe3dd');R(x-1,15,3,1,C.ink);R(x-2,13,1,1,'#fff')});R(21,15,3,1,C.ink);
+ E(13,44,5,2,C.ink);E(29,44,5,2,C.ink);E(13,43,4,1,C.pink);E(29,43,4,1,C.pink);
+ const ay=arm?18:33;if(arm){R(36,20,4,12,C.ink);R(37,20,2,12,C.mole)}E(39,ay,4,3,C.ink);E(39,ay,3,2,C.pink);
+ return c}
+const F={A:'0E11111F111111',B:'1E11111E11111E',C:'0E11101010110E',D:'1E11111111111E',E:'1F10101E10101F',F:'1F10101E101010',G:'0E11101713110F',H:'1111111F111111',I:'0E04040404040E',J:'0702020202120C',K:'11121418141211',L:'1010101010101F',M:'111B1515111111',N:'11191513111111',O:'0E11111111110E',P:'1E11111E101010',Q:'0E11111115120D',R:'1E11111E141211',S:'0F10100E01011E',T:'1F040404040404',U:'1111111111110E',V:'11111111110A04',W:'1111111515150A',X:'11110A040A1111',Y:'11110A04040404',Z:'1F01020408101F',0:'0E11131519110E',1:'040C040404040E',2:'0E11010204081F',3:'1F02040201110E',4:'02060A121F0202',5:'1F101E0101110E',6:'0608101E11110E',7:'1F010204080808',8:'0E11110E11110E',9:'0E11110F01020C','.':'00000000000C0C',',':'000000000C0408','!':'04040404040004','?':'0E110102040004',"'":'0C040800000000','-':'0000001F000000',':':'000C0C000C0C00','°':'0609090600000000','+':'0004041F040400','/':'01010204081010','"':'0A0A0000000000'};
+function tw(s,z){let w=0;for(const c of s)w+=(c==' '?4:c=='.'||c==','||c=="'"||c=='!'?5:6)*z;return w-z}
+function txt(g,s,x,y,z,col,al=0,sh){s=s.toUpperCase();if(al==1)x-=tw(s,z)/2;x=Math.round(x);if(sh)txt(g,s,x+z,y+z,z,sh);g.fillStyle=col;for(const c of s){const h=F[c],nar=(c=='.'||c==','||c=="'"||c=='!');if(h)for(let r=0;r<7;r++){const b=parseInt(h.substr(r*2,2),16);for(let k=0;k<5;k++)if(b>>(4-k)&1)g.fillRect(x+(k-(nar?1:0))*z,y+r*z,z,z)}x+=(c==' '?4:nar?5:6)*z}}
+function wrap(s,z,max){const o=[];let l='';for(const w of s.split(' ')){const t=l?l+' '+w:w;if(tw(t,z)>max&&l){o.push(l);l=w}else l=t}o.push(l);return o}
+function wall(g,cx,cy,rad,deg,z=3){ // striped wallpaper leaning by deg
+ g.save();g.translate(cx,cy);g.rotate(deg*Math.PI/180);const st=z*14;for(let x=-Math.ceil(rad/st)*st;x<rad;x+=st){g.fillStyle=C.wallA;g.fillRect(x,-rad,st/2,2*rad);g.fillStyle=C.wallB;g.fillRect(x+st/2,-rad,st/2,2*rad);g.fillStyle=C.wallC;g.fillRect(x,-rad,z/1.5,2*rad);
+  for(let y=-Math.ceil(rad/(z*16))*z*16;y<rad;y+=z*16){const m=x+st*.75,n=y+((x/st)&1?z*8:0);g.fillStyle=C.wallC;g.fillRect(m-z,n-z,z*2,z*2);g.fillRect(m-z/2,n-z*3,z,z*6);g.fillRect(m-z*3,n-z/2,z*6,z)}}g.restore()}
+function putPic(g,img,cx,cy,deg,z){g.save();g.translate(cx,cy);g.rotate(deg*Math.PI/180);g.imageSmoothingEnabled=false;g.drawImage(img,-FW*z/2,-FH*z/2,FW*z,FH*z);g.restore()}
+function shadow(g,i,cx,cy,deg,z){g.save();g.translate(cx+z*2,cy+z*3);g.rotate(deg*Math.PI/180);g.fillStyle='rgba(15,20,25,.38)';if(ART[i].round){g.beginPath();g.arc(0,0,31*z,0,7);g.fill()}else g.fillRect(-FW*z/2,-FH*z/2,FW*z,FH*z);g.restore()}
+// the sea gets out
+function leak(g,q,e,PX,PY,Z,fl){const er=e*Math.PI/180,X=PX+FW*Z/2*Math.cos(er)-(FH*Z/2-60)*Math.sin(er)-55,Y=PY+FW*Z/2*Math.sin(er)+(FH*Z/2-30)*Math.cos(er)-10,len=Math.min(1,q/.35);g.save();for(let i=0;i<7;i++){const w=10-Math.abs(i-3)*2;const x=X-34+i*11;for(let y=Y;y<Y+(fl-Y)*len;y+=22){const s=((y*.9-q*1500+i*53)%110+110)%110;g.fillStyle=s<22?'#c9f2ee':s<60?'#3a8597':'#1f5c74';g.fillRect(x+Math.round(Math.sin(y/90+i)*3),y,12,22)}}
+ if(q>.3){const w=Math.min(430,(q-.3)*330);g.fillStyle='#174a5e';for(let y=0;y<54;y+=9){const k=Math.sqrt(Math.max(0,1-((y-24)/30)**2));g.fillRect(Math.round((X-w*k)/9)*9,fl+y-14,Math.round(2*w*k/9)*9,9)}g.fillStyle='#7fd0cf';for(let i=0;i<6;i++){const a=((q*1.3+i/6)%1);g.fillRect(X+(i%2?1:-1)*(30+a*w*.7),fl+6+(i%3)*9,36,6)}for(let i=0;i<8;i++){const a=(q*2.2+i/8)%1;g.fillRect(X+(i-3.5)*34*a,fl-20-Math.sin(a*3.14)*90,12,12)}}
+ if(q>1){const b=Math.sin(q*5)*8,x=X-60-Math.min(300,(q-1)*165);g.save();g.translate(x,fl-6+b);g.rotate(Math.sin(q*4)*.08);g.imageSmoothingEnabled=false;g.drawImage(BOAT,-13*8,-26*8,26*8,28*8);g.restore()}g.restore()}
+const BOAT=(()=>{const c=cv(26,28),k=kit(c.getContext('2d'));k.P([[1,20],[25,20],[21,27],[5,27]],C.ink);k.P([[2,21],[24,21],[20,26],[6,26]],'#8f4a35');k.R(13,2,2,18,'#43201f');k.P([[15,3],[15,18],[24,18]],'#fff6e0');k.R(14,1,5,2,C.red);k.E(8,15,4,4,C.ink);k.E(8,15,3,3,'#8b6a55');k.R(5,10,2,3,'#8b6a55');k.R(10,10,2,3,'#8b6a55');k.R(6,14,1,2,C.ink);k.R(9,14,1,2,C.ink);return c})();
+// e[i]: degrees off level, + = right side down. s: wallpaper lean, sea: tilt painted inside picture 3
+const RES={
+level:{n:'The Spirit Level',g:'T',a:"The marble hardly moved. Doris checked the marble.",b:"You ignored the wallpaper, the slanted sea and a cat with opinions. People hand you the other end of the shelf without asking."},
+sea:{n:'The Captain',g:'L',a:"You levelled the sea. The frame went down with it.",b:"Somebody painted that ocean on a slope and you fixed it for them. You go for what's in the picture and let the edges sort themselves out."},
+wallpaper:{n:'The Wallpaper Believer',g:'L',a:"The wall leaned, so you leaned with it.",b:"Doris's brother hung that wallpaper in a hurry. You took his word for it. In a crooked room you'd be the only one who looks comfortable."},
+contrary:{n:'The Overcorrector',g:'L',a:"You saw the wall leaning left and went right. Or the other way round.",b:"You spotted the trick, and then you beat it by too much. You also steer into puddles while avoiding puddles."},
+left:{n:'Slightly Left of Level',g:'S',a:"Five pictures, and every one is low on the left.",b:"It's too steady to be a mistake. Somewhere in your head there's a floor, and a marble on that floor would end up under the left-hand sofa."},
+right:{n:'Slightly Right of Level',g:'S',a:"Five pictures, and every one is low on the right.",b:"You're not careless, you're consistent. Your level just isn't the planet's level. Peas would leave your plate from the right."},
+asis:{n:'It Came Like That',g:'C',a:"You looked at a crooked picture and hung it crooked.",b:"Most of them stayed exactly how you found them. Doris asked if you were finished and you said you'd been finished for years."},
+quick:{n:'Good Enough From Here',g:'C',a:"One shove, one nail, next picture.",b:"You were done before the torch warmed up. It looks fine from the doorway, and you were already in the doorway."},
+fuss:{n:'One More Nudge',g:'T',a:"Left a bit. Right a bit. Left a bit. Back where it was.",b:"You got there by going past it over and over. The nail is loose now, but the picture is lovely."},
+undo:{n:'It Was Fine Before',g:'C',a:"You had it. Then you kept going.",b:"All that adjusting, and the marble still left in a hurry. It was probably better about nine nudges ago."},
+cat:{n:'Answers to the Cat',g:'L',a:"Four crooked pictures and one perfect cat.",b:"The potato slid, the eggs slid, the fish wants his money back. The cat is dead level, because the cat was watching."},
+onebad:{n:'We Don\'t Discuss That One',g:'T',a:"Four neat pictures. Then there's the other one.",b:"You could walk a visitor round this museum with no trouble, as long as you stand in front of one particular frame and talk quickly."},
+gale:{n:'Hung During a Storm',g:'C',a:"The marble didn't roll off. It was launched.",b:"Visitors tip their heads one way for one picture and another way for the next. Doris is calling it modern and charging extra."},
+usual:{n:'Close, Says Doris',g:'S',a:"A little off, a little off the other way, home by five.",b:"None of it's a disaster and none of it's perfect. You could hang pictures for almost anyone who doesn't own a marble."}};
+const PAIR={TT:"Two of you on one shelf and it would be flat, late, and measured twice.",LT:"One of you reads the room. The other reads the ruler. Let the second one hold the drill.",ST:"One of you is level. The other is certain they are. Bring a marble.",CT:"One of you hangs it, the other comes back at night and fixes it.",LL:"Put you both in a crooked room and you'd agree on everything in it, wrongly.",LS:"One of you leans with the wall. The other brought their own lean from home.",CL:"One of you trusts the wallpaper and the other never looked at it. Hire Doris.",SS:"You'd both be slightly off. If it's the same way, nobody will ever know.",CS:"One is a bit off, the other is off by a bit more and proud of it.",CC:"Don't share a shelf. Don't put anything you love on the shelf."};
+function judge(d){const e=d.e,ab=e.map(Math.abs),mean=ab.reduce((a,b)=>a+b)/5,o=[0,1,3,4].map(i=>e[i]),bias=o.reduce((a,b)=>a+b)/4;
+ const lure=(e[1]*Math.sign(d.w[1])+e[3]*Math.sign(d.w[3]))/2,sea=-e[2]*Math.sign(d.sea),so=[...ab].sort((a,b)=>a-b);
+ const lured=lure>=1.1&&e[1]*d.w[1]>0&&e[3]*d.w[3]>0,still=d.moved.filter(m=>!m).length,turns=d.turns.reduce((a,b)=>a+b)/5,sec=d.sec.reduce((a,b)=>a+b)/5,rest=(mean*5-ab[4])/4;let k;
+ if(still>=3)k='asis';else if(mean>=6)k='gale';else if(mean<=.55&&so[4]<1.3)k=turns>=6?'fuss':'level';
+ else if(sea>=3.5&&(ab[0]+ab[1]+ab[3]+ab[4])/4<3&&!(lured&&lure/12>sea/7))k='sea';
+ else if(ab[4]<=.5&&so[1]>=1.2)k='cat';
+ else if(so[3]<=.9&&so[4]>=2)k='onebad';
+ else if(lured)k='wallpaper';
+ else if(lure<=-1.1&&e[1]*d.w[1]<0&&e[3]*d.w[3]<0)k='contrary';
+ else if(e.every(v=>v<0)&&bias<=-.6&&mean<4)k='left';else if(e.every(v=>v>0)&&bias>=.6&&mean<4)k='right';
+ else if(turns>=5)k=mean<1.2?'fuss':'undo';
+ else if(sec<4&&mean>=1)k='quick';else k='usual';
+ return{k,mean,bias,lure,sea,lured}}
+const $=q=>document.querySelector(q),cvs=$('#c'),g=cvs.getContext('2d');let S=1,W=360,H=640,dpr=1;
+function fit(){dpr=Math.min(2,devicePixelRatio||1);const w=innerWidth,h=innerHeight;S=Math.min(w/360,h/600);W=w/S;H=h/S;cvs.width=Math.round(w*dpr);cvs.height=Math.round(h*dpr)}
+addEventListener('resize',fit);fit();
+const Z=2.6,K=5100,rnd=(a,b)=>a+Math.random()*(b-a),sgn=()=>Math.random()<.5?-1:1;
+let mode='start',i=0,ang=0,st=0,d,pics,start,drag=null,dir=0,acc=0,snd=true,ac=null,mb=null,shown=false,lastDraw=0,res=null;
+const friend=(location.hash.match(/^#r=([a-z]+)$/)||[])[1],fr=friend&&Object.hasOwn(RES,friend)?RES[friend]:null;
+function reset(){const a=sgn(),b=sgn();d={w:[0,a*12,0,-a*12,0],sea:b*7,e:[],moved:[],turns:[],sec:[]};pics=ART.map((_,k)=>painting(k,k==2?d.sea:0));i=0}
+reset();
+// sound: everything synthesised
+function au(){if(!ac)try{ac=new (window.AudioContext||webkitAudioContext)()}catch(e){}if(ac&&ac.state=='suspended')ac.resume()}
+function ping(f,t=.12,v=.12,ty='sine',at=0,f2){if(!snd||!ac)return;const o=ac.createOscillator(),n=ac.createGain(),s=ac.currentTime+at;o.type=ty;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+t);n.gain.setValueAtTime(v,s);n.gain.exponentialRampToValueAtTime(.0008,s+t);o.connect(n).connect(ac.destination);o.start(s);o.stop(s+t+.02)}
+const hammer=()=>{ping(190,.09,.25,'triangle',0,90);ping(210,.09,.25,'triangle',.17,95)};
+function begin(){au();reset();$('#start').hidden=$('#end').hidden=true;$('#mute').hidden=false;pic(0)}
+function pic(k){i=k;mode='hang';start=ang=sgn()*rnd(9,16);st=performance.now();dir=0;acc=0;d.turns[i]=0;d.moved[i]=false;shown=false;$('#ctl').hidden=false;$('#next').hidden=true;ping(900,.03,.1,'square')}
+function turn(x){if(mode!='hang'||!x)return;ang=Math.max(-40,Math.min(40,ang+x));if(Math.abs(ang-start)>.6)d.moved[i]=true;const s=Math.sign(x);if(s!=dir){acc+=Math.abs(x);if(acc>.25){if(dir)d.turns[i]++;dir=s;acc=0}}else acc=0}
+function hang(){if(mode!='hang')return;d.e[i]=Math.round(ang*10)/10;if(d.e[i]==0)d.e[i]=0;d.sec[i]=(performance.now()-st)/1000;mode='show';st=performance.now();mb={u:0,v:0,p:'wait',t:0};$('#ctl').hidden=true;drag=null;hammer()}
+function next(){if(mode!='show')return;if(i<4)pic(i+1);else end()}
+const say=e=>{e=Math.abs(e);return e<.35?'It stayed.':e<1?'It thought about it.':e<3?'Off it goes.':e<7?'Goodbye, marble.':'She brought a helmet.'};
+const deg=e=>Math.abs(e)<.05?'level':Math.abs(e).toFixed(1)+'° '+(e<0?'left':'right');
+const spill=()=>i==2&&d.moved[2]&&-d.e[2]*Math.sign(d.sea)>=3.5&&Math.abs(d.e[2])<=11;
+function step(dt,t){const e=d.e[i]*Math.PI/180,half=ART[i].round?46:FW*Z/2-2,top=(ART[i].round?31*Z+7:FH*Z/2);
+ if(mb.p=='wait'){if(t>.55){mb.p='on';mb.t=t;ping(1500,.05,.1)}}
+ else if(mb.p=='on'){if(Math.abs(d.e[i])>=.35){mb.v+=K*Math.sin(e)*dt;mb.u+=mb.v*dt}if(Math.abs(mb.u)>half){const c=Math.cos(e),s=Math.sin(e);mb.x=mb.u*c+(top+6)*s;mb.y=mb.u*s-(top+6)*c;mb.vx=mb.v*c;mb.vy=mb.v*s;mb.p='fall';ping(700,.4,.06,'sine',0,240)}}
+ else if(mb.p=='fall'){mb.vy+=1300*dt;mb.x+=mb.vx*dt;mb.y+=mb.vy*dt;const fl=H-92-H*.4;if(mb.y>fl){mb.y=fl;if(mb.vy>60){ping(1300+rnd(-80,80),.14,.12);ping(2100,.09,.05)}mb.vy*=-.5;mb.vx=(mb.vx||20)*.9}}
+ const done=mb.p=='on'?t>2.6&&(Math.abs(d.e[i])<.35):mb.p=='fall'&&mb.y+H*.4>H-140;if(spill()&&!mb.w&&t>1.3){mb.w=1;for(let k=0;k<16;k++)ping(500+90*(k%5),.08,.05,'sine',.4+k*.16,900+90*(k%4))}if((done||t>5)&&(!spill()||t>3.9)&&!shown){shown=true;$('#next').hidden=false;$('#next').textContent=i<4?'Next picture':'Turn all the lights on';if(Math.abs(d.e[i])<.35)[784,988,1175].forEach((f,k)=>ping(f,.2,.09,'triangle',k*.09))}}
+function marble(x,y,r=6){g.fillStyle=C.ink;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle='#4fc0c9';g.beginPath();g.arc(x,y,r-1.4,0,7);g.fill();g.fillStyle=C.red;g.beginPath();g.arc(x+1,y+1,r-3.6,0,7);g.fill();g.fillStyle='#fff';g.fillRect(x-3,y-3,2,2)}
+function floor(g,W,H,h,z){g.fillStyle=C.ink;g.fillRect(0,H-h-z*2,W,h+z*2);g.fillStyle='#a46a48';g.fillRect(0,H-h-z,W,z);g.fillStyle=C.floor;g.fillRect(0,H-h,W,h);g.fillStyle=C.floorD;for(let y=0,k=0;y<h;y+=z*7,k++){g.fillRect(0,H-h+y,W,z);for(let x=(k%2)*z*14;x<W;x+=z*28)g.fillRect(x,H-h+y,z,z*7)}}
+function spr(im,x,y,z){g.imageSmoothingEnabled=false;g.drawImage(im,x,y,im.width*z,im.height*z)}
+const M0=mole(),M1=mole(1),M2=mole(2,1);
+function draw(now){requestAnimationFrame(draw);const dt=Math.min(.033,(now-lastDraw)/1000);lastDraw=now;if(mode=='end')return;
+ g.setTransform(S*dpr,0,0,S*dpr,0,0);const cx=W/2,cy=H*.4,t=(now-st)/1000,R=Math.hypot(W,H);
+ if(mode=='start'){wall(g,cx,cy,R,Math.sin(now/2600)*3-9);floor(g,W,H,86,3);return}
+ const deg0=mode=='hang'?ang:d.e[i];
+ wall(g,cx,cy,R,d.w[i]);shadow(g,i,cx,cy,deg0,Z);
+ if(ART[i].round&&mode=='show'){g.save();g.translate(cx,cy);g.rotate(deg0*Math.PI/180);g.fillStyle=C.ink;g.fillRect(-48,-31*Z-8,96,7);g.fillStyle=C.musL;g.fillRect(-46,-31*Z-6,92,3);g.restore()}
+ const wet=mode=='show'&&spill()?t-1.3:-1;let im=pics[i];if(wet>0){im=cv(FW,FH);ART[2].f(im.getContext('2d'),d.sea,Math.min(30,wet*11),wet<.95)}putPic(g,im,cx,cy,deg0,Z);floor(g,W,H,86,3);
+ let dark=mode=='hang'?.965:Math.max(0,.965*(1-t/.35));
+ if(mode=='show'){step(dt,t);if(wet>0){const k=Z/8.6;g.save();g.translate(cx,cy);g.scale(k*Math.sign(d.e[2]),k);leak(g,wet,Math.abs(d.e[2]),0,0,8.6,(H-86-cy)/k);g.restore()}spr(wet>1?M1:mb.p=='wait'?M2:(Math.abs(d.e[i])<.35?M1:M2),cx-160,H-86-86,2);
+  g.strokeStyle='rgba(255,246,224,.85)';g.lineWidth=1.5;g.setLineDash([5,5]);const ty=cy-(ART[i].round?31*Z+8:FH*Z/2)*1;if(t>.5){g.beginPath();g.moveTo(cx-165,ty);g.lineTo(cx+165,ty);g.stroke()}g.setLineDash([]);
+  if(mb.p=='on'){const a=d.e[i]*Math.PI/180,q=(ART[i].round?31*Z+7:FH*Z/2)+6;marble(cx+mb.u*Math.cos(a)+q*Math.sin(a),cy+mb.u*Math.sin(a)-q*Math.cos(a))}else if(mb.p=='fall')marble(cx+mb.x,cy+mb.y);
+  if(shown){txt(g,deg(d.e[i]),cx,cy-H*.4+52,4,C.cream,1,C.ink);txt(g,wet>0?'The sea got out.':say(d.e[i]),cx,cy-H*.4+90,2,C.musL,1,C.ink)}}
+ if(dark>0){[[176,.35],[168,.3],[160,1]].forEach(([r,a])=>{g.fillStyle=`rgba(16,10,18,${dark*a*(a<1?1:1)})`;g.beginPath();g.rect(0,0,W,H);g.moveTo(cx+r-16,cy);g.arc(cx,cy,r-16,0,7);g.fill('evenodd')});
+  if(mode=='hang'){g.fillStyle='rgba(255,214,120,.10)';g.beginPath();g.arc(cx,cy,144,0,7);g.fill();const bl=(now%3700)<130;if(!bl){g.fillStyle='#bfe3dd';g.fillRect(cx-122,H-140,5,5);g.fillRect(cx-104,H-140,5,5)}
+   const a=drag?0:Math.min(1,t);if(a){g.globalAlpha=a*.9;txt(g,'Picture '+(i+1)+' of 5',cx,50,2,C.musL,1);if(i==0&&!d.moved[0])txt(g,'Drag to straighten it',cx,74,2,C.cream,1);if(i&&!d.moved[i])txt(g,ART[i].t,cx,74,2,C.cream,1);g.globalAlpha=1}}}}
+requestAnimationFrame(draw);
+// result
+function scene(q,W,H,top,z,e,fl){wall(q,W/2,top+z*80,Math.hypot(W,H),-9,z*1.3);const p=[[.27,0],[.73,.06],[.27,.98],[.73,1.06],[.5,2.0]];p.forEach(([x,y],k)=>{const X=W*x,Y=top+z*36+y*z*68;shadow(q,k,X,Y,e[k],z);putPic(q,pics[k],X,Y,e[k],z)})}
+const SHORT=['the potato','the fish','the sea','the eggs','the cat'];
+function end(){mode='end';$('#mute').hidden=true;res=judge(d);const r=RES[res.k];$('#end').hidden=false;$('#next').hidden=true;$('#end').scrollTop=0;$('#nm').textContent=r.n;$('#num').textContent=res.mean.toFixed(1)+'°';$('#la').textContent=r.a;$('#lb').textContent=r.b;
+ const ab=d.e.map(Math.abs),mn=ab.indexOf(Math.min(...ab)),mx=ab.indexOf(Math.max(...ab)),f=[];
+ f.push(['Straightest',SHORT[mn]+', '+deg(d.e[mn])]);f.push(['Worst',SHORT[mx]+', '+deg(d.e[mx])]);
+ f.push(['Leaning wallpaper',!d.moved[1]&&!d.moved[3]?'you left those alone':res.lured?'you leaned '+res.lure.toFixed(1)+'° its way':"didn't pull you along"]);
+ const s=res.sea;f.push(['Slanted sea',!d.moved[2]?'you left it alone':s>=2&&s<=10?'frame '+s.toFixed(1)+'° toward a flat sea':"didn't fool you"]);
+ $('#facts').replaceChildren(...f.flatMap(([a,b])=>{const x=document.createElement('dt'),y=document.createElement('dd');x.textContent=a;y.textContent=b;return[x,y]}));
+ const w=$('#gal'),q=w.getContext('2d');w.width=720;w.height=800;scene(q,720,800,60,3.6,d.e);
+ if(fr){const k=[r.g,fr.g].sort().join('');$('#pair').hidden=false;$('#pair').textContent=(fr===r?'Your friend is also '+r.n+'. ':'Your friend is '+fr.n+'. ')+PAIR[k]}
+ }
+function card(){const c=cv(1080,1920),q=c.getContext('2d'),r=RES[res.k];wall(q,540,900,1200,-9,6);scene(q,1080,1920,560,4.9,d.e);floor(q,1080,1920,270,8);
+ q.fillStyle=C.ink;q.fillRect(0,0,1080,508);q.fillStyle=C.mus;q.fillRect(0,508,1080,8);
+ txt(q,'I hang pictures',540,56,5,C.musL,1);txt(q,res.mean.toFixed(1)+'° off',540,116,15,C.cream,1);const L=wrap(r.n,8,1000);L.forEach((l,k)=>txt(q,l,540,(L.length>1?262:292)+k*72,8,C.musL,1));
+ wrap(r.a,4,960).forEach((l,k)=>txt(q,l,540,424+k*38,4,C.cream,1));
+ q.imageSmoothingEnabled=false;q.drawImage(M1,40,1920-270-250,48*5.6,46*5.6);txt(q,'Is it straight?',540,1712,8,C.cream,1);txt(q,'ctmimitti.github.io/pixel-tests/straight',540,1800,4,C.musL,1);return c}
+const note=s=>{$('#msg').textContent=s;clearTimeout(note.t);note.t=setTimeout(()=>$('#msg').textContent='',3500)};
+$('#save').onclick=()=>card().toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='is-it-straight.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);note('Card saved.')});
+$('#send').onclick=async()=>{const u=location.href.split('#')[0]+'#r='+res.k,t="I'm "+RES[res.k].n+'. I hang pictures '+res.mean.toFixed(1)+'° off. How crooked are you?';try{if(navigator.share)await navigator.share({text:t,url:u});else{await navigator.clipboard.writeText(t+' '+u);note('Link copied.')}}catch(e){if(e.name!='AbortError')note('Copy this: '+u)}};
+$('#go').onclick=$('#again').onclick=begin;$('#hang').onclick=hang;$('#next').onclick=next;
+$('#mute').onclick=()=>{snd=!snd;$('#mute').textContent=snd?'Sound on':'Sound off';$('#mute').setAttribute('aria-pressed',!snd)};
+cvs.onpointerdown=e=>{if(mode=='hang'){drag=[e.clientX,e.clientY];cvs.setPointerCapture(e.pointerId)}};cvs.onpointermove=e=>{if(drag!==null){turn((e.clientX-drag[0]+(e.clientY-drag[1])*Math.sign(e.clientX/S-W/2))/S*.11);drag=[e.clientX,e.clientY]}};cvs.onpointerup=cvs.onpointercancel=()=>drag=null;
+[['#l',-1],['#r',1]].forEach(([q,s])=>{let h;const b=$(q),off=()=>{clearTimeout(h);clearInterval(h)};b.onpointerdown=()=>{off();turn(s*.2);h=setTimeout(()=>{h=setInterval(()=>turn(s*.2),50)},300)};b.onpointerup=b.onpointerleave=b.onpointercancel=off;b.onclick=e=>{if(e.detail===0)turn(s*.2);else b.blur()}});
+addEventListener('keydown',e=>{if(mode=='hang'){if(e.key=='ArrowLeft'||e.key=='ArrowRight'){turn((e.key=='ArrowLeft'?-1:1)*(e.shiftKey?1:.2));e.preventDefault()}if((e.key=='Enter'||e.key==' ')&&e.target.tagName!='BUTTON'){hang();e.preventDefault()}}else if(mode=='show'&&shown&&(e.key=='Enter'||e.key==' ')&&e.target.tagName!='BUTTON'){next();e.preventDefault()}});
+if(fr){$('#fr').hidden=false;$('#fr').textContent='Your friend is '+fr.n+'. Your turn.'}
+{const p=$('#pose'),q=p.getContext('2d');p.width=132;p.height=66;q.imageSmoothingEnabled=false;q.save();q.translate(86,32);q.rotate(-.12);q.drawImage(painting(4),-39,-31);q.restore();q.drawImage(M0,0,20)}
+
+</script></body></html>
