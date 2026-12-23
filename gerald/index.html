@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Don't Wake Gerald</title><link rel="icon" href="data:,"><meta property="og:url" content="https://ctmimitti.github.io/pixel-tests/gerald/">
+<meta name="description" content="A walrus is asleep. A gull keeps handing you things. How many can you stack on Gerald before you leave?">
+<meta property="og:title" content="Don't Wake Gerald"><meta property="og:description" content="Stack one more thing on a sleeping walrus. Know when to leave."><meta property="og:image" content="https://ctmimitti.github.io/pixel-tests/gerald/og.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0d0f2e">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0d0f2e;color:#eef0ff;font:16px/1.5 "Avenir Next",Avenir,"Segoe UI",Roboto,"Helvetica Neue",sans-serif}
+[hidden]{display:none!important}
+canvas{image-rendering:pixelated;display:block}
+#stage{position:fixed;inset:0;touch-action:manipulation;overflow:hidden}
+#cv{width:100%;height:100%;cursor:pointer}
+#hud{position:absolute;top:0;left:0;right:0;padding:max(12px,env(safe-area-inset-top)) 16px 0;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;pointer-events:none;max-width:560px;margin:0 auto}
+#num canvas{height:42px}
+#num small,#bar small{display:block;font-size:13px;color:#cdd3ff;margin-top:4px}
+#bar{width:46%;max-width:220px}
+#trk{height:14px;background:#0b0c26;border:2px solid #8f97e0;position:relative}
+#trk i{position:absolute;top:0;bottom:0;left:0;display:block}
+#bz{background:#f0b541}#fl{background:#d9485f}
+#snd{position:absolute;left:calc(50% - 78px);top:2px;pointer-events:auto;min-height:44px;min-width:44px;background:none;border:0;color:#cdd3ff;font:inherit;font-size:13px;text-decoration:underline}
+#say{position:absolute;left:0;right:0;bottom:136px;text-align:center;font-weight:600;font-size:16px;pointer-events:none;padding:0 16px}
+#say span{background:#fff6e0;color:#2b2140;padding:6px 12px;display:inline-block;box-shadow:0 3px 0 #b9a27a}
+#say.z span{background:#2b2d6b;color:#dfe5ff;box-shadow:0 3px 0 #15163f;font-style:italic}
+#ctl{position:absolute;left:0;right:0;bottom:0;padding:0 16px max(18px,env(safe-area-inset-bottom));display:flex;gap:10px;max-width:560px;margin:0 auto}
+button.b{font:inherit;font-weight:700;font-size:17px;min-height:56px;border:0;color:#2b2140;background:#ffd23f;box-shadow:0 5px 0 #b87d14;padding:8px 14px;cursor:pointer;flex:1}
+button.b:active{transform:translateY(4px);box-shadow:0 1px 0 #b87d14}
+button.c{background:#dfe5ff;box-shadow:0 5px 0 #6f79c4}button.c:active{box-shadow:0 1px 0 #6f79c4}
+button:focus-visible,a:focus-visible{outline:3px solid #7af0d0;outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+#start{position:absolute;left:0;right:0;top:0;padding:max(28px,env(safe-area-inset-top)) 16px 0;text-align:center;max-width:560px;margin:0 auto;pointer-events:none}
+#start p{margin:12px auto 0;max-width:20em;font-size:17px}
+#start canvas,#start h1{margin:0 auto}
+#fr{background:#fff6e0;color:#2b2140;padding:8px 12px;font-weight:600;font-size:15px!important}
+.foot{font-size:13px;color:#b9c0f5}.foot a,#out a{color:#ffe08a}
+#s2{position:absolute;left:0;right:0;bottom:0;padding:0 16px max(14px,env(safe-area-inset-bottom));max-width:560px;margin:0 auto;text-align:center}
+#s2 .b{width:100%}#s2 .foot{margin:12px 0 0}
+#out{position:relative;max-width:560px;margin:0 auto;padding:0 16px 40px}
+#out h1,#start h1{line-height:0}
+#pic{width:calc(100% + 32px);margin:0 -16px}
+#out h2{font-size:17px;margin:30px 0 8px;color:#ffe08a}
+#out p{margin:0 0 12px}.kick{color:#b9c0f5;margin:18px 0 8px!important}
+#nm{margin:0 0 14px}#nm canvas{max-width:100%;margin-bottom:8px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;margin:22px 0 10px}.more{background:#5a6fd0;color:#fff!important;box-shadow:0 5px 0 #2f3c92;font-weight:700;font-size:17px;min-height:56px;display:flex;align-items:center;justify-content:center;text-decoration:none}.btns .more,.btns .b:first-child{grid-column:1/-1}
+#msg{min-height:1.5em;font-size:14px;color:#7af0d0}
+#duo{background:#fff6e0;color:#2b2140;padding:14px 14px 4px;margin-top:20px}#duo b{display:block;margin-bottom:4px}
+.gr{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.gr div{background:#191c4d;aspect-ratio:1;display:flex;align-items:center;justify-content:center;padding:4px}
+.gr canvas{max-width:100%;max-height:100%}.gr .no canvas{filter:brightness(0);opacity:.55}
+#rl{list-style:none;padding:0;margin:0;columns:2;font-size:14px}#rl li{padding:3px 0;break-inside:avoid}#rl .no{color:#7d84c4}
+.dare #fr+p{display:none}@media(min-height:740px){.dare #fr+p{display:block}}
+@media(max-height:479px){#start{right:auto;width:36%;padding:20px 0 0 16px;margin:0}#say{bottom:92px}#s2 .foot{margin-top:8px}}
+@media(max-height:620px){#start p{margin-top:8px;font-size:15px}#start{padding-top:14px}}
+</style></head><body>
+<div id="stage"><canvas id="cv" aria-label="A sleeping walrus with things stacked on its back"></canvas>
+<div id="hud" hidden><div id="num" aria-live="polite"></div><div id="bar"><div id="trk"><i id="bz"></i><i id="fl"></i></div><small id="st">Fast asleep</small></div></div>
+<button id="snd" hidden>Sound on</button>
+<div id="say"></div>
+<div id="ctl" hidden><button class="b" id="dr">Drop it</button><button class="b c" id="lv">Tiptoe away</button></div>
+<div id="start"><h1 id="ttl"></h1><p id="fr" hidden></p><p>Gerald is asleep. A gull keeps handing you things. Put them on Gerald.</p></div>
+<div id="s2"><button class="b" id="go">Take the first thing</button><p class="foot">Noise fades if you wait. Weight does not. Leave whenever you like.<br>Just for fun. Everything stays on your device. <a href="../">More pixel tests</a></p></div>
+</div>
+<main id="out" hidden></main>
+<script>
+// ---------- pixel helpers ----------
+const OUT='#1b1836';
+function hex(c){if(c.length==4)c='#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];const n=parseInt(c.slice(1),16);return[n>>16,n>>8&255,n&255]}
+function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+class P{ // sprite buffer with auto light and outline
+  constructor(w,h){this.w=w;this.h=h;this.d=new Array(w*h).fill(null)}
+  p(x,y,c){x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<this.w&&y<this.h)this.d[y*this.w+x]=c;return this}
+  r(x,y,w,h,c){for(let j=0;j<h;j++)for(let i=0;i<w;i++)this.p(x+i,y+j,c);return this}
+  e(cx,cy,rx,ry,c){for(let y=Math.floor(cy-ry);y<=cy+ry;y++)for(let x=Math.floor(cx-rx);x<=cx+rx;x++)if(((x-cx)/rx)**2+((y-cy)/ry)**2<=1.02)this.p(x,y,c);return this}
+  l(x0,y0,x1,y1,c){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1);for(let i=0;i<=n;i++)this.p(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,c);return this}
+  g(x,y){return x<0||y<0||x>=this.w||y>=this.h?null:this.d[y*this.w+x]}
+  done(shade=1){const c=mk(this.w+2,this.h+2),k=c.getContext('2d'),im=k.createImageData(c.width,c.height);
+    for(let y=-1;y<=this.h;y++)for(let x=-1;x<=this.w;x++){let q=this.g(x,y),v;
+      if(q){v=hex(q);if(shade){let f=0;if(!this.g(x,y-1))f=.22;else if(!this.g(x-1,y))f=.1;else if(!this.g(x,y+1))f=-.24;else if(!this.g(x+1,y))f=-.16;else if(!this.g(x,y+2))f=-.1;
+        v=v.map(a=>f>0?a+(255-a)*f:a*(1+f))}}
+      else if(this.g(x-1,y)||this.g(x+1,y)||this.g(x,y-1)||this.g(x,y+1))v=hex(OUT);
+      if(v){const o=((y+1)*c.width+x+1)*4;im.data[o]=v[0];im.data[o+1]=v[1];im.data[o+2]=v[2];im.data[o+3]=255}}
+    k.putImageData(im,0,0);return c}
+}
+// ---------- things: name, w, h, half top, half bottom, mass, noise, draw, landing line ----------
+const TH={
+pillow:['a pillow',34,12,13,14,1,2,s=>s.e(17,6.5,16.5,5.5,'#f3e9f7').r(3,2,28,9,'#f3e9f7').l(6,4,10,6,'#d5c3e6').l(28,4,24,6,'#d5c3e6').r(12,6,2,1,'#d5c3e6').r(20,8,3,1,'#d5c3e6').r(1,1,2,2,'#c78bd6').r(31,1,2,2,'#c78bd6').r(1,10,2,2,'#c78bd6').r(31,10,2,2,'#c78bd6'),'Pff. Perfect.'],
+books:['three overdue books',30,16,13,14,3,5,s=>s.r(1,11,28,5,'#b8455a').r(3,12,25,3,'#f2e6c9').r(0,11,4,5,'#b8455a').r(3,6,25,5,'#3c7a89').r(5,7,24,3,'#f2e6c9').r(3,6,3,5,'#3c7a89').r(2,0,26,6,'#d99a3d').r(4,1,25,3,'#f2e6c9').r(2,0,3,6,'#d99a3d').r(8,0,6,1,'#ffe1a0').r(10,13,9,1,'#d8c8a2').r(12,8,9,1,'#d8c8a2'),'Due in 1987.'],
+clock:['a ticking alarm clock',20,22,5,7,2,17,s=>s.e(5,4,4,3.5,'#f0b541').e(15,4,4,3.5,'#f0b541').r(9,1,2,4,'#8a8fb0').r(4,19,3,3,'#8a8fb0').r(13,19,3,3,'#8a8fb0').e(10,12,9,8.5,'#d9485f').e(10,12,6.5,6.3,'#fff6e0').l(10,12,10,8,'#2b2850').l(10,12,13,13,'#2b2850').p(10,6,'#d9485f').p(10,18,'#d9485f').p(4,12,'#d9485f').p(16,12,'#d9485f'),'It is set for soon.'],
+duck:['a rubber duck',22,19,5,8,1,9,s=>s.e(10,13,9.5,5.6,'#ffd23f').e(14,5.5,5.5,5.2,'#ffd23f').r(19,5,3,3,'#f07b2e').r(15,4,2,2,'#2b2850').p(15,4,'#ffffff').e(8,12,5,2.6,'#f3b322').r(0,9,3,3,'#ffd23f'),'Squeak. Oh no.'],
+toaster:['a toaster',28,18,11,12,4,8,s=>s.r(8,0,12,5,'#c9803b').r(9,1,10,4,'#f1cf8e').r(2,4,24,13,'#a9b4cf').r(1,6,26,9,'#a9b4cf').r(4,7,14,1,'#e6ecfa').r(4,9,3,1,'#e6ecfa').r(21,7,4,2,'#d9485f').r(22,11,2,3,'#565b80').r(4,16,4,2,'#3a3860').r(20,16,4,2,'#3a3860').r(8,4,12,1,'#565b80'),'Toast in 3 minutes.'],
+cactus:['a nervous cactus',22,25,4,7,3,6,s=>s.e(11,8,5,8,'#4fa66b').r(6,8,10,9,'#4fa66b').r(1,7,3,6,'#4fa66b').r(1,11,6,3,'#4fa66b').r(18,5,3,6,'#4fa66b').r(15,9,6,3,'#4fa66b').p(9,5,'#d8f5c0').p(13,8,'#d8f5c0').p(8,10,'#d8f5c0').p(12,13,'#d8f5c0').p(11,3,'#d8f5c0').r(9,7,1,2,'#1b1836').r(13,7,1,2,'#1b1836').r(10,11,3,1,'#1b1836').r(4,16,14,3,'#d97a4a').r(5,19,12,6,'#c4623c').r(10,0,3,2,'#f783ac'),'He felt that one.'],
+fish:['a goldfish named Todd',28,22,9,8,5,7,s=>s.e(14,12,13.5,9.8,'#8fd6ee').r(6,1,16,3,'#d8f4ff').r(5,3,18,1,'#58a9cf').e(14,19,9,2.4,'#e8b36a').e(13,11,4.5,3,'#ff8a3c').r(17,9,3,5,'#ff8a3c').p(11,10,'#1b1836').r(4,7,1,6,'#ffffff').p(20,7,'#ffffff').p(21,14,'#4fa66b').r(22,13,1,5,'#4fa66b').r(7,5,14,1,'#c7eefb'),'Todd is fine.'],
+cake:['a birthday cake',32,24,9,14,4,5,s=>s.r(8,0,1,2,'#ffd23f').r(16,0,1,2,'#ffd23f').r(24,0,1,2,'#ffd23f').r(8,2,1,5,'#7ad3f0').r(16,2,1,5,'#f783ac').r(24,2,1,5,'#7ad3f0').r(5,7,22,7,'#ffe3ee').r(5,7,22,3,'#f783ac').r(7,10,2,2,'#f783ac').r(13,10,3,3,'#f783ac').r(20,10,2,2,'#f783ac').r(2,14,28,8,'#a9643f').r(2,14,28,2,'#ffe3ee').r(5,16,2,2,'#ffe3ee').r(14,16,3,2,'#ffe3ee').r(24,16,2,3,'#ffe3ee').r(0,22,32,2,'#dfe6f7'),'Not his birthday.'],
+gnome:['a garden gnome',18,28,3,8,4,6,s=>s.r(8,0,2,3,'#d9485f').r(7,3,4,3,'#d9485f').r(5,6,8,3,'#d9485f').r(4,9,10,2,'#b53350').e(9,13,4.5,3.5,'#f5c5a3').r(6,12,1,2,'#1b1836').r(11,12,1,2,'#1b1836').r(8,13,2,2,'#e58d6f').e(9,18,5.5,4.5,'#f4f1ff').r(2,19,3,5,'#3c7a89').r(13,19,3,5,'#3c7a89').r(5,21,8,4,'#3c7a89').r(5,23,8,1,'#f0b541').r(2,25,6,3,'#5b3b34').r(10,25,6,3,'#5b3b34'),'He is on your side.'],
+cheese:['a wheel of cheese',34,13,14,15,5,4,s=>s.r(1,3,32,9,'#f2bd3f').e(17,3.5,16,3.2,'#ffdf7a').e(8,8,2.4,2,'#d4942c').e(17,9,1.6,1.4,'#d4942c').e(26,8,2.8,2,'#d4942c').e(20,3,2,1,'#e8b244').e(11,4,1.5,.8,'#e8b244').r(3,12,28,1,'#d4942c'),'Quiet. Smells loud.'],
+typew:['a typewriter',34,20,8,15,6,13,s=>s.r(10,0,14,8,'#fff9ea').r(12,2,8,1,'#9b97c4').r(12,4,10,1,'#9b97c4').r(1,6,32,4,'#454a78').r(0,6,2,3,'#e0b34d').r(5,10,24,3,'#5f67a3').r(3,13,28,6,'#454a78').r(6,14,2,1,'#fff').r(10,14,2,1,'#fff').r(14,14,2,1,'#fff').r(18,14,2,1,'#fff').r(22,14,2,1,'#fff').r(26,14,2,1,'#fff').r(8,16,2,1,'#fff').r(12,16,2,1,'#fff').r(16,16,2,1,'#fff').r(20,16,2,1,'#fff').r(24,16,2,1,'#fff').r(4,19,26,1,'#2b2850'),'Clack. Ding.'],
+kettle:['a hot kettle',30,22,4,10,3,14,s=>s.r(8,0,13,2,'#3a3860').r(7,1,2,6,'#3a3860').r(20,1,2,6,'#3a3860').r(12,3,5,3,'#f0b541').e(14,13,11.5,8,'#4db6ac').r(4,18,21,4,'#4db6ac').l(24,14,29,8,'#4db6ac').l(24,15,29,9,'#4db6ac').l(24,16,29,10,'#4db6ac').r(8,9,2,5,'#b9f0e6').p(11,8,'#b9f0e6'),'Starting to whistle.'],
+globe:['a snow globe',20,22,5,8,3,5,s=>s.e(10,8.5,9,8.3,'#a7dff5').r(8,8,5,6,'#d9485f').l(7,8,10,5,'#fff').l(10,5,13,8,'#fff').r(10,11,2,3,'#ffd23f').r(4,14,12,2,'#fff').p(5,6,'#fff').p(13,4,'#fff').p(15,9,'#fff').p(8,3,'#fff').p(4,10,'#fff').r(3,16,14,3,'#8a5a3c').r(2,19,16,3,'#6b4230'),'It is snowing in there.'],
+suit:['somebody\'s suitcase',38,22,16,17,6,7,s=>s.r(14,0,10,2,'#5b3b34').r(14,1,2,4,'#5b3b34').r(22,1,2,4,'#5b3b34').r(1,4,36,18,'#b5713f').r(7,4,3,18,'#7d4a2c').r(28,4,3,18,'#7d4a2c').r(7,9,3,3,'#f0b541').r(28,9,3,3,'#f0b541').r(13,8,8,6,'#7ad3f0').r(14,10,3,3,'#4fa66b').r(20,14,6,5,'#f783ac').r(22,15,2,3,'#fff'),'Not yours either.'],
+accord:['an accordion',38,18,14,16,4,19,s=>{s.r(0,1,8,17,'#d9485f').r(30,1,8,17,'#d9485f');for(let i=0;i<11;i++)s.r(8+i*2,3+(i%2),1,13-(i%2)*2,'#fff1d6').r(9+i*2,2+(i%2),1,15-(i%2)*2,'#6f4fa0');s.r(2,3,2,2,'#fff').r(2,7,2,2,'#fff').r(2,11,2,2,'#fff').r(5,5,1,1,'#ffd23f').r(5,9,1,1,'#ffd23f').r(33,4,3,1,'#fff').r(33,7,3,1,'#fff').r(33,10,3,1,'#fff').r(33,13,3,1,'#fff')},'Hwoooonk.'],
+pine:['a pineapple',18,28,3,6,2,4,s=>{s.l(9,8,4,0,'#4fa66b').l(9,8,9,0,'#6cc480').l(9,8,14,1,'#4fa66b').l(8,8,2,4,'#4fa66b').l(10,8,16,4,'#4fa66b').r(7,4,5,5,'#4fa66b').e(9,18,7.5,9.6,'#efa92e');for(let y=10;y<27;y++)for(let x=2;x<17;x++)if(s.g(x,y)=='#efa92e'&&((x+y)%5==0||(x-y+50)%5==0))s.p(x,y,'#c7791f')},'Spiky on both ends.'],
+ball:['a bowling ball',22,22,3,5,8,11,s=>s.e(11,11,10.7,10.7,'#4b52b0').e(11,12,8,8,'#434aa3').r(8,5,2,2,'#1b1836').r(12,4,2,2,'#1b1836').r(11,8,2,2,'#1b1836').r(4,6,2,3,'#a9b0ff').p(6,4,'#a9b0ff').l(4,14,9,18,'#5e66cc').l(14,17,18,12,'#5e66cc'),'Do not breathe.'],
+piano:['a very small piano',42,28,18,18,8,16,s=>{s.r(2,0,38,15,'#6b3044').r(4,2,34,2,'#8f4660').r(17,5,8,6,'#fff9ea').r(19,6,1,3,'#1b1836').r(22,7,1,3,'#1b1836').r(0,15,42,5,'#fffaf0');for(let i=0;i<14;i++)s.r(i*3+2,15,1,i%7==2||i%7==6?0:3,'#1b1836');s.r(0,20,42,2,'#6b3044').r(2,22,5,6,'#4e2132').r(35,22,5,6,'#4e2132').r(7,22,28,3,'#4e2132')},'Plonk, in B flat.'],
+bath:['a full bathtub',46,24,19,15,9,10,s=>s.e(14,5,5,4,'#fff').e(22,4,6,4,'#e6f6ff').e(31,5,5,4,'#fff').r(1,7,44,3,'#f4f1ff').e(23,11,21,10,'#dfe3fb').r(1,7,44,3,'#fff').r(39,0,2,7,'#f0b541').r(35,0,5,2,'#f0b541').r(8,20,4,4,'#f0b541').r(34,20,4,4,'#f0b541').r(8,12,1,4,'#fff').e(29,3,1.5,1.5,'#7ad3f0'),'Bubbles included.'],
+cone:['a traffic cone',24,23,2,11,2,4,s=>s.r(10,0,4,3,'#ff7a30').r(9,3,6,5,'#fff').r(8,8,8,5,'#ff7a30').r(7,13,10,4,'#fff').r(6,17,12,3,'#ff7a30').r(1,20,22,3,'#e05f1c'),'A pointy choice.'],
+cat:['a second sleeping animal',34,15,12,14,3,1,s=>s.e(18,9,14.5,6,'#f0a35c').e(7,8,6.5,5.5,'#f0a35c').r(2,1,3,4,'#f0a35c').r(9,1,3,4,'#f0a35c').l(4,8,5,9,'#1b1836').p(6,8,'#1b1836').l(9,8,10,9,'#1b1836').p(11,8,'#1b1836').p(7,10,'#e0637a').r(16,4,1,5,'#cf7a38').r(20,3,1,6,'#cf7a38').r(24,4,1,5,'#cf7a38').r(22,12,11,3,'#cf7a38').r(30,13,3,1,'#fff'),'Now there are two.'],
+waffle:['a plate of waffles',32,17,11,8,2,3,s=>{s.r(13,0,6,3,'#ffe98a').r(5,2,22,4,'#e3a04a').r(4,6,24,4,'#d28c38').r(5,10,22,3,'#e3a04a');for(let i=0;i<7;i++)s.r(6+i*3,3,1,2,'#a9643f').r(6+i*3,7,1,2,'#8f5030').r(6+i*3,11,1,1,'#a9643f');s.r(9,3,3,6,'#8a4a20').r(20,3,2,4,'#8a4a20').r(0,13,32,2,'#dfe6f7').r(8,15,16,2,'#b9c3e0')},'He smells syrup.'],
+mail:['a mailbox with mail',28,26,8,8,4,8,s=>s.e(14,8,12,7.6,'#4a7fd0').r(2,7,24,9,'#4a7fd0').r(2,8,5,8,'#355fa8').r(23,2,2,8,'#d9485f').r(23,2,5,3,'#d9485f').r(8,8,12,4,'#fff6e0').l(8,8,14,11,'#c9b48a').l(19,8,14,11,'#c9b48a').r(10,16,8,8,'#8a5a3c').r(6,24,16,2,'#6b4230'),'It is mostly bills.'],
+tuba:['a tuba',28,28,9,7,5,21,s=>s.e(14,3,13,2.8,'#ffe08a').r(4,4,20,2,'#eeb23c').r(7,6,14,3,'#eeb23c').r(10,9,8,7,'#eeb23c').e(14,19,9.5,8.3,'#eeb23c').e(14,19,5,4.4,'#b77a22').e(14,19,3,2.6,'#eeb23c').r(5,12,2,6,'#c9912c').r(1,11,5,2,'#ffe08a').r(19,12,2,4,'#ffe08a').r(22,13,2,4,'#ffe08a').r(7,26,14,2,'#b77a22').e(14,3,9,1.2,'#8a5a1c'),'BWOOOMP.'],
+};
+const KEYS=Object.keys(TH),SPR={};
+for(const k of KEYS){const t=TH[k],s=new P(t[1],t[2]);t[7](s);SPR[k]=s.done()}
+// ---------- Gerald the walrus ----------
+const G_CACHE={};
+function gerald(b,eye,mouth){ // b breath 0..3, eye 0 shut 1 twitch 2 half 3 open
+  const id=b+'_'+eye+'_'+mouth;if(G_CACHE[id])return G_CACHE[id];
+  const s=new P(156,74),B='#9a6b72',D='#835560',L='#b98a8b',H='#a9787c',M='#e8d3c0',by=20-b;
+  // tail
+  s.e(8,62,8,4,D).e(5,56,4,6,D);s.r(8,58,14,8,D);
+  // body
+  for(let x=10;x<128;x++){const u=(x-10)/118;let top=by+ (u<.14?(1-(u/.14))**2*30:0)+(u>.7?((u-.7)/.3)**2*12:0);for(let y=Math.round(top);y<70;y++){const d=y-top;s.p(x,y,d<4?H:y>60?D:y>48&&(x*7+y*3)%11<5?D:B)}}
+  s.e(66,63,46,7,L).e(66,66,48,4,L);
+  // spots and wrinkles
+  [[24,40],[30,33],[36,44],[92,38],[100,33],[50,31],[86,47],[58,40]].forEach(([x,y])=>s.r(x,y-b,3,1,D).r(x+1,y+1-b,2,1,D));
+  s.l(104,42,109,52,D).l(108,40,113,50,D).l(22,48,26,56,D);
+  // back flipper, front flipper
+  s.e(88,66,13,5,D).r(78,68,4,3,D).r(84,69,4,3,D).r(90,69,4,3,D).l(80,62,96,62,'#6f4550');
+  // head
+  s.e(126,44,21,20,B).e(126,42,19,17,H).e(125,46,20,16,B);
+  // cheek pads
+  const my=50+(mouth?1:0);
+  if(mouth){s.e(132,63,6,4.5,'#4a1f35').e(132,65,4,2,'#e0637a')}
+  s.r(125,58,4,13,'#fff6e0').r(137,58,4,13,'#fff6e0').r(126,69,2,3,'#fff6e0').r(138,69,2,3,'#fff6e0').r(125,58,1,12,'#e0cfae').r(137,58,1,12,'#e0cfae');
+  s.e(125,my+3,9,7,M).e(141,my+3,9,7,M);
+  for(const[x,y]of[[120,2],[124,0],[128,3],[122,6],[127,7],[137,3],[141,0],[145,2],[139,7],[144,6]])s.p(x,my+y,'#a78672');
+  s.l(118,my+6,111,my+9,'#cdb39d').l(118,my+3,110,my+4,'#cdb39d').l(148,my+6,154,my+9,'#cdb39d').l(148,my+3,155,my+4,'#cdb39d');
+  s.e(133,47,5,3.4,'#5b3346').p(131,46,'#a37086').p(132,46,'#a37086');
+  // eyes
+  const ey=37;for(const x of[119,140]){
+    if(eye<2||(eye==2&&x==119)){s.l(x-3,ey,x+3,ey,'#2a1630').p(x-4,ey-1,'#2a1630').p(x+4,ey-1,'#2a1630');if(eye==1)s.l(x-3,ey-4,x+3,ey-5,'#6f4550')}
+    else if(eye==2){s.r(x-3,ey-1,7,3,'#fff').r(x,ey-1,2,3,'#1b1836').r(x-4,ey-2,9,1,'#5b3346')}
+    else{s.e(x,ey-1,4.3,4.6,'#fff').r(x-1,ey-3,3,4,'#1b1836').p(x-1,ey-3,'#fff').l(x-4,ey-7,x+4,ey-8,'#5b3346')}}
+  s.e(112,47,3,1.6,'#c9848a');
+  // nightcap
+  s.r(107,25,40,5,'#fff6e0');s.e(127,25,18,2.5,'#fff6e0');
+  for(let i=0;i<16;i++){const w=34-i*1.7,x=110+i*.9+(i>9?(i-9)*1.4:0);for(let q=0;q<w;q++)s.p(x+q,23-i,((i>>2)%2)?'#5a6fd0':'#f0b541')}
+  s.e(146,10,4.5,4,'#fff6e0').l(136,8,143,9,'#5a6fd0').l(135,9,142,11,'#5a6fd0');
+  return G_CACHE[id]=s.done()}
+const GULL=[0,1].map(f=>{const s=new P(26,16);s.e(13,9,7,3.6,'#f4f1ff').e(20,6,3.6,3.2,'#fff').r(23,6,3,2,'#f08a2e').p(21,5,'#1b1836').r(4,8,4,2,'#8a8fb0');
+  if(f)s.l(10,8,3,1,'#aab2d8').l(11,8,4,1,'#c7cdec').l(12,8,6,1,'#aab2d8').l(13,8,8,2,'#c7cdec');else s.l(9,9,3,14,'#aab2d8').l(10,9,5,14,'#c7cdec').l(12,9,8,14,'#aab2d8');s.r(12,12,1,3,'#f08a2e').r(15,12,1,3,'#f08a2e');return s.done()});
+const SLIP=(()=>{const s=new P(20,8);s.e(6,4,6,3.4,'#f783ac').e(6,3,3,1.4,'#7a3358').e(14,5,5.5,2.8,'#f783ac').e(14,4,3,1.2,'#7a3358');return s.done()})();
+const SIGN=(()=>{const s=new P(30,30);s.r(14,14,3,16,'#8a5a3c').r(0,0,30,17,'#c98d55').r(1,1,28,15,'#e0ab72');return s.done()})();
+// ---------- 5x7 letters, drawn for this game ----------
+const F={'"':'0A0A0000000000',A:'0E11111F111111',B:'1E11111E11111E',C:'0E11101010110E',D:'1E11111111111E',E:'1F10101E10101F',F:'1F10101E101010',G:'0E11101713110F',H:'1111111F111111',I:'0E04040404040E',J:'0702020202120C',K:'11121418141211',L:'1010101010101F',M:'111B1515111111',N:'11191513111111',O:'0E11111111110E',P:'1E11111E101010',Q:'0E11111115120D',R:'1E11111E141211',S:'0F10100E01011E',T:'1F040404040404',U:'1111111111110E',V:'11111111110A04',W:'11111115151B11',X:'11110A040A1111',Y:'11110A04040404',Z:'1F01020408101F',0:'0E11131519110E',1:'040C040404040E',2:'0E11010204081F',3:'1F02040201110E',4:'02060A121F0202',5:'1F101E0101110E',6:'0608101E11110E',7:'1F010204080808',8:'0E11110E11110E',9:'0E11110F01020C','!':'04040404040004','?':'0E110102040004','.':'00000000000C0C',',':'000000000C0408',"'":'0C040800000000','-':'0000001F000000',':':'000C0C000C0C00','/':'01010204081010','%':'18190204081303','+':'0004041F040400'};
+function txt(k,str,x,y,sc,col,al='l',sh){str=str.toUpperCase();const w=str.length*6*sc-sc;if(al=='c')x-=w/2;x=Math.round(x);
+  for(const[pass,ox]of(sh?[[sh,sc],[col,0]]:[[col,0]])){k.fillStyle=pass;let cx=x+ox;for(const ch of str){const g=F[ch];if(g)for(let r=0;r<7;r++){const b=parseInt(g.substr(r*2,2),16);for(let c=0;c<5;c++)if(b>>(4-c)&1)k.fillRect(cx+c*sc,y+ox+r*sc,sc,sc)}cx+=6*sc}}
+  return w}
+// ---------- world ----------
+let W=180,OX=0;const CX=72,BACK=52,SUP=40; // stack centre, height of back above floor, half support
+const LOOP=(a,n)=>((a%n)+n)%n,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+function rnd(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const STARS=(()=>{const r=rnd(7),a=[];for(let i=0;i<260;i++)a.push([r()*420|0,r()*1100|0,r(),r()<.12]);return a})();
+function newGame(seed){const r=rnd(seed),bag=KEYS.map(k=>[r(),k]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);
+  // first item is always calm so nobody loses on the very first drop
+  const i=bag.findIndex(k=>TH[k][6]<=7&&TH[k][3]>=8);[bag[0],bag[i]]=[bag[i],bag[0]];
+  return{bag,items:[],floor:0,buzz:0,t:0,cam:0,hold:bag[0],phase:'swing',ph:r()*6,fall:null,off:[],woke:0,topple:0,loose:[],squash:0,say:'',sayT:-9,last:'',lastT:-9,maxEff:0,shake:0,peak:0,bub:[]}}
+const eff=g=>g.floor+g.buzz;
+const topY=g=>g.items.reduce((h,i)=>h+TH[i.k][2],BACK);
+function holdX(g){const n=g.items.length,sp=1.25+Math.min(n,14)*.11;return CX+Math.sin(g.ph)*(46)+0*sp}
+function speed(g){return 1.35+Math.min(g.items.length,14)*.1}
+function balance(items){ // index of the level that fails, or -1
+  for(let i=0;i<items.length;i++){let m=0,mx=0;for(let j=i;j<items.length;j++){m+=TH[items[j].k][5];mx+=items[j].x*TH[items[j].k][5]}
+    const c=mx/m,lx=i?items[i-1].x:CX,lh=i?TH[items[i-1].k][3]:SUP,bh=TH[items[i].k][4];
+    if(c<Math.max(lx-lh,items[i].x-bh)-4||c>Math.min(lx+lh,items[i].x+bh)+4)return i}
+  return -1}
+function safe(g){ // where the held thing can land and stay
+  const key=g.items.length+g.hold;if(g.sk==key)return g.sv;let a=null,b=null;for(let x=CX-50;x<=CX+50;x++)if(balance([...g.items,{k:g.hold,x}])<0){if(a===null)a=x;b=x}
+  g.sk=key;return g.sv=a===null?null:[a,b]}
+function drop(g){if(g.phase!='swing'||g.woke)return;g.phase='fall';g.fall={k:g.hold,x:holdX(g),y:topY(g)+gap(g),v:0}}
+let gap=g=>54;
+const MUMBLE=['...five more herrings...','...not my tuba...','...put the sea back...','...who brought a ladder...','...I am a small boat...','...mmf. soup.','...Linda, the ice is ringing...','...no refunds on fish...'];
+function step(g,dt,ev){g.t+=dt;g.squash=Math.max(0,g.squash-dt*5);g.shake=Math.max(0,g.shake-dt*2.2);
+  if(!g.woke)g.buzz*=Math.exp(-dt*.42);
+  if(g.phase=='swing')g.ph+=dt*speed(g);
+  if(g.phase=='fall'){const f=g.fall;f.v+=520*dt;f.y-=f.v*dt;const T=topY(g);
+    if(f.y<=T){const lx=g.items.length?g.items[g.items.length-1].x:CX,lh=g.items.length?TH[g.items[g.items.length-1].k][3]:SUP;
+      const it={k:f.k,x:f.x},t=TH[f.k],o=Math.abs(f.x-lx)/(lh+2);g.items.push(it);g.fall=null;
+      const b=balance(g.items);g.squash=1;
+      if(b>=0){g.topple=1;g.toppleK=f.k;const base=g.items.splice(b);let y=topY(g);const dir=Math.sign(base[0].x-lx)||1;for(const q of base){g.loose.push({k:q.k,x:q.x,y,vx:dir*(26+Math.random()*30),vy:30+Math.random()*40,a:0,va:dir*(2+Math.random()*3)});y+=TH[q.k][2]}
+        g.attempt=g.items.length+base.length;wake(g,.55);ev&&ev('topple',f.k)}
+      else{g.off.push(cl(o,0,1));g.buzz+=t[6]*1.9*(1+o*.8);g.floor+=2.6+t[5]*.72;g.maxEff=Math.max(g.maxEff,eff(g));g.last=t[8];g.lastT=g.t;ev&&ev('land',f.k);
+        if(eff(g)>=100){g.attempt=g.items.length;g.loudK=f.k;wake(g,.35)}
+        else{g.phase='swing';g.hold=g.bag[g.items.length%g.bag.length];g.ph=g.items.length%2?-1.57:1.57;if(eff(g)>42&&g.t-g.sayT>5){g.say=MUMBLE[(g.items.length*3+g.bag.length+KEYS.indexOf(f.k))%MUMBLE.length];g.sayT=g.t}}}
+    }}
+  if(g.woke){g.wt=(g.wt||0)+dt;if(g.wt>g.wd&&!g.boom){g.boom=1;g.shake=1;ev&&ev('wake');let y=BACK;for(const q of g.items){g.loose.push({k:q.k,x:q.x,y,vx:(Math.random()-.5)*150,vy:120+Math.random()*110,a:0,va:(Math.random()-.5)*9});y+=TH[q.k][2]}g.items=[]}}
+  for(const q of g.loose){q.vy-=330*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.a+=q.va*dt;if(q.y<2&&q.vy<0){if(Math.abs(q.vy)>40)ev&&ev('clatter',q.k);q.y=2;q.vy*=-.32;q.vx*=.6;q.va*=.5;if(Math.abs(q.vy)<14){q.vy=0;q.va=0}}
+    if(q.x<8||q.x>172){q.vx*=-.6;q.x=cl(q.x,8,172)}}
+  }
+function wake(g,d){g.woke=1;g.phase='woke';g.wd=d;g.count=g.attempt}
+// ---------- drawing ----------
+function sky(k,H,cam,t,fy,nomoon){ // vertical bands
+  const cols=['#0d0f2e','#12153d','#191c4d','#222660','#2f3376','#41408a','#5a4d9a'];
+  const N=cols.length;for(let y=0;y<H;y++){const alt=(fy-y+cam);const u=cl(1-alt/420,0,.999)*(N-1);let i=u|0;const f=u-i;if((y%2?f>.62:f>.38)&&i<N-1)i++;k.fillStyle=cols[i];k.fillRect(0,y,W,1)}
+  for(const[x,y,p,b]of STARS){const sy=Math.round(fy+cam*.6-60-y);if(sy<0||sy>H)continue;const tw=Math.sin(t*1.7+p*40);if(tw<-.75)continue;k.fillStyle=p<.3?'#8f97e0':p<.7?'#cdd3ff':'#fff3c9';k.fillRect(x,sy,1,1);if(b&&tw>0){k.fillRect(x-1,sy,3,1);k.fillRect(x,sy-1,1,3)}}
+  // aurora
+  for(let x=0;x<W;x++){const h=22+10*Math.sin(x*.05+t*.4)+7*Math.sin(x*.13-t*.3),b=fy+cam*.75-150+14*Math.sin(x*.035+t*.25);for(let j=0;j<h;j++){if((x+j)%2&&j>h*.35)continue;if((x+j*3)%4&&j>h*.7)continue;k.fillStyle=j<h*.35?'rgba(94,230,190,.42)':j<h*.7?'rgba(110,180,240,.34)':'rgba(180,130,240,.32)';k.fillRect(x,Math.round(b-j),1,1)}}
+  // moon
+  if(!nomoon){const mx=146+OX,my=Math.round(fy+cam*.7-196),mxx=0;for(let y=-13;y<=13;y++)for(let x=-13;x<=13;x++)if(x*x+y*y<=170){const q=(x+5)**2+(y+3)**2;k.fillStyle=(x-4)**2+(y-2)**2<10||(x+6)**2+(y-6)**2<6||(x+3)**2+(y+7)**2<4?'#e2cf9c':q>190?'#e9d9a8':'#fff4cf';k.fillRect(mx+x,my+y,1,1)}}
+  // distant ice
+  const iy=Math.round(fy+cam-26);for(let x=0;x<W;x++){const h=6+Math.abs(LOOP(x,46)-23)*.5+Math.abs(LOOP(x+13,31)-15)*.55|0;k.fillStyle='#6a6bb8';k.fillRect(x,iy-h,1,h);k.fillStyle='#8f93d9';k.fillRect(x,iy-h,1,2)}
+  k.fillStyle='#24307a';k.fillRect(0,iy,W,40);for(let i=0;i<W/5;i++){const x=LOOP(i*37+Math.sin(t*.8+i)*4,W),y=iy+2+(i*7)%24;k.fillStyle=i%3?'#3a4aa3':'#6f86d8';k.fillRect(x|0,y,4+i%5,1)}
+}
+function ground(k,H,cam,fy,t){const y0=Math.round(fy+cam-9);
+  for(let x=0;x<W;x++){const e=Math.round(2*Math.sin(x*.11)+1.5*Math.sin(x*.037+2)),a=x<7?(7-x)*1.1|0:x>W-8?(x-W+8)*1.1|0:0,y=y0+e+a;k.fillStyle='#ffffff';k.fillRect(x,y,1,2);k.fillStyle='#e4ebff';k.fillRect(x,y+2,1,12);k.fillStyle='#c6d2f7';k.fillRect(x,y+13,1,6);k.fillStyle='#9fb1ea';k.fillRect(x,y+19,1,5);k.fillStyle='#7288d6';k.fillRect(x,y+24,1,3);k.fillStyle='#1d2766';k.fillRect(x,y+27,1,H)}
+  for(let i=0;i<W/7;i++){k.fillStyle=i%2?'#c6d2f7':'#fff';k.fillRect(LOOP(i*53,W),y0+5+(i*5)%11,3,1)}
+  for(let i=0;i<W/11;i++){k.fillStyle='#33439c';k.fillRect(LOOP(i*41+Math.sin(t+i)*5,W)|0,y0+30+(i*9)%60,6,1)}}
+function draw(k,g,H,fy,o={}){ // fy: floor y on screen when cam=0
+  const t=g.t,sh=g.shake?Math.round(Math.sin(t*70)*3*g.shake):0;k.imageSmoothingEnabled=false;
+  const want=o.cam0?0:Math.max(0,topY(g)+(g.phase=='woke'?20:gap(g)+44)-(fy-(o.top||30)));g.cam+=((g.woke&&g.boom?0:want)-g.cam)*(o.snap?1:.09);const cam=Math.round(g.cam);
+  k.save();k.translate(sh,0);sky(k,H,cam,t,fy,o.nomoon);const F0=fy+cam;
+  ground(k,H,cam,fy,t);k.translate(OX,0);
+  k.drawImage(SIGN,0,F0-60);k.fillStyle='#5b3b34';k.fillRect(15,F0-32,3,28);
+  txt(k,'SHH',7,F0-55,1,'#6b3044');
+  const e=eff(g),br=(Math.sin(t*1.6)+1)*1.5,b=g.woke?0:Math.round(br);
+  const eye=g.boom?3:g.woke?2:e>=78?2:e>=45&&Math.sin(t*2.3)>.2?1:0,mouth=g.boom?1:(!g.woke&&Math.sin(t*1.6)>.3?1:0);
+  const jump=g.boom&&g.wt<g.wd+.35?Math.round(Math.sin((g.wt-g.wd)/.35*Math.PI)*12):0;
+  k.fillStyle='rgba(60,70,150,.35)';k.fillRect(22,F0-3,136,4);
+  k.drawImage(gerald(b,eye,mouth),12,F0-75-jump+(g.squash>.5?1:0));
+  k.drawImage(SLIP,152,F0+1);
+  // tower with a little sway
+  let y=BACK+b-(g.squash>.5?1:0),n=g.items.length,i=0;const sway=Math.min(3.2,n*.24+(e>70?1:0));
+  for(const q of g.items){const s=SPR[q.k],dx=Math.round(Math.sin(t*1.6-.4)*sway*(i/Math.max(n,6)));k.drawImage(s,Math.round(q.x-s.width/2)+dx,Math.round(F0-y-s.height+1));y+=TH[q.k][2];i++}
+  if(g.fall){const s=SPR[g.fall.k];k.drawImage(s,Math.round(g.fall.x-s.width/2),Math.round(F0-g.fall.y-s.height+1))}
+  if((g.phase=='swing'||g.phase=='fall')&&!o.nogull){const x=Math.round(holdX(g)),hy=topY(g)+gap(g),s=SPR[g.hold],f=GULL[LOOP(t*7,2)|0],gy=F0-hy-TH[g.hold][2]-24+Math.round(Math.sin(t*6));
+    const left=Math.cos(g.ph)<0;k.save();if(left){k.translate(x*2,0);k.scale(-1,1)}k.drawImage(f,x-14,Math.round(gy));k.restore();
+    if(g.phase=='swing'){k.fillStyle='#e8d3a0';k.fillRect(x,Math.round(gy)+14,1,10);k.drawImage(s,Math.round(x-s.width/2),Math.round(F0-hy-s.height+1));
+      if(!o.noguide){k.fillStyle='rgba(255,255,255,.4)';for(let q=F0-hy+4;q<F0-topY(g)-1;q+=5)k.fillRect(x,Math.round(q),1,2)}}}
+  if(o.marks&&g.phase=='swing'){const v=safe(g),yy=F0-topY(g)-1;if(v){k.fillStyle=v[1]-v[0]<16?'#ffd23f':'#7af0d0';for(let i=0;i<4;i++){k.fillRect(v[0]-4+i,yy-3+i,1,7-2*i);k.fillRect(v[1]+4-i,yy-3+i,1,7-2*i)}}}
+  for(const q of g.loose){const s=SPR[q.k];k.save();k.translate(Math.round(q.x),Math.round(F0-q.y-s.height/2));k.rotate(Math.round(q.a*4)/4);k.drawImage(s,-s.width/2|0,-s.height/2|0);k.restore()}
+  // Zs
+  if(!g.woke&&!o.noz){const m=e<45?3:e<78?2:1;for(let i=0;i<m;i++){const u=LOOP(t*.35+i/m,1);k.globalAlpha=1-u;txt(k,'Z',153+u*16+Math.sin(u*9)*2,F0-80-u*34,1+(u>.35?1:0),'#dfe5ff','l','#2b2d6b');k.globalAlpha=1}}
+  else if(g.boom){txt(k,'!?',146,F0-88,2,'#ffd23f','l',OUT)}
+  k.restore();
+  if(o.face&&cam>26){const fx=W-OX-60,fyy=o.face;k.fillStyle=e>=78?'#d9485f':'#8f97e0';k.fillRect(fx-2,fyy-2,56,29);k.fillStyle='#41408a';k.fillRect(fx,fyy,52,25);k.drawImage(gerald(b,eye,mouth),104,28,52,25,fx,fyy,52,25)}}
+// ---------- results ----------
+const R={
+watch:['The Night Guard','You were handed a gull, an object and a sleeping walrus, and you went home. Somewhere, a museum needs you.','You read the terms and conditions, then apologize to the website.','stands by the door saying "guys"'],
+polite:['The Polite Guest','One or two items, placed like a coat on a bed at a party. You asked the walrus if this was a bad time. He was asleep. You waited for an answer.','You leave a party at 9:40 and send a thank-you text from the elevator.','brings a small plant and holds it the whole time'],
+sensible:['The Sensible Pile','You found the exact point where it was still a joke and stopped there. Nobody has ever seen you miss a train.','You own a flashlight, and it has batteries in it.','drives the getaway car at the speed limit'],
+library:['The Night Librarian','Tidy edges. Heavy things at the bottom. You did a crime and it came out alphabetical.','You fix the picture frame in other people\'s bathrooms.','labels everything before it is stolen'],
+lucky:['The Lucky Disaster','Nothing in that tower is straight. Physics looked at it, sighed and let you have this one.','You have never once checked a bag\'s weight limit, and you have never once paid the fee.','trips over the cable that was the alarm'],
+burglar:['The Sock-Footed Burglar','Eight or more, and he only smacked his lips. You did not hold your breath. You forgot you had any.','You can open a bag of chips in a cinema. People have asked for lessons.','is already inside, somehow'],
+whisper:['The Walrus Whisperer','This is no longer a prank. It is a building. He sleeps better with it there, and the council wants to talk to you.','Cats you have never met sit on you at parties.','tells the walrus a bedtime story'],
+moon:['The Last-Second Moonwalker','One eye was open. You looked at it. It looked at you. You left backwards, smiling, and he will always think he dreamed you.','You arrive as the doors are closing and call it "on time".','walks out backwards so the footprints point in'],
+bell:['The Doorbell in Socks','You came in on tiptoe and dropped it almost at once. The tiptoeing made it worse.','You whisper "sorry" louder than the thing you did.','says "I\'ve got it" and has not got it'],
+arch:['The Architect of Regret','It was a real tower. It had a lean and you saw the lean. You said "it\'s fine" to a walrus.','Your bookshelf has two screws left over and you have made peace with that.','draws the plan on a napkin, then sneezes into it'],
+onemore:['The One-More-Thing Person','You were done. You were leaving. Then you saw the noisy one and thought: he won\'t mind. He minds.','You say "last episode" and mean the season.','rings the bell to check that it is off'],
+dragon:['The Dragon in Pajamas','You had a huge pile and it was not enough. It was never going to be enough. The walrus understands you, which is why he is upset.','You have 46 tabs open and one of them is playing music.','wants to go back in for the lamp'],
+};
+const RK=Object.keys(R);
+function verdict(g){const n=g.woke?g.count:g.items.length,neat=g.off.length?g.off.reduce((a,b)=>a+b,0)/g.off.length:0;
+  if(g.woke)return g.topple?(n<=4?'bell':'arch'):(n<=7?'onemore':'dragon');
+  if(n==0)return'watch';if(n>=11)return'whisper';if(eff(g)>=78&&n>=3)return'moon';if(n<=2)return'polite';if(n<=4)return'sensible';if(n<=7)return neat<.3?'library':'lucky';return'burglar'}
+function morning(g,key){const n=g.woke?g.count:g.items.length,k=g.woke?(g.loudK||g.toppleK):n?g.items[n-1].k:null,nm=k?TH[k][0]:'';
+  if(!n)return'Gerald wakes at nine. He never finds out about you. He does feel oddly respected.';
+  if(g.topple)return'It was '+nm+' that did it. Gerald has kept '+(k=='books'?'them. He says they are':'it. He says it is')+' evidence.';
+  if(g.woke)return'Gerald sat up, looked at '+nm+', looked at you, and asked what year it was.';
+  return'Gerald wakes at nine wearing '+nm+(n>1?' and '+(n-1)+' other thing'+(n>2?'s':''):'')+'. He blames the gull.'}
+
+// ---------- page ----------
+const $=i=>document.getElementById(i),cv=$('cv'),K=cv.getContext('2d');
+const store={get(){try{return JSON.parse(localStorage.getItem('gerald1'))||{}}catch(e){return{}}},set(v){try{localStorage.setItem('gerald1',JSON.stringify(v))}catch(e){}}};
+let mem=Object.assign({it:[],rs:[],best:0},store.get()),H=320,FY=250,g,mode='start',snd=true,friend=null,endT=0,last=0;
+function word(s,sc,col,sh,label){const c=mk(s.length*6*sc-sc+(sh?sc:0),7*sc+(sh?sc:0));txt(c.getContext('2d'),s,0,0,sc,col,'l',sh);if(label===''){c.setAttribute('aria-hidden','true')}else{c.setAttribute('role','img');c.setAttribute('aria-label',label||s)}return c}
+function fit(){const w=innerWidth,h=innerHeight,s=Math.max(1.3,Math.min(w/180,h/(h<600?270:300)));W=Math.ceil(w/s);OX=Math.max(0,(W-180)>>1);H=Math.ceil(h/s);cv.width=W;cv.height=H;FY=H-Math.round(118/s)-6}
+addEventListener('resize',fit);fit();
+{const t=$('ttl'),land=innerHeight<480,G0=land?5:Math.min(innerHeight<620?6:10,Math.floor((innerWidth-36)/36));for(const l of["DON'T WAKE",'GERALD']){const c=word(l,l=='GERALD'?G0:Math.round(G0*.55),'#fff6e0','#b53350','');c.style.margin='0 auto 10px';t.append(c)}t.setAttribute('aria-label',"Don't Wake Gerald")}
+function readFriend(){const m=/r=(\w+)&n=(\d+)/.exec(location.hash);if(m&&R[m[1]]){friend={r:m[1],n:Math.min(24,+m[2])};$('fr').hidden=false;$('fr').textContent='Your friend stacked '+friend.n+' and is '+R[friend.r][0]+'. Your turn.';document.body.classList.add('dare')}}
+readFriend();
+let AC;function tone(f,d,v=.12,type='triangle',f2){if(!snd)return;try{AC=AC||new(window.AudioContext||webkitAudioContext)();if(AC.state=='suspended')AC.resume();const o=AC.createOscillator(),a=AC.createGain(),t=AC.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(v,t+.01);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function ev(e,k){if(e=='land'){tone(150-TH[k][5]*9,.2,.3,'sine',50);const n=TH[k][6];if(n>12)[0,60,130].forEach((d,i)=>setTimeout(()=>tone(300+KEYS.indexOf(k)*22+i*70,.22,.07,'square'),d));if(!mem.it.includes(k)){mem.it.push(k);store.set(mem)}}
+ if(e=='topple')tone(500,.5,.12,'triangle',90);if(e=='wake'){tone(90,.9,.3,'sawtooth',240)}if(e=='clatter')tone(500+Math.random()*700,.07,.05,'square')}
+let snoreT=0;
+function hud(){const e=Math.min(100,eff(g));$('fl').style.width=Math.min(100,g.floor)+'%';$('bz').style.width=e+'%';
+ const s=g.woke?(g.boom?'AWAKE':'Uh oh'):e<30?'Fast asleep':e<50?'Asleep, mostly':e<78?'Stirring':'One eye open';if($('st').textContent!=s)$('st').textContent=s;
+ const n=g.items.length;if(hud.n!==n&&!g.woke){hud.n=n;$('num').replaceChildren(word(String(n),6,'#fff6e0','#2b2140',n+' on Gerald'));const q=document.createElement('small');q.textContent='on Gerald';$('num').append(q)}
+ const sy=$('say'),a=g.t-g.lastT<1.5&&g.last,b=!a&&g.t-g.sayT<3.6&&g.t-g.sayT>0&&g.say,v=g.woke?'':a?g.last:b?g.say:(g.t<4&&!n?'Land it between the arrows':n&&g.phase=='swing'&&lean(g)?"It's leaning.":'');
+ if(sy.dataset.v!==v){sy.dataset.v=v;sy.className=b?'z':'';sy.replaceChildren();if(v){const q=document.createElement('span');q.textContent=v;sy.append(q)}}
+ $('dr').disabled=$('lv').disabled=g.phase!='swing'}
+const lean=g=>{const q=g.items;for(let i=0;i<q.length;i++){let m=0,mx=0;for(let j=i;j<q.length;j++){const w=TH[q[j].k][5];m+=w;mx+=q[j].x*w}const c=mx/m,l=i?q[i-1].x:CX,h=i?TH[q[i-1].k][3]:SUP,bh=TH[q[i].k][4];if(Math.min(c-Math.max(l-h,q[i].x-bh),Math.min(l+h,q[i].x+bh)-c)<Math.min(4,h*.45))return true}const v=safe(g);return!v||v[1]-v[0]<8};
+function begin(){g=newGame((Math.random()*2**32)>>>0);window.__g=g;mode='play';hud.n=-1;endT=0;$('start').hidden=$('s2').hidden=true;$('hud').hidden=$('ctl').hidden=$('snd').hidden=false;$('stage').hidden=false;$('out').hidden=true;scrollTo(0,0);fit();tone(520,.12,.1);last=0}
+function tap(){if(mode=='play'&&g.phase=='swing'){drop(g);tone(700,.18,.05,'sine',260)}}
+function leave(){if(mode!='play'||g.phase!='swing')return;g.phase='left';mode='end';endT=.7;[660,520,420].forEach((f,i)=>setTimeout(()=>tone(f,.09,.08),i*130))}
+$('go').onclick=begin;$('dr').onclick=tap;$('lv').onclick=leave;cv.addEventListener('pointerdown',tap);
+$('snd').onclick=()=>{snd=!snd;$('snd').textContent=snd?'Sound on':'Sound off'};
+addEventListener('keydown',e=>{if(mode=='play'){if(e.code=='Space'&&!e.repeat){e.preventDefault();tap()}if(e.code=='Escape'||e.code=='ArrowUp')leave()}});
+addEventListener('keyup',e=>{if(mode=='play'&&e.code=='Space')e.preventDefault()});
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// title scene: a small tower that is already a bad idea
+const demo=newGame(11);demo.floor=30;['cheese','cat','duck'].forEach((n,i)=>demo.items.push({k:n,x:CX+[0,-2,1][i]}));if(friend&&innerHeight<740)demo.items.length=1;
+function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;if(mode=='out')return;
+ if(mode=='start'){demo.t+=dt;draw(K,demo,H,FY-Math.round((innerHeight<480?30:74)/(innerWidth/W)),{nogull:1,cam0:1,nomoon:1});return}
+ for(let i=0;i<2;i++)step(g,dt/2,ev);if(calm)g.shake=0;draw(K,g,H,FY,{top:Math.round((92+(g.cam>26?30:0))/(innerWidth/W)),marks:1,face:Math.round(66/(innerWidth/W))});hud();
+ if(mode=='play'&&!g.woke&&(snoreT-=dt)<0){snoreT=3.9;tone(70,1.3,.09,'sawtooth',52)}
+ if(mode=='play'&&g.woke&&g.wt>g.wd+1.7)finish();
+ if(mode=='end'&&(endT-=dt)<0)finish()}
+requestAnimationFrame(loop);
+function scene(wpx,hpx,floorPx,topPx,s0,nomoon){ // draws the real tower, scaled so all of it fits
+ const need=g.woke?95:topY(g)+14;let s=s0;while(s>1&&need>(floorPx-topPx)/s)s--;const w=W,x=OX;W=Math.ceil(wpx/s);OX=Math.floor((W-180)/2);const c=mk(W,Math.ceil(hpx/s)),cm=g.cam;draw(c.getContext('2d'),g,c.height,Math.round(floorPx/s),{cam0:1,snap:1,nogull:1,nomoon});g.cam=cm;W=w;OX=x;return[c,s]}
+function lines(s,n){const o=[];let l='';for(const w of s.split(' ')){if((l+' '+w).trim().length>n){o.push(l);l=w}else l=(l+' '+w).trim()}o.push(l);return o}
+function card(key,n){const c=mk(1080,1920),k=c.getContext('2d');k.imageSmoothingEnabled=false;const nm=lines(R[key][0],15),top=250+nm.length*92;const[a,s]=scene(1080,1920,1470,top,6,1);k.drawImage(a,0,0,a.width*s,a.height*s);
+ txt(k,g.woke?'I STACKED '+n+' AND HE WOKE UP':n?'I STACKED '+n+' ON A WALRUS':'I DID NOT TOUCH THE WALRUS',540,96,6,'#ffe08a','c',OUT);
+ nm.forEach((l,i)=>txt(k,l,540,180+i*92,l.length>13?11:12,'#fff6e0','c','#b53350'));
+ lines(R[key][2],30).slice(0,4).forEach((l,i)=>txt(k,l,540,1590+i*48,5,'#eef0ff','c'));
+ txt(k,"DON'T WAKE GERALD",540,1800,5,'#ffe08a','c');txt(k,'CTMIMITTI.GITHUB.IO/PIXEL-TESTS/GERALD',540,1856,4,'#b9c0f5','c');return c}
+function P_(t,c){const e=document.createElement('p');e.textContent=t;if(c)e.className=c;return e}
+function H_(t){const e=document.createElement('h2');e.textContent=t;return e}
+function finish(){mode='out';const key=verdict(g),n=g.woke?g.count:g.items.length,r=R[key],fresh=!mem.rs.includes(key);if(fresh)mem.rs.push(key);const rec=!g.woke&&n>mem.best;if(rec)mem.best=n;store.set(mem);window.__r={key,n};
+ const o=$('out');o.replaceChildren();const wpx=Math.min(innerWidth,560),dp=Math.min(3,Math.ceil(devicePixelRatio||1)),need=g.woke?95:topY(g)+20,ph=Math.round(Math.max(Math.min(400,innerHeight*.5),Math.min(innerHeight*.85,need*(dp>1?2:1)/dp+50))),[pc,s]=scene(wpx*dp,ph*dp,(ph-34)*dp,10*dp,Math.floor(wpx*dp/180));const pic=mk(wpx*dp,ph*dp),pk=pic.getContext('2d');pk.imageSmoothingEnabled=false;pk.drawImage(pc,0,0,pc.width*s,pc.height*s);pic.id='pic';pic.style.width='calc(100% + 32px)';pic.setAttribute('role','img');pic.setAttribute('aria-label',g.woke?'Gerald, awake, among your things':'Gerald asleep under '+n+' things');o.append(pic);
+ o.append(P_(g.topple?'Thing number '+n+' was too much for the tower, and he woke up. You are':g.woke?'Thing number '+n+' woke him up. You are':n?'You stacked '+n+' and got away. You are':'You stacked nothing. You are','kick'));
+ const h=document.createElement('h1');h.id='nm';h.setAttribute('aria-label',r[0]);h.tabIndex=-1;const cw=Math.min(innerWidth,560)-32;lines(r[0],14).forEach(l=>h.append(word(l,Math.min(5,Math.floor(cw/(14*6))),'#fff6e0','#b53350','')));o.append(h);
+ o.append(P_(r[1]),P_(r[2]),P_(morning(g,key)));
+ if(friend){const d=document.createElement('div');d.id='duo';const b=document.createElement('b');b.textContent='If you two robbed a museum';d.append(b);const f=R[friend.r];d.append(friend.r==key?P_('You are both '+r[0]+', so there are two of you and each one '+r[3]+'. Nothing gets stolen.'):P_(r[0]+' (you) '+r[3]+'. '+f[0]+' (your friend) '+f[3]+'.'));d.append(P_(n==friend.n?'You both stacked '+n+'. Gerald suspects a union.':n>friend.n?'You stacked '+n+', they stacked '+friend.n+'. '+(g.woke?'But you are the one who woke him.':'You carry the bags.'):'They stacked '+friend.n+', you stacked '+n+'. They get the good flashlight.'));o.append(d)}
+ const bt=document.createElement('div');bt.className='btns';const mb=(t,f,c)=>{const b=document.createElement('button');b.className='b'+(c?' c':'');b.textContent=t;b.onclick=f;bt.append(b);return b};const msg=P_('');msg.id='msg';msg.setAttribute('role','status');
+ mb('One more try',begin);
+ mb('Dare a friend',async()=>{const u=(location.origin=='null'?'file://':location.origin)+location.pathname+'#r='+key+'&n='+n,t=(!n?'I was handed a sleeping walrus and a gull, and I touched nothing.':g.woke?(n==1?'I put one thing on a sleeping walrus and he woke up.':'I got to thing number '+n+' on a sleeping walrus and he woke up.'):'I stacked '+n+(n==1?' thing':' things')+' on a sleeping walrus and left.')+' I am '+r[0]+(n?'. Beat that.':'. Can you do worse?');if(navigator.share){try{await navigator.share({text:t,url:u});return}catch(e){if(e.name=='AbortError')return}}try{await navigator.clipboard.writeText(t+' '+u);msg.textContent='Link copied. Paste it to a friend.'}catch(e){msg.textContent=u}},1);
+ mb('Save my card',()=>{card(key,n).toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='gerald-'+key+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);msg.textContent='Card saved, tower and all.'})},1);
+ {const a=document.createElement('a');a.href='../';a.className='b c more';a.textContent='More pixel tests';bt.append(a)}
+ o.append(bt,msg);
+ o.append(H_('Things you have put on Gerald: '+mem.it.length+' of '+KEYS.length));const gr=document.createElement('div');gr.className='gr';for(const q of KEYS){const d=document.createElement('div'),s0=SPR[q],c=mk(s0.width,s0.height);c.getContext('2d').drawImage(s0,0,0);c.style.width=s0.width*1.0+'px';const ok=mem.it.includes(q);if(!ok)d.className='no';d.title=ok?TH[q][0]:'Not yet';c.setAttribute('role','img');c.setAttribute('aria-label',ok?TH[q][0]:'not found yet');d.append(c);gr.append(d)}o.append(gr);
+ o.append(H_('People you have been: '+mem.rs.length+' of '+RK.length+(mem.best?'. Best quiet exit: '+mem.best:'')));const ul=document.createElement('ul');ul.id='rl';for(const q of RK){const l=document.createElement('li'),ok=mem.rs.includes(q);l.textContent=ok?R[q][0]:'? ? ?';if(!ok)l.className='no';ul.append(l)}o.append(ul);
+ const f=P_('Just for fun. No walrus was woken. Your towers and results stay on this device; a shared link holds only a result name and a number.','foot');f.style.marginTop='26px';o.append(f);
+ $('stage').hidden=true;o.hidden=false;scrollTo(0,0);h.focus({preventScroll:true})}
+</script></body></html>
