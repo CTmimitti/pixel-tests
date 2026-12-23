@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Your Name Is a Town</title>
+<meta name="description" content="Type your name. Every letter puts up a building. Then meet the mayor, the law and the rumour. 26 tiny buildings, 12 kinds of town.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Your Name Is a Town">
+<meta property="og:description" content="Type your name. Every letter puts up a building. Then meet the mayor. What town does yours build?">
+<meta property="og:url" content="https://ctmimitti.github.io/pixel-tests/town/">
+<meta property="og:image" content="https://ctmimitti.github.io/pixel-tests/town/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#0b1d24;--wall:#17323a;--lamp:#ffce6b;--fire:#ff8a3c;--fired:#a8431a;--fg:#eef3e4;--dim:#a9c0bd;--sign:#14624c;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{background:var(--ink)}
+body{margin:0;color:var(--fg);font:16px/1.5 Verdana,Geneva,"DejaVu Sans",sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden}
+canvas{display:block;image-rendering:pixelated}
+h1,h2,h3{margin:0;font-size:0;line-height:0}h1 canvas,h2 canvas,h3 canvas{max-width:100%}
+header{display:flex;justify-content:center;padding:14px 0 12px}
+#stage{position:relative;overflow:hidden;width:100%;background:#1d5560}
+#town{position:absolute;bottom:0;left:50%;transform:translateX(-50%)}
+#mute{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:none;padding:8px;cursor:pointer}#mute canvas{width:28px;height:28px}
+main{max-width:640px;margin:0 auto;padding:0 16px calc(28px + env(safe-area-inset-bottom,0px))}
+p{margin:0}
+#cap{min-height:66px;padding:10px 0 8px;font-size:15px;line-height:1.45}#cap b{color:var(--lamp)}
+.row{display:flex;gap:8px}
+label{display:block;font-size:15px;margin-bottom:6px}
+input{flex:1;min-width:0;height:54px;font:700 20px/1 Verdana,Geneva,"DejaVu Sans",sans-serif;padding:0 12px;border:0;border-bottom:4px solid var(--lamp);border-radius:0;background:var(--wall);color:#fff}
+input::placeholder{color:#8fa9a7;font-weight:400}
+button.b{font:700 16px/1.2 Verdana,Geneva,"DejaVu Sans",sans-serif;min-height:54px;padding:8px 14px;border:0;border-radius:0;cursor:pointer;background:var(--wall);color:var(--fg);box-shadow:inset 0 -4px 0 #0f252c;flex:1}
+button.go{background:var(--fire);color:#201007;box-shadow:inset 0 -5px 0 #d9601f}
+button.b:active{padding-top:12px;box-shadow:none}
+button.b:disabled{background:#1b343b;color:#8fa9a7;box-shadow:none;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#open{width:100%;margin-top:10px}
+.fine{font-size:14px;color:var(--dim);margin-top:12px}
+#friend{background:var(--sign);padding:10px 14px;margin:0 0 4px;font-size:15px;border-bottom:4px solid #0c4334}
+.sign{background:var(--sign);margin:12px auto 0;position:relative;width:fit-content;max-width:100%;padding:6px;}
+.sign:before,.sign:after{content:"";position:absolute;top:100%;width:6px;height:18px;background:#8a98a0;left:22%}.sign:after{left:auto;right:22%}
+.sign>div{border:3px solid #eef3e4;padding:12px 16px;text-align:center}
+#rn{outline:none}.sign h2 canvas{margin:0 auto}.sign p{font-size:15px;margin-top:8px}
+#rep h3{margin:36px 0 10px}#rep .why{color:var(--lamp);margin-top:8px}
+dl{margin:22px 0 0}dl>div{display:grid;grid-template-columns:84px 1fr;gap:12px;padding:14px 0;border-top:3px dotted #3d5a60;align-items:start}
+dt{padding-top:6px}dd{margin:0}dd b{display:block}
+.act{margin-top:10px;flex-wrap:wrap}.act .b{flex:1 1 140px}
+#say,#tsay,#bsay{min-height:24px;margin-top:8px;color:var(--lamp);font-size:15px;overflow-wrap:anywhere}
+.sect{margin-top:34px;padding-top:26px;border-top:6px solid var(--wall)}.sect h2{margin-bottom:12px}
+#dir{list-style:none;margin:0;padding:0}#dir li{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:end;padding-bottom:10px;margin-bottom:10px;border-bottom:3px solid var(--wall)}#dir canvas{width:52px;height:92px;margin-top:-12px}#dir b{color:var(--lamp);display:block}#dir div{align-self:center}
+#tw{margin:4px -16px 0;position:relative;overflow:hidden}#tw canvas{margin:0 auto}
+#tn{display:flex;justify-content:space-between;gap:12px;font-weight:700;color:var(--lamp);margin-top:10px;overflow-wrap:anywhere}
+#tt p{margin-top:12px}
+#album{margin-top:22px}#an{color:var(--lamp);font-size:15px}#al{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}#al canvas{width:44px;height:36px}
+footer{margin-top:34px;border-top:6px solid var(--wall);padding-top:16px;font-size:14px;color:var(--dim)}footer p+p{margin-top:8px}a{color:var(--lamp);display:inline-block;padding:12px 0}
+[hidden]{display:none!important}
+@keyframes up{from{transform:translateY(14px);opacity:0}}
+#rep.in>*{animation:up .4s steps(5) backwards}#rep.in>*:nth-child(1){animation-delay:.35s}#rep.in>*:nth-child(2){animation-delay:.7s}#rep.in>*:nth-child(3){animation-delay:.85s}#rep.in>*:nth-child(n+4){animation-delay:1s}
+@media(min-width:700px){header{padding:22px 0 18px}#tw{margin-left:0;margin-right:0}dl>div{grid-template-columns:110px 1fr}#cap{min-height:56px;text-align:center}}
+@media(prefers-reduced-motion:reduce){#rep.in>*{animation:none}}
+</style></head><body>
+<header><h1 id="h1"></h1></header>
+<div id="stage"><canvas id="town" role="img" aria-label="A pixel town at dusk"></canvas><button id="mute" type="button" aria-pressed="false" aria-label="Mute sound"></button></div>
+<main>
+<section id="build">
+  <p id="friend" hidden></p>
+  <p id="cap" role="status"></p>
+  <form id="fm" autocomplete="off"><label for="name">Type a name. Watch the street.</label>
+  <input id="name" name="town-name" style="width:100%" placeholder="Your name" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go">
+  <button class="b go" id="open" type="submit" disabled>Open the town</button></form>
+  <p class="fine">Names stay on this device. They are never sent, stored or put on a card.</p>
+</section>
+<section id="rep" hidden>
+  <div class="sign"><div><h2 id="rn" tabindex="-1"></h2><p id="rp"></p></div></div>
+  <div><h3 id="rt"></h3><p id="rd"></p><p class="why" id="rw"></p></div>
+  <div><div class="row act" style="margin-top:18px"><button class="b go" id="save" type="button">Save the card</button><button class="b go" id="share" type="button">Share</button></div><div class="row act"><button class="b" id="copy" type="button">Copy link</button><button class="b" id="again" type="button">Build another</button></div><p id="say" role="status"></p></div>
+  <dl id="dl"></dl>
+  <section class="sect"><h2 id="twh"></h2><form id="tf" autocomplete="off"><label for="pal">Type a friend's name. We will build the bridge.</label><div class="row"><input id="pal" name="twin-name" placeholder="Their name" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go"><button class="b go" type="submit" style="flex:0 0 96px">Twin</button></div></form><p class="fine">This name stays on this device too.</p><p id="tsay" role="status"></p>
+  <div id="tt" hidden><div id="tw"><canvas id="tc" role="img"></canvas></div><div id="tn"><span></span><span></span></div><p id="t1"></p><p id="t2"></p><p id="t3"></p><button class="b go" id="tsave" type="button" style="width:100%;margin-top:14px">Save this bridge</button><p id="bsay" role="status"></p></div></section>
+  <section class="sect"><h2 id="dirh"></h2><ul id="dir"></ul></section>
+</section>
+<div id="album" hidden><p id="an"></p><ul id="al"></ul></div>
+<footer><p>Just for fun. The towns come from the letters and know nothing about you.</p><p>A shared link only says what kind of town it was. Saved cards show the kind of town, never the name.</p><p><a href="https://ctmimitti.github.io/pixel-tests/">© 2026 mimitti · more pixel tests</a></p></footer>
+</main>
+<script>
+'use strict';
+/* ---------- pixel font ---------- */
+const FT='0000000000|00005F0000|0007000700|147F147F14|242A7F2A12|2313086462|3649552250|0000030000|001C224100|0041221C00|082A1C2A08|08083E0808|0050300000|0808080808|0060600000|2010080402|3E5149453E|00427F4000|4261514946|2141454B31|1814127F10|2745454539|3C4A494930|0171090503|3649494936|064949291E|0036360000|0056360000|0814224100|1414141414|0041221408|0201510906|324979413E|7E1111117E|7F49494936|3E41414122|7F4141221C|7F49494941|7F09090101|3E41415132|7F0808087F|00417F4100|2040413F01|7F08142241|7F40404040|7F0204027F|7F0408107F|3E4141413E|7F09090906|3E4151215E|7F09192946|4649494931|01017F0101|3F4040403F|1F2040201F|7F2018207F|6314081463|0304780403|6151494543|00007F4141|0204081020|41417F0000|0402010204|4040404040|0001020400|2054545478|7F48444438|3844444420|384444487F|3854545418|087E090102|0854A4A47C|7F08040478|00447D4000|2040443D00|007F102844|00417F4000|7C04180478|7C08040478|3844444438|FC24242418|18242418FC|7C08040408|4854545420|043F444020|3C4040207C|1C2040201C|3C4030403C|4428102844|1CA0A0A07C|4464544C44'.split('|').map((h,i)=>{let a=h.match(/../g).map(x=>parseInt(x,16));if(!i)return[0,0,0];while(!a[0])a.shift();while(!a[a.length-1])a.pop();return a});
+const glyph=(ch,b)=>{const a=FT[ch.charCodeAt(0)-32]||FT[31];if(!b)return a;const o=[...a,0];return o.map((v,i)=>v|(a[i-1]||0))};
+const tw=(s,b)=>[...s].reduce((n,c)=>n+glyph(c,b).length+1,-1);
+function txt(g,s,x,y,c,k=1,b=0){g.fillStyle=c;for(const ch of s){const a=glyph(ch,b);a.forEach((v,i)=>{for(let r=0;r<8;r++)if(v>>r&1)g.fillRect(x+i*k,y+r*k,k,k)});x+=(a.length+1)*k}}
+function wrap(s,w,b){const o=[];let l='';for(const q of s.split(' ')){const n=l?l+' '+q:q;if(l&&tw(n,b)>w){o.push(l);l=q}else l=n}o.push(l);return o}
+/* ---------- the 26 buildings: y counts up from the pavement ---------- */
+const INK='#0b1d24',LIT='#ffd95e',OFF='#1d3f49';
+let G,WN,WL;
+const f=(x,y,w,h,c)=>{G.fillStyle=c;G.fillRect(x+2,44-y-h,w,h)};
+const body=(x,y,w,h,c,s)=>{f(x,y,w,h,c);f(x+w-3,y,3,h,s)};
+const win=(x,y,w=3,h=4)=>{const on=WN++<WL;f(x,y,w,h,on?LIT:OFF);if(on)f(x,y+h-1,1,1,'#fff6cf')};
+const roof=(x,y,w,h,c,s)=>{for(let i=0;i<h;i++){const n=Math.floor(i*w/2/h);f(x+n,y+i,w-2*n,1,c);if(s)f(x+w-n-3,y+i,3,1,s)}};
+const disc=(cx,cy,r,c)=>{for(let y=-r;y<=r;y++){const n=Math.floor(Math.sqrt(r*r+r*.8-y*y));f(cx-n,cy+y,2*n+1,1,c)}};
+const dome=(cx,cy,r,c)=>{for(let y=0;y<=r;y++){const n=Math.floor(Math.sqrt(r*r+r*.8-y*y));f(cx-n,cy+y,2*n+1,1,c)}};
+const door=(x,w=4,h=7,c='#5b2a22')=>{f(x,0,w,h,c);f(x+w-1,3,1,1,LIT)};
+const puff=(x,y,t,c)=>{for(let i=0;i<3;i++){const p=(t+i*1.33)%4;f(Math.round(x+Math.sin(p*2)*1.4),Math.round(y+p*2),p>2?1:2,p>2?1:2,c)}};
+const B={
+A(t){roof(0,0,22,30,'#c8553d','#93362c');roof(3,0,16,22,'#e9b872');f(6,9,10,1,'#93362c');win(9,11,4,5);win(6,3,3,4);door(11,4,7);f(17,16,3,9,'#6b5148');puff(17,26,t,'#cfd8cf')},
+B(t){body(1,0,20,17,'#eebf7a','#cf9450');f(0,13,22,4,'#b5483a');for(let i=0;i<22;i+=4)f(i,13,2,4,'#ffe9bd');win(3,4,8,6);f(4,4,2,2,'#b5702c');f(7,4,3,2,'#b5702c');door(14,4,9);f(9,17,4,2,'#5b2a22');f(3,19,16,6,'#c97a32');f(2,20,18,4,'#c97a32');f(4,25,14,1,'#e9a552');f(6,22,2,3,'#ffd59a');f(10,22,2,3,'#ffd59a');f(14,22,2,3,'#ffd59a')},
+C(t){body(5,0,12,32,'#7f98a0','#5a727c');f(4,17,14,2,'#d8d4b4');f(4,31,14,2,'#d8d4b4');roof(4,33,14,8,'#2f7f7a','#1f5d5c');f(10,40,2,2,LIT);disc(11,24,5,'#f4efd2');f(11,24,1,4,INK);f(11,24,3,1,INK);win(7,10,2,4);win(12,10,2,4);door(9,4,7)},
+D(t){body(0,0,22,14,'#5fb3a8','#3d8a84');f(0,12,22,2,'#f7e3c4');win(2,4,5,5);win(8,4,5,5);door(15,4,9,'#b5483a');f(10,14,2,3,INK);disc(11,24,8,'#e8875f');disc(11,25,7,'#ff9fa3');disc(11,24,3,'#e8875f');disc(11,24,2,INK);[[6,27,'#fff'],[9,30,LIT],[14,30,'#5fd0c0'],[16,25,'#fff'],[5,23,LIT],[14,20,'#fff']].forEach(a=>f(a[0],a[1],2,1,a[2]))},
+E(t){for(let y=0;y<34;y++){const u=(y-13)/(y<13?17:21),n=Math.round(10*Math.sqrt(Math.max(0,1-u*u)));f(11-n,y,n*2,1,'#f3e6cc');f(11+n-4,y,4,1,'#d6bf9c')}f(5,27,3,2,'#e0a98a');f(14,23,2,2,'#c99272');f(4,16,2,2,'#c99272');win(6,18,4,5);win(12,18,4,5);f(3,14,16,1,'#b5483a');win(4,8,3,4);win(15,8,3,4);door(9,4,8,'#2f7f7a')},
+F(t){body(0,0,15,22,'#cf3f35','#9c2a2a');body(14,0,8,34,'#dd5243','#9c2a2a');f(13,33,10,2,'#f3e6cc');roof(13,35,10,5,'#5a727c');f(16,27,4,5,INK);f(17,28,2,3,LIT);f(1,0,11,12,'#f3e6cc');for(let i=2;i<12;i+=3)f(1,i,11,1,'#b9ab91');win(2,14,3,4);win(8,14,3,4);win(16,15,3,4);f(16,4,3,5,'#f3e6cc');f(0,21,14,2,'#f3e6cc')},
+G(t){f(0,0,22,4,'#8a4b34');dome(11,14,9,'#8fd3bd');f(2,4,19,11,'#8fd3bd');dome(11,14,7,WL>1?'#d9f29a':'#4d9a86');f(4,4,15,11,WL>1?'#d9f29a':'#4d9a86');[[5,6],[9,11],[14,8],[12,5]].forEach(a=>{f(a[0],4,1,a[1],'#1f6b43');disc(a[0],a[1]+4,2,'#2f8f4e')});f(12,14,2,2,'#ff8a5c');f(6,11,2,1,'#ff9fa3');f(11,4,1,20,'#e8f7e4');f(2,14,19,1,'#e8f7e4');f(10,24,3,2,'#e8f7e4')},
+H(t){body(3,0,16,20,'#4c6170','#34485a');roof(1,20,20,8,'#22343f','#182730');body(4,22,8,12,'#5a7280','#3e5463');roof(2,34,12,8,'#22343f','#182730');win(7,26,3,5);win(5,10,4,5);win(12,10,4,5);f(12,12,4,1,'#34485a');door(9,4,7);const y=Math.round(Math.sin(t*1.57)*1.5);f(16,28+y,5,5,'#eef6ea');f(17,33+y,3,1,'#eef6ea');f(17,31+y,1,1,INK);f(19,31+y,1,1,INK);f(17,28+y,1,1,'#4c6170');f(19,28+y,1,1,'#4c6170')},
+I(t){for(let i=0;i<20;i++){const n=2+Math.floor(i*.38);f(11-n,i,n*2,1,'#d99a4e');f(11+n-2,i,2,1,'#b57734')}for(let i=2;i<19;i+=4)f(11-1-Math.floor(i*.38),i,3+Math.floor(i*.7),1,'#b57734');win(9,11,4,4);f(9,0,4,6,'#5b2a22');disc(11,23,8,'#ff9fa3');f(4,18,2,2,'#ff9fa3');f(14,17,2,3,'#ff9fa3');disc(11,31,6,'#f7f0d8');disc(11,37,3,'#a8e0cf');f(11,41,2,2,'#cf3f35');f(6,26,2,2,'#ffd3d0')},
+J(t){body(0,0,22,18,'#8d8f86','#6b6e68');for(let y=3;y<18;y+=5)for(let x=(y%2)*3;x<19;x+=7)f(x,y,4,1,'#6b6e68');for(let i=0;i<22;i+=5)f(i,18,3,3,'#8d8f86');win(3,7,8,7);for(let i=4;i<11;i+=2)f(i,7,1,7,INK);door(14,5,10,'#3c5563');f(2,21,1,9,'#5b2a22');f(3,25,8,5,'#f3e6cc');f(5,27,1,1,INK);f(8,27,1,1,INK)},
+K(t){dome(10,3,9,'#e0a02f');f(1,1,19,3,'#e0a02f');f(3,0,15,1,'#a86d18');f(15,2,4,8,'#b97a1c');f(6,12,9,2,'#a86d18');f(9,14,3,3,'#cf3f35');f(19,6,2,3,'#e0a02f');f(20,8,2,5,'#e0a02f');f(0,14,2,7,'#5b2a22');f(1,21,18,2,'#5b2a22');f(18,13,2,8,'#5b2a22');win(4,6,3,4);win(12,6,3,4);door(8,4,6);puff(20,14,t,'#eef6ea')},
+L(t){for(let i=0;i<30;i++){const n=6-Math.floor(i/10);f(11-n,i,n*2,1,Math.floor(i/6)%2?'#f3e6cc':'#cf3f35');f(11+n-2,i,2,1,Math.floor(i/6)%2?'#cdbb9b':'#9c2a2a')}f(5,30,12,2,'#22343f');f(7,32,8,6,WL>1?LIT:OFF);f(10,32,1,6,'#22343f');roof(6,38,10,4,'#cf3f35');win(10,14,2,4);win(10,22,2,3);door(9,4,6)},
+M(t){for(let i=0;i<26;i++){const n=8-Math.floor(i/8);f(11-n,i,n*2,1,'#d8c9a0');f(11+n-3,i,3,1,'#b19f76')}dome(11,26,5,'#8a3b2e');win(9,14,4,4);win(6,7,3,3);door(11,4,7);const a=t*.39;for(let q=0;q<4;q++)for(let r=1;r<14;r++){const A=a+q*Math.PI/2,x=11+Math.cos(A)*r,y=26+Math.sin(A)*r;f(Math.round(x),Math.round(y),1,1,'#5b2a22');if(r>4)f(Math.round(x-Math.sin(A)*2),Math.round(y+Math.cos(A)*2),2,1,'#fff3d0')}f(10,25,3,3,INK)},
+N(t){body(2,0,18,15,'#a83232','#7a2230');f(0,14,22,3,'#2f7f7a');for(let i=1;i<22;i+=5){f(i,10,3,4,WL>1?'#ff8a3c':'#6e3a24')}win(4,4,7,5);door(13,5,9,'#22343f');f(6,17,10,2,'#eef6ea');f(4,19,14,3,'#eef6ea');f(2,22,18,3,'#3f8fa8');f(3,25,16,2,'#f1c65a');f(6,26,3,2,'#ffe08a');f(11,26,4,2,'#ffe08a');for(let i=0;i<9;i++){f(13+i,26+i,1,2,'#5b2a22');f(10+i,27+i,1,1,'#8a4b34')}puff(6,29,t,'#eef6ea')},
+O(t){body(2,0,18,15,'#d5dccb','#a5b3a8');f(1,14,20,2,'#5a727c');dome(11,16,9,'#4f8b98');f(15,16,4,7,'#3a6d7c');f(8,16,4,9,INK);for(let i=0;i<10;i++)f(7-Math.floor(i*.6),21+i,4,1,i>7?LIT:'#c9743a');win(4,6);win(15,6);door(9,4,8,'#22343f')},
+P(t){body(1,0,20,19,'#3f7fa0','#2b5f7d');roof(0,19,22,5,'#e0a02f','#b97a1c');f(5,22,12,9,'#f7f0d8');f(5,30,12,1,'#cbbf9d');for(let i=0;i<6;i++){f(5+i,30-i,1,1,'#b5483a');f(16-i,30-i,1,1,'#b5483a')}win(3,9);win(15,9);door(9,4,8);f(3,0,4,5,'#cf3f35');f(4,3,2,1,INK);const h=t%4<1?1:0;f(15,31+h,4,3,'#9fb0b5');f(18,33+h,2,2,'#9fb0b5');f(20,33+h,1,1,'#ff8a3c')},
+Q(t){body(11,0,11,20,'#c98a9a','#a0647a');f(10,18,13,3,'#f3e6cc');f(12,22,9,5,'#22343f');f(14,23,1,3,LIT);f(16,23,3,3,LIT);win(13,8,6,6);f(12,7,8,1,'#f3e6cc');[[8,'#ff8a3c'],[4,'#5fb3a8'],[0,'#f1c65a']].forEach((a,i)=>{const h=Math.floor(t)%4===i?1:0;f(a[0],0,2,2,INK);f(a[0],2+h,2,4,a[1]);f(a[0],6+h,2,2,'#e9b58d');f(a[0],8+h,2,1,INK)})},
+R(t){body(1,0,20,14,'#d9753c','#a8512a');f(0,13,22,2,'#f3e6cc');win(3,5,3,5);win(8,5,3,5);door(14,4,8,'#22343f');for(let i=0;i<22;i++){const n=Math.round(5*(1-i/22));f(11-n,15+i,1,1,'#dbe4dc');f(11+n,15+i,1,1,'#dbe4dc');if(i%5===2)f(11-n,15+i,2*n+1,1,'#dbe4dc')}f(11,37,1,4,'#cf3f35');const s=Math.floor(t)%4;if(s>0){f(7,37,1,3,LIT);f(15,37,1,3,LIT)}if(s>1){f(4,35,1,6,LIT);f(18,35,1,6,LIT)}},
+S(t){f(1,3,20,8,'#a8572f');f(0,0,22,3,'#3d1f1c');f(18,3,4,6,'#a8572f');body(1,8,11,18,'#bd6a38','#8d4526');f(0,25,13,3,'#e9b872');roof(1,28,11,8,'#2f7f7a','#1f5d5c');f(8,33,2,5,'#5b2a22');for(let i=0;i<4;i++){f(12+i,12-i+1,2,1,'#f7f0d8');f(9,11+i*4,4,1,'#f7f0d8')}win(3,18,3,4);win(3,11,3,4);win(15,5,3,3);door(5,4,6,'#3d1f1c');f(19,8,2,1,'#d98a55')},
+T(t){body(0,0,22,20,'#a32d45','#771f36');f(1,20,20,3,'#e0a02f');roof(1,23,20,7,'#e0a02f','#b97a1c');f(8,24,2,2,INK);f(12,24,2,2,INK);f(9,23,4,1,INK);f(0,12,22,4,'#f7f0d8');for(let i=1;i<22;i+=3)f(i,11,1,1,(i+Math.floor(t))%2&&WL>0?LIT:'#b97a1c');f(3,13,3,2,INK);f(8,13,5,2,INK);f(15,13,4,2,INK);win(6,0,10,9);f(6,0,2,9,'#cf3f35');f(14,0,2,9,'#cf3f35');f(1,2,3,6,'#f1c65a');f(18,2,3,6,'#5fb3a8')},
+U(t){body(4,0,14,16,'#e3d3a8','#bba878');win(6,6);win(13,6);door(9,4,8);f(11,16,1,20,'#5b2a22');for(let y=0;y<=11;y++){const n=Math.floor(Math.sqrt(121-y*y));f(11-n,17+y,2*n,1,'#2c9a8f');const m=Math.floor(n*.42);f(11-m,17+y,2*m,1,'#ff8a3c')}for(let i=0;i<22;i+=6)f(i+2,17,2,1,INK);f(10,28,2,4,'#5b2a22')},
+V(t){for(let i=0;i<26;i++){const n=11-Math.floor(i*.29);f(11-n,i,2*n,1,'#5e4a45');f(11+n-4,i,4,1,'#43332f')}f(7,24,8,2,'#ff6a2b');f(8,18,2,6,'#ff6a2b');f(12,14,2,10,'#ff8a3c');f(9,14,1,4,'#ffd95e');const s=Math.floor(t)%4;[[8,28],[12,31],[10,35],[14,28]].forEach((a,i)=>f(a[0]+(i-1)*(s%2),a[1]+(s+i)%4,2,2,i%2?LIT:'#ff6a2b'));win(4,4,3,4);win(14,5,3,4);door(9,4,6,'#2a1c1a');f(2,0,3,2,'#4c8a4a')},
+W(t){[[3,0],[17,0]].forEach(a=>f(a[0],0,2,18,'#6b4a38'));for(let i=0;i<14;i++){f(4+i,2+i,1,1,'#8a6248');f(17-i,2+i,1,1,'#8a6248')}f(10,0,2,18,'#4c8fa8');f(1,17,20,2,'#6b4a38');body(2,19,18,14,'#c9803f','#96582a');f(2,22,18,1,'#5b3322');f(2,29,18,1,'#5b3322');roof(1,33,20,7,'#5a727c','#3c5563');win(9,24,4,4);if(t%4<2)f(5,14,1,2,'#7fd0e0')},
+X(t){body(1,0,20,22,'#c9c2a0','#9a9474');f(0,20,22,3,'#7d7858');f(0,0,22,2,'#7d7858');f(2,2,2,18,'#ece6c6');f(17,2,2,18,'#ece6c6');roof(0,23,22,8,'#c9c2a0','#9a9474');disc(11,26,2,LIT);disc(11,10,7,'#5a727c');disc(11,10,5,'#7f98a0');for(let i=-5;i<=5;i++){f(11+i,10+i,2,1,'#e23c32');f(11+i,10-i,2,1,'#e23c32')}win(5,17,2,2);win(15,17,2,2)},
+Y(t){f(3,0,2,8,'#6b4a38');f(16,0,2,8,'#6b4a38');f(4,6,15,2,'#f3e6cc');f(2,8,18,3,'#f3e6cc');f(0,11,22,3,'#2b5f7d');win(5,8,2,2);win(10,8,2,2);win(15,8,2,2);f(10,14,1,26,'#6b4a38');for(let i=0;i<21;i++){f(12,16+i,Math.round((21-i)*.44),1,'#f7f0d8');f(9-Math.round((18-Math.min(18,i))*.4),16+i,Math.round((18-Math.min(18,i))*.4),1,'#ff8a3c')}f(11,38+(t%2<1?0:1),4,2,'#cf3f35');f(8,0,6,5,'#5fb3a8')},
+Z(t){f(13,10,4,24,'#edb04a');f(13,34,7,5,'#edb04a');f(18,34,2,3,'#c98a55');f(14,39,1,3,'#8a4b34');f(17,39,1,3,'#8a4b34');f(17,37,1,1,INK);[[13,13],[15,17],[13,21],[15,25],[13,29],[14,35]].forEach(a=>f(a[0],a[1],2,2,'#a8602c'));if(t%4<1)f(20,34,2,1,'#ff9fa3');body(0,0,5,17,'#4c8a4a','#2f6a3c');body(17,0,5,17,'#4c8a4a','#2f6a3c');f(0,16,22,5,'#2f6a3c');f(1,17,20,3,'#f7f0d8');f(4,18,2,1,INK);f(8,18,5,1,INK);f(15,18,3,1,INK);win(1,8);win(18,8);for(let i=6;i<17;i+=2)f(i,0,1,14,'#f1c65a');f(5,7,12,1,'#f1c65a')}
+};
+const TREE=t=>{f(10,0,3,9,'#5b3322');disc(11,15,8,'#2f6a4c');disc(10,20,6,'#3f8a57');disc(8,18,2,'#5fa566');f(15,14,2,2,'#cf3f35');f(6,12,2,2,'#cf3f35')};
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const cache={};
+function sprite(ch,fr,lit){const k=ch+fr+'_'+lit;if(cache[k])return cache[k];const c=mk(26,46),g=c.getContext('2d',{willReadFrequently:true});G=g;WN=0;WL=lit;(ch===' '?TREE:B[ch])(fr);
+  const d=g.getImageData(0,0,26,46),p=d.data,o=g.createImageData(26,46);o.data.set(p);
+  for(let y=0;y<46;y++)for(let x=0;x<26;x++){const i=(y*26+x)*4;if(p[i+3])continue;const n=(a,b)=>a>=0&&a<26&&b>=0&&b<44&&p[(b*26+a)*4+3];if(y<44&&(n(x-1,y)||n(x+1,y)||n(x,y-1)||n(x,y+1))){o.data[i]=11;o.data[i+1]=29;o.data[i+2]=36;o.data[i+3]=255}}
+  g.putImageData(o,0,0);return cache[k]=c}
+/* ---------- skies & town types art ---------- */
+const SKY={
+ base:['#0f3040','#1d5560','#4f8279','#d08a5e','#f7b267'],
+ 'lighthouse-town':['#0b2740','#14486a','#2f7d92','#8fbfa8','#f6d58a'],
+ 'breakfast-town':['#28545c','#5b8f86','#d7b274','#f7a35c','#ffcf6e'],
+ 'politely-haunted-town':['#0c1f24','#16393a','#2a5f52','#5f9468','#b9c97a'],
+ 'opening-night-town':['#2a1226','#5c1b35','#9c2f3f','#dc6246','#f9ae5d'],
+ 'noodle-town':['#1a2a33','#6b2f35','#b9483a','#ea8745','#ffd073'],
+ 'windy-town':['#1c5068','#3a8296','#7fb6b0','#cfd4a8','#f7c987'],
+ 'copy-paste-town':['#10262e','#14514f','#1f8a78','#6fc29a','#e9df94'],
+ 'paperwork-town':['#23323c','#4a6470','#8b9c97','#cdbb98','#f0cf9a'],
+ 'mildly-volcanic-town':['#1d1517','#4a1f1f','#8f2f22','#d95a28','#ffae45'],
+ 'gossip-town':['#163043','#2d5470','#a8606a','#ee8264','#ffc27a'],
+ 'one-giraffe-town':['#2a3a2a','#5a6a35','#b08a3a','#e8ab45','#ffdf87'],
+ 'uphill-town':['#13304a','#35617f','#87a0ab','#d9a79a','#ffcaa0']};
+const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+const hx=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const skyC={};
+function sky(w,h,id){const k=w+'x'+h+id;if(skyC[k])return skyC[k];const c=mk(w,h),g=c.getContext('2d'),d=g.createImageData(w,h),P=SKY[id].map(hx);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=Math.min(3.999,Math.pow(y/(h*.82),1.15)*4),i=Math.floor(v),q=P[i+((v-i)*16>BAY[(y%4)*4+x%4]+.5?1:0)]||P[4],o=(y*w+x)*4;d.data[o]=q[0];d.data[o+1]=q[1];d.data[o+2]=q[2];d.data[o+3]=255}
+  g.putImageData(d,0,0);
+  const hill=(b,a,c1,s)=>{g.fillStyle=c1;for(let x=0;x<w;x++){const y=Math.round(h-b-Math.sin((x+s)/17)*a-Math.sin((x+s)/7.3)*a*.35);g.fillRect(x,y,1,h)}};
+  const mix=(a,b,t)=>'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*t))+')';
+  hill(h*.36,h*.05,mix(P[2],P[0],.35),w*.7);hill(h*.25,h*.035,mix(P[1],P[0],.55),40);
+  return skyC[k]=c}
+const rnd=(i,s=0)=>{const x=Math.sin(i*127.1+s*311.7)*43758.5453;return x-Math.floor(x)};
+const moon=(g,x,y,r,c)=>{g.fillStyle=c;for(let j=-r;j<=r;j++){const n=Math.floor(Math.sqrt(r*r+r*.8-j*j));g.fillRect(x-n,y+j,2*n+1,1)}};
+const map=(g,rows,x,y,pal,flip)=>rows.forEach((r,j)=>[...r].forEach((c,i)=>{if(pal[c]){g.fillStyle=pal[c];g.fillRect(x+(flip?r.length-1-i:i),y+j,1,1)}}));
+const ACC={ // each type's own thing in the sky
+ 'base':(g,w,h,t)=>{moon(g,w-38,15,6,'#fff0b8');g.fillStyle='#e8cf8d';g.fillRect(w-41,13,2,2);g.fillRect(w-36,17,3,2)},
+ 'lighthouse-town':(g,w,h,t)=>{moon(g,w-36,13,5,'#fff6cf');const a=Math.sin(t*.7)*.5;g.fillStyle='#ffe99a';for(let y=4;y<h*.6;y++)for(let x=0;x<w;x++){const d=x-w*.12,s=(y-h*.42)-d*Math.tan(a-.3);if(d>0&&Math.abs(s)<d*.12&&(x+y)%2===0)g.fillRect(x,y,1,1)}for(let i=0;i<4;i++){const x=(i*41+t*7)%(w+20)-10,y=10+i*6,q=Math.floor(t*4+i)%2;g.fillStyle='#f4f7ea';g.fillRect(x|0,y,2,1);g.fillRect((x|0)-2,y-q,2,1);g.fillRect((x|0)+2,y-q,2,1)}},
+ 'breakfast-town':(g,w,h,t)=>{w-=22;moon(g,w-22,19,11,'#fffaf0');g.fillStyle='#fffaf0';g.fillRect(w-37,19,9,8);g.fillRect(w-17,27,9,5);moon(g,w-21,18,5,'#ffb52e');g.fillStyle='#ffe08a';g.fillRect(w-24,15,2,2)},
+ 'politely-haunted-town':(g,w,h,t)=>{moon(g,w-40,15,8,'#e9f5b5');for(let i=0;i<4;i++){const x=8+i*(w-20)/4|0,y=8+i%2*11+Math.round(Math.sin(t*1.5+i)*2);map(g,['..www..','.wwwww.','.wkwkw.','.wwwww.','.wwwwww','wwwwww.','.w.w.w.'],x,y,{w:'#e4f3df',k:INK})}},
+ 'opening-night-town':(g,w,h,t)=>{[[.12,1],[.5,-1],[.88,1]].forEach((b,i)=>{const a=Math.sin(t*.8+i*2)*.5;g.fillStyle=i%2?'#ffd98a':'#ffb0a0';for(let y=0;y<h*.8;y++){const u=h*.8-y,c=w*b[0]+u*a,r=1+u*.09;for(let x=Math.floor(c-r);x<c+r;x++)if((x+y)%2===0)g.fillRect(x,y,1,1)}})},
+ 'noodle-town':(g,w,h,t)=>{moon(g,w-40,14,9,'#ffd98a');g.fillStyle='#ffe9b8';for(let i=0;i<5;i++)for(let x=0;x<w;x++)if((x+i*31)%67<44)g.fillRect(x,Math.round(7+i*7+Math.sin(x/6+i+t*.8)*2.5),1,1)},
+ 'windy-town':(g,w,h,t)=>{g.fillStyle='#f2f7e6';for(let i=0;i<6;i++)g.fillRect((i*53+t*26)%(w+40)-30|0,6+i*7,14+i%3*6,1);[['#cf3f35',.2,12],['#ffb52e',.55,20],['#0f5a62',.82,9]].forEach((k,i)=>{const x=w*k[1]+Math.sin(t+i)*3|0,y=k[2]+Math.cos(t*1.3+i)*2|0;for(let j=-5;j<=5;j++){g.fillStyle=k[0];const n=5-Math.abs(j);g.fillRect(x-n,y+j,2*n+1,1)}g.fillStyle='#fff6cf';g.fillRect(x,y-5,1,11);for(let j=0;j<5;j++)g.fillRect(x+Math.round(Math.sin(t*3+j)*2),y+7+j*3,2,2)})},
+ 'copy-paste-town':(g,w,h,t)=>{[w*.3|0,w*.7|0].forEach(x=>{moon(g,x,14,7,'#fff6b8');g.fillStyle='#d9d28a';g.fillRect(x-4,11,3,2);g.fillRect(x+1,16,3,3)})},
+ 'paperwork-town':(g,w,h,t)=>{for(let i=0;i<9;i++){const x=((i*37+t*8)%(w+20))-10|0,y=5+(i*13)%34+Math.round(Math.sin(t*2+i)*2);g.fillStyle='#fffdf0';g.fillRect(x,y,9,6);g.fillStyle='#8a5a48';g.fillRect(x+1,y+1,2,1);g.fillRect(x+3,y+2,3,1);g.fillRect(x+6,y+1,2,1)}},
+ 'mildly-volcanic-town':(g,w,h,t)=>{const c=w*.72|0;for(let y=0;y<h*.62;y++){const n=5+Math.floor(y*.8);g.fillStyle='#2b1718';g.fillRect(c-n,14+y,2*n,1)}g.fillStyle='#ff7a2b';g.fillRect(c-4,13,9,3);g.fillRect(c-2,16,2,9);g.fillRect(c+2,16,2,15);for(let i=0;i<22;i++){const p=(t*.5+rnd(i))%1;g.fillStyle=i%2?'#ffd95e':'#ff8a3c';g.fillRect(c+Math.round((rnd(i,2)-.5)*70*p),Math.round(13-p*22+p*p*34),2,2)}},
+ 'gossip-town':(g,w,h,t)=>{moon(g,w-36,12,5,'#fff0b8');[[.08,8,20],[.38,19,26],[.64,6,16]].forEach((b,i)=>{const x=w*b[0]|0,y=b[1]+Math.round(Math.sin(t*1.4+i*2)),W=b[2];g.fillStyle='#fffbe8';g.fillRect(x,y,W,9);g.fillRect(x+1,y-1,W-2,11);g.fillRect(x+4,y+10,3,3);g.fillStyle='#a8405a';const n=Math.floor(t*3+i)%4;for(let j=0;j<Math.min(4,W/5|0);j++)if(j<=n)g.fillRect(x+3+j*5,y+4,2,2)})},
+ 'one-giraffe-town':(g,w,h,t)=>{moon(g,20,17,9,'#fff0a8');const x=w-44,s=Math.round(Math.sin(t*.8)*2);g.fillStyle='#e8a33c';g.fillRect(x,16,9,h);g.fillRect(x-13+s,8,21-s,11);g.fillRect(x-1+s,1,2,8);g.fillRect(x+4+s,1,2,8);g.fillStyle='#8a4a22';g.fillRect(x-1+s,0,2,2);g.fillRect(x+4+s,0,2,2);for(let i=0;i<9;i++)g.fillRect(x+(i%2)*4+1,20+i*7,4,4);g.fillStyle='#c57f3c';g.fillRect(x-13+s,13,6,6);g.fillStyle=INK;g.fillRect(x-3+s,11,2,2);g.fillRect(x-11+s,14,1,1)},
+ 'uphill-town':(g,w,h,t)=>{[[.22,8,.8],[.62,2,.95],[.95,16,.75]].forEach((m,i)=>{for(let y=0;y<h*.75;y++){const n=Math.floor(y*m[2]);g.fillStyle=y<9+((y*7)%3)?'#fff4e4':['#4a7288','#3a6078','#527a8e'][i];g.fillRect((w*m[0]|0)-n,m[1]+y,2*n+1,1);if(y>9){g.fillStyle='#2c4c62';g.fillRect((w*m[0]|0)+(n>>2),m[1]+y,n-(n>>2),1)}}})}
+};
+/* ---------- layout + scene ---------- */
+const SL=23,PITCH=50;
+function rowsOf(items,per){const n=items.length;if(n<=per)return[items];const gi=items.findIndex(i=>i.ch===' ');if(gi>0){const a=items.slice(0,gi),b=items.slice(gi+1);if(a.length<=per&&b.length<=per&&b.length)return[a,b]}
+  const r=Math.ceil(n/per),o=[];let k=0;for(let i=0;i<r;i++){const c=Math.ceil((n-k)/(r-i));o.push(items.slice(k,k+c));k+=c}return o}
+function place(items,w,h,x0=0,x1=w,per=Math.floor((x1-x0-4)/SL)){const R=rowsOf(items,Math.max(1,per)),its=[],ter=[];R.forEach((r,i)=>{const y=h-11-(R.length-1-i)*PITCH,W=r.length*SL,s=Math.round((x0+x1-W)/2);const last=i===R.length-1;ter.push({x0:last?x0:Math.max(x0,s-9),x1:last?x1:Math.min(x1,s+W+9),y,s,W});r.forEach((it,j)=>its.push({...it,x:s+j*SL,y}))});return{its,ter}}
+function fit(n,items,W,H,max){for(let k=max;k>1;k--){const w=Math.ceil(W/k),h=Math.floor(H/k),per=Math.floor((w-4)/SL),r=rowsOf(items,per).length;if(per>0&&r*PITCH+(r>1?16:22)<=h)return k}return 1}
+const el=(a)=>a<=0?0:a>=1?1:1+Math.pow(2,-9*a)*Math.sin((a*8-.75)*2.094)*1;
+function person(g,x,y,i,t){const c=['#ff8a3c','#5fd0c0','#ffd95e','#ff9fa3','#f3f0dc','#7fb0e0'][i%6],s=['#f0c29a','#8a5638','#c98a5e','#5e3a28'][(i*7>>1)%4],hop=Math.floor(t*5+i)%2;g.fillStyle=INK;g.fillRect(x-1,y-9-hop,5,10+hop);g.fillStyle=c;g.fillRect(x,y-5-hop,3,4);g.fillStyle=s;g.fillRect(x,y-8-hop,3,3);g.fillStyle=i%3?'#3a2320':'#cf3f35';g.fillRect(x,y-9-hop,3,1);if(i%4===0)g.fillRect(x+1,y-11-hop,1,2);g.fillStyle='#f3f0dc';g.fillRect(x+(hop?0:2),y-1,1,1)}
+function terrace(g,T,h,id,bot){const P=SKY[id];const w=T.x1-T.x0;g.fillStyle=INK;g.fillRect(T.x0,T.y,w,h-T.y);
+  for(let i=1;i<9&&!bot;i++)g.fillRect(T.x0-i,T.y+i*4,w+2*i,h);
+  g.fillStyle='#d9a35f';g.fillRect(T.x0,T.y,w,1);g.fillStyle='#7f5a44';g.fillRect(T.x0,T.y+1,w,1);g.fillStyle='#24424a';g.fillRect(T.x0,T.y+2,w,9);g.fillStyle='#17323a';for(let x=T.x0;x<T.x1;x+=8){g.fillRect(x,T.y+5,8,1);g.fillRect(x+3,T.y+2,1,3);g.fillRect(x+6,T.y+6,1,4)}}
+/* st:{lay:{its,ter},id,t,people,born?,water} ages in seconds via it.born */
+function scene(g,w,h,st){const t=st.t,id=st.id||'base';g.imageSmoothingEnabled=false;g.drawImage(sky(w,h,id),0,0);
+  g.fillStyle='#fff6d6';for(let i=0;i<w/7;i++){if(Math.sin(t*1.5+i*2.1)>-.75){const x=rnd(i,1)*w|0,y=rnd(i,3)*h*.36|0;g.fillRect(x,y,1,1);if(i%9===0){g.fillRect(x-1,y,3,1);g.fillRect(x,y-1,1,3)}}}
+  ACC[id](g,w,h,t);
+  g.fillStyle='#ffce6b';for(let i=0;i<w/9;i++)g.fillRect(rnd(i,5)*w|0,h*.8+rnd(i,6)*h*.12|0,1,1);
+  const {its,ter}=st.lay;
+  if(st.water){const y=st.water.y;g.fillStyle='#0d3b4c';g.fillRect(0,y+5,w,h);g.fillStyle='#ffce6b';for(let i=0;i<12;i++)g.fillRect(st.water.x0+((i*13+Math.floor(t*3)*(i%2?1:-1)+99)%(st.water.x1-st.water.x0)),y+8+i%3*2,3,1)}
+  ter.forEach((T,ti)=>{terrace(g,T,h,id,T.bot??(ti===ter.length-1));
+    its.filter(i=>i.y===T.y&&i.x>=T.x0-12&&i.x<T.x1).forEach((it,n)=>{const age=it.born==null?99:t-it.born;if(age<0)return;const cx=it.x+SL/2;
+      if(age<.16){if(it.ch!==' '){const y=T.y-8-Math.round((1-age/.16)*(1-age/.16)*Math.min(70,T.y-10));txt(g,it.ch,Math.round(cx-3),y,INK,1,1);txt(g,it.ch,Math.round(cx-3),y-1,'#fff',1,1)}return}
+      const a=(age-.16)/.6,sy=a>=1?1:Math.max(.05,el(a)),sx=a>=1?1:Math.max(.6,1+(1-sy)*.45),lit=age>8?9:Math.max(0,Math.floor((age-.55)/.14));
+      const fr=st.still?1:Math.floor(t*4+it.x)%16,moving='AHKMNPQRTVWYZ'.includes(it.ch),s=sprite(it.ch,moving?(it.ch==='M'?fr%4:fr%4):0,Math.min(6,lit));
+      let hop=0;if(st.cheer!=null){const q=(t-st.cheer)*2.2-n*.22;if(q>0&&q<1)hop=Math.round(Math.sin(q*Math.PI)*6)}
+      const W=Math.round(26*sx),H=Math.round(46*sy);g.drawImage(s,Math.round(cx-W/2),T.y+Math.round(2*sy)-H-hop,W,H);
+      if(it.ch!==' '&&!st.anon){const pw=tw(it.ch,1);txt(g,it.ch,Math.round(cx-pw/2),T.y+3,a<1?'#fff':'#ffce6b',1,1)}
+      if(a>0&&a<.7){g.fillStyle='#f3e6cc';for(let q=0;q<4;q++){const d=6+a*14+q%2*3;g.fillRect(Math.round(cx+(q<2?-d:d)),T.y-2-Math.round(a*5)+q%2*2,a<.4?2:1,a<.4?2:1)}}});
+    if(T.y+1<h&&st.people){const W=T.x1-T.x0-8;const n=Math.max(2,Math.round(st.people*W/200));for(let i=0;i<n;i++){const v=2.5+rnd(i,ti+7)*4,ph=(rnd(i,ti+2)*2*W+(st.still?0:t*v))%(2*W),x=T.x0+4+Math.floor(ph<W?ph:2*W-ph);person(g,x,T.y+1,i+ti*3,st.still?0:t)}}});
+  if(st.water){const {x0,x1,y}=st.water,p=st.bridge==null?1:Math.max(0,Math.min(1,(t-st.bridge)/.9)),W=x1-x0+4,L=Math.round(W*p/2);for(let i=0;i<W;i++){if(i>L&&i<W-L)continue;const u=i/(W-1)*2-1,b=Math.round((1-u*u)*7),x=x0-2+i;g.fillStyle=INK;g.fillRect(x,y-b-1,1,6);g.fillStyle='#d2583c';g.fillRect(x,y-b,1,3);g.fillStyle='#ffce6b';if(i%6===2)g.fillRect(x,y-b-5,1,5);g.fillStyle='#f3e6cc';g.fillRect(x,y-b-5,1,1)}if(p>=1)for(let i=0;i<2;i++){const q=st.still?.3+i*.4:(t*.16+i*.5)%1,x=x0+Math.floor(q*(x1-x0)),u=(x-x0+2)/(W-1)*2-1;person(g,i?x:x1-(x-x0),y-Math.round((1-u*u)*7),i+1,st.still?0:t)}}
+}
+const MAY={
+ Snail:{r:['...kk.......','..kkkk......','....oooo....','.g.oobboo...','g.gobobbo...','ggg.obbboo..','.gg.ooooo...','.ggggggggggg','..gggggggggg'],p:{k:'#ffd95e',o:'#c8553d',b:'#f1a35c',g:'#b9c97a'}},
+ Duck:{r:['...kk.......','..kkkk......','...ww.......','..wkww......','oowwww......','..www....w..','..wwwwwwww..','..wwwgggww..','...wwwwww...','....o..o....'],p:{k:'#12303a',w:'#f7f0d8',o:'#ff8a3c',g:'#cdbb9b'}},
+ Cat:{r:['.o..o.......','.oooo.......','.gogo....o..','.oooo.....o.','..rr......o.','.ooooooooo..','.owooooooo..','.owoooooo...','.o.o..o.o...'],p:{o:'#e8944a',g:'#12303a',r:'#cf3f35',w:'#f7e3c4'}},
+ Hedgehog:{r:['.....b.b....','...bbbbbb...','..bnbnbnbb..','.bbbbbbbbbb.','.bnbnbnbtt..','bbbbbbbtkt..','bbbbbbbttttk','.tttttttt...','..t.t.t.t...'],p:{b:'#8a5638',n:'#c98a5e',t:'#f0c29a',k:'#12303a'}},
+ Frog:{r:['.ww....ww...','.wk....wk...','.gggggggg...','gggggggggg..','grrrrrrrrg..','.gggggggg...','.gyyyyyyg...','gg.yyyy.gg..','ggg....ggg..'],p:{g:'#5fa566',w:'#f7f0d8',k:'#12303a',r:'#a32d45',y:'#cfe0a0'}},
+ Owl:{r:['..b....b....','..bbbbbb....','.bwwbwwb....','.bwkbkwb....','.bbboobbb...','.bnbnbnbb...','.bbnbnbbb...','.bnbnbnbb...','..bbbbbb....','...o..o.....'],p:{b:'#7a5a48',n:'#d9b98a',w:'#ffe9a0',k:'#12303a',o:'#ff8a3c'}},
+ Goat:{r:['.hh.........','..hh........','..www.......','.wkww.......','.wwwww...w..','..wwwwwwww..','..bwwwwwww..','..bwwwwwww..','...w.w.w.w..','...h.h.h.h..'],p:{w:'#eee6d2',h:'#8a6248',k:'#12303a',b:'#c9b999'}},
+ Tortoise:{r:['.....ggg....','...ggdgdg...','..gdggdggg..','..ggdggdgg..','tt.gggggggg.','tkttttttttt.','ttt.tt..tt..','....tt..tt..'],p:{g:'#4c8a4a',d:'#a5c065',t:'#d8c28a',k:'#12303a'}}
+};
+/* letter: [building, one-line joke, export, law, rumour] */
+const L={
+A:['A-frame cabin','All roof. The owners live in what is technically a hat.','roof',"Hats may not be taller than the A-frame cabin, which is itself a hat.","The A-frame cabin has no walls to hang pictures on. The family owns eleven pictures. Nobody brings it up."],
+B:['Bakery','Opens at 5:00. Sells out at 5:04. Nobody has met the 5:01 person.','bread',"The big loaf on the bakery roof is not to be eaten. This law is four days old.","The loaf on the bakery roof used to be longer. The pigeons have asked for a lawyer."],
+C:['Clock tower','Four minutes slow. The town has adjusted.','spare minutes',"Everyone must be four minutes late, to match the clock tower.","Someone fixed the clock tower in 1987. It caused so many arguments they broke it again."],
+D:['Doughnut shop','The hole is sold separately.','doughnut holes',"Looking through the big doughnut counts as sightseeing and costs 10p.","The doughnut on the roof is real. It was a normal size when they put it up there."],
+E:['Egg hotel','Checkout is at eleven, or whenever you hatch.','breakfast',"No tapping on the egg hotel. Guests take it as a sign.","Room 6 of the egg hotel has been warm since March. Staff have started knitting something small."],
+F:['Fire station','One call since 1911. It was toast.','loud bells',"All toast must be registered with the fire station.","The fire station pole goes up as well. Only one fireman knows how."],
+G:['Greenhouse','The fern is in charge. The gardener knows.','fern opinions',"Residents must say good morning to the fern. The fern keeps a list.","Someone left the greenhouse radio on overnight. The tomatoes now prefer jazz and will not discuss it."],
+H:['Haunted house','The ghost pays rent on time, which is more than you can say for number 9.','mild chills',"Haunting after 10 p.m. must be done in socks.","The ghost in the haunted house is scared of the dark. That is why the lights are always on."],
+I:['Ice cream tower','Open all winter, out of stubbornness.','vanilla',"The ice cream tower may not be licked, including by the person who built it.","The top scoop of the ice cream tower is a flat. Rent is low. It is always sticky."],
+J:['Jail','One cell. It is mostly used for bicycles.','bicycles',"Prisoners at the jail must be home by supper.","The only man ever jailed here liked the breakfast so much that he comes back on Sundays."],
+K:['Kettle house','Whistles when visitors are coming, or when it is Tuesday.','tea',"When the kettle house whistles, everyone must sit down for ten minutes.","Nobody has ever seen the kettle house being filled. Nobody has ever been refused a tea."],
+L:['Lighthouse','The sea is forty miles away. It is staying positive.','light',"Ships have right of way on the high street. There has never been a ship.","The lighthouse keeper logs passing ships every night. So far: a bus, a bus, a cow, a bus."],
+M:['Windmill','Makes flour on windy days and excuses on the others.','flour',"No sneezing towards the windmill. It was a very long weekend.","The windmill turned backwards once. Two loaves became wheat again."],
+N:['Noodle bar','One noodle, extremely long. Many customers.','one long noodle',"Slurping is legal until nine. After nine it is music, and needs a permit.","Two strangers at the noodle bar found out they were eating the same noodle. The wedding is in June."],
+O:['Observatory','Discovered a new star. It was the street lamp.','stars, lightly used',"New stars must be checked against the list of street lamps.","The observatory telescope has been pointed at next door's television since the quiz show started."],
+P:['Post office','Run by one pigeon with seniority.','postcards',"Letters must be addressed clearly. The pigeon is not angry, just tired.","The post office pigeon reads the postcards, and has corrected the spelling on two."],
+Q:['Queue office','Nobody knows what it is for. The queue is excellent.','patience',"If you see a queue, you must join it. Questions may be asked at the front.","A woman reached the front of the queue office in 2004. They gave her a ticket for the other queue."],
+R:['Radio mast','Broadcasts the weather, five minutes after the weather.','yesterday\'s weather',"The radio must play one song about soup per hour.","The radio host has a day job as the radio mast's only listener."],
+S:['Shoe house','The left one. The right one is in a town we do not talk about.','laces',"The laces on the shoe house must be tied by dusk. It has wandered before.","At night, somebody very large walks past the shoe house, hopping."],
+T:['Theatre','Same play since 1962. The ending is still being discussed.','applause',"Clapping between acts is compulsory, as the lead actor lives upstairs.","The understudy at the theatre has been ready since 1974. She has stopped wishing him luck."],
+U:['Umbrella shop','It has never rained here. The shop takes the credit.','shade',"Opening an umbrella indoors is fine. It is the umbrella shop's whole roof.","It nearly rained last spring. The umbrella shop closed early and they all went out for dinner."],
+V:['Volcano (small)','Council approved. Erupts on Tuesdays, two till four.','warmth',"No marshmallows within ten feet of the volcano without enough to share.","The volcano was asked to keep it down in 2011. It did. Everyone feels awful."],
+W:['Water tower','Full of soup since the mix-up.','soup',"Baths may only be taken on tomato days.","The water tower holds nine thousand litres of soup. Somebody up there has a very long spoon."],
+X:['Treasure bank','X marks the spot, which has been a security problem.','gold, allegedly',"Digging near the treasure bank is banned, along with whistling and parrots.","The treasure bank vault holds one button. It is a really good button."],
+Y:['Yacht club','One yacht, no water, strict dress code.','sea stories',"Anyone boarding the yacht must pretend it is moving.","The yacht club held a race last summer. The yacht came first, and also second."],
+Z:['Zoo','One giraffe, who can see into every kitchen.','a tall opinion',"Upstairs curtains must be closed at mealtimes. The giraffe has asked for recipes.","The zoo giraffe knows what everyone had for tea and is being very decent about it."]};
+/* slug: [name, letters, description, weight, mark on the map] */
+const T={
+'lighthouse-town':['Lighthouse Town','L','Forty miles from the sea and lit up like a harbour. Moths move here to retire. Every house has a boat in the drive, just in case, and on foggy nights the whole street stands outside waving at lorries.',2.96],
+'breakfast-town':['Breakfast Town','EBD','It is always about 8:15 here. The shops sell toast, things that go on toast, and one hat. Lunch was put to a vote in 1998 and lost to a second breakfast.',1.52],
+'politely-haunted-town':['Politely Haunted Town','OH','There are more ghosts than parking spaces. They knock first, they wipe their feet, and one of them runs a very good book club. The living mostly come for the biscuits.',2.54],
+'opening-night-town':['Opening Night Town','TI','Everything here is a premiere. The bins go out to applause. Last week a man bought a stamp and got two curtain calls, and he has not been the same since.',2.7],
+'noodle-town':['Noodle Town','N','The high street is 200 metres long and so is the special. Directions are given in broth. If you get lost, follow the steam until someone hands you a bowl.',2.96],
+'windy-town':['Windy Town','MWU','Nobody has owned the same hat for longer than a week. Washing dries in four minutes, usually in the next town. People lean when they talk, and still lean when they go on holiday.',2.96],
+'copy-paste-town':['Copy-Paste Town','','The builders liked one of the buildings so much that they put it up again right next door. The two owners are both called the original. Post is delivered by guessing.',3.75],
+'paperwork-town':['Paperwork Town','KPJQ','There is a form for everything, and a lovely man who helps you fill it in. The town was founded in triplicate. The other two are being looked for.',2.26],
+'mildly-volcanic-town':['Mildly Volcanic Town','VFX','The pavements are heated, though not on purpose. Snow has never landed. Residents describe the lava as "fine once you know him" and hang their socks on the crater.',4],
+'gossip-town':['Gossip Town','RC','News travels faster than the bus, and the bus driver is why. If you sneeze at the north end, someone at the south end has already put the soup on.',2.21],
+'one-giraffe-town':['One-Giraffe Town','ZYG','There is exactly one giraffe, and the town is built around her. Phone lines go over. Door frames go up. She has never once asked for any of it.',3.02],
+'uphill-town':['Uphill Town','AS','Uphill to the shops, and somehow uphill back. The postman has calves like church doors. A dropped orange in 1973 has still not come to a stop.',1.49]};
+const MAYOR=[['Snail','Mayor Doreen, a snail','Elected in spring. Expected at the town hall by autumn.'],['Duck','Mayor Colin, a duck','Won by one vote. It was bread.'],['Cat','Mayor Biscuit, a cat','Has knocked every single proposal off the table.'],['Hedgehog','Mayor Prue, a hedgehog','Very popular. Nobody has shaken her hand twice.'],['Frog','Mayor Glenn, a frog','Campaigned on more puddles. Has delivered nine.'],['Owl','Mayor Odette, an owl','Every meeting is at 3 a.m. Attendance: Odette.'],['Goat','Mayor Trevor, a goat','Ate the opposition\'s leaflets, then the opposition\'s hedge.'],['Tortoise','Mayor Winifred, a tortoise','In office since 1894. Still on her first promise.']];
+const POPQ=['plus a man who says he is just visiting. He has a key.','not counting the geese, who asked not to be counted.','and one extra on Thursdays. Nobody asks.','of whom three are called Keith.','until the 6:40 bus gets in. Then one more.','including a scarecrow who was counted by mistake and now votes.','rounded up, because someone was behind a tree.'];
+const TREATY=['The bridge was opened by both mayors. They cut the ribbon, then argued over who keeps the ribbon.','Both towns signed the treaty. One of them signed the table.','The bridge toll is one biscuit. The bridge keeper is thriving.','There will be a joint parade every year. Both towns think it is in the other one.','The towns now share a bus. It stops in the middle, for the view.'];
+/* why each letter leads to its town type */
+const WHY={L:'The lighthouse went up before anything else, and the town has been waiting for the sea ever since.',E:'The egg hotel serves breakfast all day, because no guest has ever hatched in time for lunch.',B:'The bakery smells so strongly of toast that nobody can think about lunch.',D:'The doughnut shop got doughnuts legally counted as breakfast.',O:'The observatory only opens at night, so the ghosts got all the jobs.',H:'The haunted house was full, so the ghosts started renting nearby.',T:'The theatre has an opening night every night, and it spread.',I:'The ice cream tower sells interval tubs all day, so everyone is always waiting for act two.',N:'The noodle at the noodle bar got so long that they built the street along it.',M:'The windmill was switched on in a storm and nobody can find the switch.',W:'The wind went round the water tower once and has never found the way out.',U:'The umbrella shop roof works as a sail, so the whole street leans.',K:'The kettle house makes tea, tea makes meetings, and meetings make forms.',P:'The post office pigeon will not carry anything without a form.',J:'The jail wants three signatures before it will lend you a bicycle.',Q:'The queue office hands out forms to keep the queue happy.',V:'The volcano is small, but it is still a volcano.',F:'The fire station was built on the warmest spot in town. The warm spot was the volcano.',X:'The treasure bank dug its vault too deep and found the volcano.',R:'The radio mast reads out the news before it has happened.',C:'The clock tower is four minutes slow, so everyone has four spare minutes to talk.',Z:'The zoo only ever had the one giraffe, and she has the run of the place.',Y:'The yacht club hired a giraffe as lookout. There was no sea, so she watches the town.',G:'The greenhouse raised its roof for one visiting giraffe, and she never left.',A:'The A-frame cabin is so steep that they built the road to match.',S:'The shoe house was made for walking, and the only way left was up.'};
+const HT={A:30,B:26,C:42,D:33,E:34,F:40,G:26,H:41,I:43,J:30,K:22,L:42,M:39,N:36,O:31,P:35,Q:27,R:41,S:37,T:30,U:36,V:32,W:40,X:31,Y:40,Z:40};
+const ord=n=>['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth','thirteenth','fourteenth'][n];
+function note(s){s=s.trim();const w=s.replace(/ /g,''),c=cnt(w),n=w.length,[q,m]=Object.entries(c).sort((a,b)=>b[1]-a[1])[0],dbl=(s.match(/([A-Z])\1/)||[])[1],a=w[0],z=w[n-1],u=Object.keys(c),the=x=>'the '+low(x),O=[];
+  if(n===1)return`One building, ${an(low(q))}. It is the capital, the suburbs and the bad part of town.`;
+  if(dbl==='Z')return'Two zoos, side by side, and one giraffe between them. If you see her at both, she is just very quick.';
+  if(c.Z>1)return'Two zoos, one giraffe. She does mornings at one and afternoons at the other.';
+  if(m>=3)return`There are ${NUM[m]} ${plur(q,m)}. The first was needed. The second was a compromise. By number ${NUM[m]} people had stopped asking.`;
+  if(dbl)return`Two ${plur(dbl,2)}, side by side and identical. The owners wave every morning and have never once agreed which is the copy.`;
+  if(!/[AEIOU]/.test(w))return`No A, E, I, O or U, so no cabin, egg hotel, ice cream, observatory or umbrellas. Visitors call it "brisk".`;
+  if(n>2&&w===[...w].reverse().join(''))return'The street is the same in both directions. Half the residents have been walking home to the wrong end for years.';
+  const hi=u.reduce((x,y)=>HT[y]>HT[x]?y:x),lo=u.reduce((x,y)=>HT[y]<HT[x]?y:x),mid=w[n>>1],gap=s.indexOf(' ');
+  if(m===2){const i=w.indexOf(q)+1,j=w.lastIndexOf(q)+1;O.push(`Two ${plur(q,2)}, not even next door to each other. Each has a sign outside saying "the good one".`,`${cap(the(q))} at number ${i} and the one at number ${j} share a phone line. Both answer.`,`Taxi drivers always ask "which ${low(q)}?" There are two, and you will be taken to the other one.`,`They needed ${an(low(q))} at number ${i}, then forgot, and built it again at number ${j}.`)}
+  if(gap>0)O.push(`A tree stands after number ${gap}. ${cap(the(s[gap-1]))} and ${the(s[gap+1])} each send the other one the bill for the leaves.`,`The town stops for a tree halfway along. It has been offered planning permission and declined.`);
+  if(n<=3)O.push(`${cap(NUM[n])} buildings in total. The guided tour takes forty seconds, including questions.`,`The bus stops at ${the(a)} and again at ${the(z)}. It does not need to move.`);
+  if(n>=9)O.push(`${cap(NUM[n])} buildings long. People at ${the(a)} have heard of ${the(z)}, but only from travellers.`,`It takes so long to walk past all ${NUM[n]} buildings that ${the(mid)} at number ${(n>>1)+1} sells sandwiches.`);
+  if(m===1&&n>=10)O.push(`${cap(NUM[n])} buildings and not one repeat. The planning office has framed the map and gone home.`);
+  if(hi!==lo)O.push(`${cap(the(hi))} is the tallest thing in town. ${cap(the(lo))} says it has not noticed.`,`${cap(the(lo))} is the shortest building here. It has asked ${the(hi)} to slouch in photographs.`);
+  if(a!==z)O.push(`You come in past ${the(a)} and leave past ${the(z)}. The bit in between is called "downtown" by one man.`,`${cap(the(a))} got here first and mentions it. ${cap(the(z))} got the last plot and the good parking.`,`Post for ${the(a)} goes to ${the(z)}, at the far end. They now know each other very well.`);
+  if(n>3&&n<9)O.push(`${cap(NUM[n])} buildings and ${NUM[n-1]} fences. The fence next to ${the(w[1])} is the one people talk about.`,`${cap(the(mid))} is ${ord((n>>1)+1)} on the street and calls itself the city centre.`);
+  return pick(O,w,9)}
+const hash=(s,k=0)=>{let h=2166136261^k*7919;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822507);return(h^h>>>13)>>>0};
+const pick=(a,s,k)=>a[hash(s,k)%a.length];
+const MAX=14,FOLD={'ß':'SS','æ':'AE','œ':'OE','ø':'O','ł':'L','đ':'D','ð':'D','þ':'TH','ı':'I'};
+function fold(raw){let s=raw.toLowerCase().replace(/[ßæœøłđðþı]/g,c=>FOLD[c]).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/['’.`]/g,'');
+  const odd=/[^\sA-Z\-–_]/.test(s);s=s.replace(/[\s\-–_]+/g,' ').replace(/[^A-Z ]/g,'').replace(/ +/g,' ').replace(/^ /,'');let n=0,o='';for(const c of s){if(c!==' '&&++n>MAX)break;o+=c}
+  return{s:o,odd,cut:n>MAX}}
+const cnt=s=>{const o={};for(const c of s)if(c!==' ')o[c]=(o[c]||0)+1;return o};
+const NUM=['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen'];
+const low=c=>{const n=L[c][0];return c==='A'?n:n[0].toLowerCase()+n.slice(1)};
+const plur=(c,n)=>{const w=low(c);if(n===1)return w;return c==='V'?'small volcanoes':c==='J'?'jails':/y$/.test(w)?w.replace(/y$/,'ies'):w+'s'};
+const an=w=>(/^[aeiou]/i.test(w)?'an ':'a ')+w;
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+function typeOf(s){const c=cnt(s),n=s.replace(/ /g,'').length;let best=null,bv=-1;for(const id in T){let v=0;if(id==='copy-paste-town'){const m=s.match(/([A-Z])\1/g);v=m?m.length*1.6:0}else for(const q of T[id][1])v+=(c[q]||0)*(q===s[0]?1.35:1);v*=T[id][3];if(v>0)v+=(hash(s+id)%1000)/1e5;if(v>bv){bv=v;best=id}}return best}
+function report(s){s=s.trim();const w=s.replace(/ /g,''),u=[...new Set(w)],id=typeOf(s),c=cnt(w);const li=hash(w,3)%u.length,law=u[li],ru=u.length>1?u[(li+1+hash(w,4)%(u.length-1))%u.length]:law;
+  let why;if(id==='copy-paste-town'){const d=s.match(/([A-Z])\1/)[1];why=`The double ${d} did it: two ${plur(d,2)} in a row, from one set of plans.`}else why=[...T[id][1]].filter(q=>c[q]).sort((a,b)=>c[b]-c[a]).slice(0,2).map(q=>c[q]>1?(q==='Z'?`There are ${NUM[c[q]]} zoos but one giraffe, and she has all the keys.`:WHY[q].replace(/^The /,'The first ')):WHY[q]).join(' ');
+  return{s,w,id,u,name:T[id][0],desc:T[id][2],why,pop:w.length*(11+hash(w,1)%60)+hash(w,2)%17+2,popq:pick(POPQ,w,5),mayor:pick(MAYOR,w,6),law:L[law][3],rum:L[ru][4],note:note(s)}}
+function twin(a,b){const A=report(a),B=report(b),sh=A.u.filter(q=>B.u.includes(q)),ax=A.u.filter(q=>!sh.includes(q)),bx=B.u.filter(q=>!sh.includes(q)),k=[A.w,B.w].sort().join('+');const x=pick(ax.length?ax:A.u,k,1),y=pick(bx.length?bx:B.u,k,2);
+  let share;if(A.w===B.w)share='The two towns are identical. The bridge is mostly used by people checking.';else if(!sh.length)share='Not one building in common. Each town thinks the other is on holiday.';else{let l=sh.map(low);if(l.length>4){const r=l.length-3;l=[...l.slice(0,3),'#'+NUM[r]+' more']}share=(sh.length===1?`Both towns have ${an(l[0])}. `:`Both towns have ${l.slice(0,-1).map(an).join(', ')} and ${l[l.length-1][0]==='#'?l[l.length-1].slice(1):an(l[l.length-1])}. `)+(sh.length===1?'Each has agreed to call the other one "nice".':sh.length<4?'Staff swap places on Fridays and nobody has noticed.':'At this point the bridge is a hallway.')}
+  return{A,B,sh,share,trade:x===y?`Both towns export ${L[x][2]}. The lorries pass each other on the bridge and nod.`:`${A.s} sends ${L[x][2]}. ${B.s} sends back ${L[y][2]}. Both feel they got the better deal.`,tradeC:x===y?`Both towns export ${L[x][2]}. The lorries pass each other on the bridge and nod.`:`One town sends ${L[x][2]}. The other sends back ${L[y][2]}. Both feel they got the better deal.`,treaty:pick(TREATY,k,3)}}
+/* ---------- page ---------- */
+const $=i=>document.getElementById(i),RM=matchMedia('(prefers-reduced-motion:reduce)'),now=()=>performance.now()/1000;
+const URLB='https://ctmimitti.github.io/pixel-tests/town/';
+function px(e,s,k,c,sh,maxw=1e4,b=1){const ls=wrap(s,Math.floor(maxw/k)-1,b),w=Math.max(...ls.map(l=>tw(l,b)))+1,h=ls.length*11-1,cv=mk(w,h),g=cv.getContext('2d');ls.forEach((l,i)=>{const x=e.dataset.l?0:Math.floor((w-1-tw(l,b))/2);if(sh)txt(g,l,x+1,i*11+1,sh,1,b);txt(g,l,x,i*11,c,1,b)});cv.style.width=w*k+'px';cv.setAttribute('aria-hidden','true');e.replaceChildren(cv);e.setAttribute('aria-label',s);if(!/^H\d$/.test(e.tagName))e.setAttribute('role','text')}
+let items=[],lay,K=3,CW=0,CH=0,cur=null,cheer=null,demo=true,friend=null,TW=null,H0=300;
+const town=$('town'),tg=town.getContext('2d'),tc=$('tc'),tcg=tc.getContext('2d');
+function size(){const W=document.documentElement.clientWidth,vv=window.visualViewport?visualViewport.height*(visualViewport.scale||1):innerHeight;H0=W>=700?Math.min(440,Math.max(300,innerHeight-340)):Math.max(240,Math.min(300,vv-215));
+  K=fit(0,items,W,H0,W>=700?4:3);const h=Math.floor(H0/K);$('stage').style.height=h*K+'px';CW=Math.ceil(W/K);CH=h;if(town.width!==CW||town.height!==CH){town.width=CW;town.height=CH;town.style.width=CW*K+'px';town.style.height=CH*K+'px'}
+  lay=place(items,CW,CH);px($('h1'),'YOUR NAME IS A TOWN',W>=700?5:W>=410?3:Math.max(2,Math.floor(W/132)),'#ffce6b','#a8431a');draw()}
+function twLay(X,w,minh,t0){const mid=w>240?w>300?52:36:28,a=(w-mid)>>1,per=Math.floor((a-4)/SL),mkI=s=>[...s].map((ch,i)=>({ch,born:t0==null?null:t0+i*.07})),ia=mkI(X.A.s),ib=mkI(X.B.s),R=Math.max(rowsOf(ia,per).length,rowsOf(ib,per).length),h=Math.max(minh,R*PITCH+46),y=h-16,A=place(ia,w,h-5,0,a,per),B=place(ib,w,h-5,w-a,w,per);
+  [A,B].forEach((q,i)=>q.ter.forEach((T,j)=>{T.bot=j===q.ter.length-1;if(!T.bot){if(i)T.x0=Math.max(T.x0,w-a+9);else T.x1=Math.min(T.x1,a-9)}}));return{w,h,lay:{its:[...A.its,...B.its],ter:[...A.ter,...B.ter]},id:X.A.id,people:5,water:{x0:a,x1:w-a,y},bridge:t0==null?null:t0+Math.max(X.A.s.length,X.B.s.length)*.07+.5}}
+function twSize(){if(!TW)return;const k=2,S=twLay(TW,Math.floor($('tw').clientWidth/k),0,RM.matches?null:TW.t0);tc.width=S.w;tc.height=S.h;tc.style.width=S.w*k+'px';tc.style.height=S.h*k+'px';TW.st=S}
+const found=new Set();
+function album(id,after){if(id&&!found.has(id)){found.add(id);const c=mk(66,54),li=document.createElement('li');scene(c.getContext('2d'),66,54,{lay:{its:[],ter:[]},id,t:2,still:true});c.setAttribute('role','img');c.setAttribute('aria-label',T[id][0]);c.title=T[id][0];li.append(c);$('al').append(li)}$('album').hidden=!found.size;$('an').textContent=`Towns found this visit: ${found.size} of 12`;$(after).after($('album'))}
+let lastF=0;
+function draw(){const t=RM.matches?1:now();scene(tg,CW,CH,{lay,t,id:cur?cur.id:'base',people:cur?9:0,cheer,still:RM.matches});if(TW&&TW.st)scene(tcg,tc.width,tc.height,{...TW.st,t,still:RM.matches})}
+function loop(n){requestAnimationFrame(loop);if(RM.matches||n-lastF<30)return;lastF=n;draw()}
+/* sound */
+let AC=null,muted=false;
+function tone(f0,at,d,type='square',v=.05,f1){if(!AC||muted)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+at;o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}
+const wake=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}};
+const SC=[0,2,4,7,9],nt=i=>262*Math.pow(2,(SC[i%5]+12*Math.floor(i/5))/12);
+const pop=(ch,at)=>{const i=ch.charCodeAt(0)-65;tone(130,at+.14,.09,'triangle',.16,60);tone(nt(i%10),at+.2,.1);tone(nt(i%10+2),at+.28,.12,'square',.035)};
+addEventListener('pointerdown',wake);addEventListener('keydown',wake);
+function icon(){const c=mk(14,14),g=c.getContext('2d');const d=(x0,c1)=>{g.fillStyle=c1;g.fillRect(1+x0,5+x0,3,4);for(let i=0;i<4;i++)g.fillRect(4+i+x0,4-i+x0,1,6+2*i);if(muted){for(let i=0;i<4;i++){g.fillRect(9+i+x0,5+i+x0,1,1);g.fillRect(12-i+x0,5+i+x0,1,1)}}else{g.fillRect(9+x0,5+x0,1,4);g.fillRect(11+x0,3+x0,1,8)}};d(1,INK);d(0,'#fff');$('mute').replaceChildren(c);$('mute').setAttribute('aria-pressed',muted);$('mute').setAttribute('aria-label',muted?'Turn sound on':'Mute sound')}
+$('mute').onclick=()=>{muted=!muted;icon()};
+/* typing */
+function setItems(s,quiet){const a=items.map(i=>i.ch).join('');let p=0;while(p<a.length&&p<s.length&&a[p]===s[p])p++;let q=0;while(q<a.length-p&&q<s.length-p&&a[a.length-1-q]===s[s.length-1-q])q++;const t=now();let n=0;
+  items=[...s].map((ch,i)=>i<p?items[i]:i>=s.length-q?items[a.length-(s.length-i)]:{ch,born:RM.matches?null:t+(n++)*.11});if(!quiet)items.slice(p,s.length-q).forEach((it,i)=>{if(it.ch!==' '&&i<14)pop(it.ch,i*.11)});return s[s.length-q-1]}
+function say(e,...parts){e.replaceChildren(...parts.map(p=>Array.isArray(p)?Object.assign(document.createElement('b'),{textContent:p[0]}):p))}
+const bad=raw=>/\p{L}/u.test(raw.normalize('NFC'))?`Our builders only have plans for A to Z. Try "${[...raw.trim()].slice(0,14).join('')}" the way it is spelled on a passport or a coffee cup.`:'We need at least one letter, A to Z. The builders are standing around.';
+function start(){setItems('HELLO',true);demo=true;say($('cap'),['HELLO'],' would look like this: a haunted house, an egg hotel, two lighthouses and an observatory. What does yours build?');size()}
+$('name').oninput=()=>{wake();const raw=$('name').value,{s,odd,cut}=fold(raw),has=/[A-Z]/.test(s);if(!raw.trim()){items=[];start();$('open').disabled=true;return}
+  if(demo){items=[];demo=false}
+  const c=setItems(s);size();$('open').disabled=!has;
+  if(!has)say($('cap'),bad(raw));else if(cut)say($('cap'),['Council limit: 14 buildings.'],' The rest of the letters are camping just outside town.');else{const q=c&&c!==' '?c:c===' '?' ':s.trim().slice(-1);if(q===' ')say($('cap'),['A tree.'],' Every town needs a gap to sit in.');else say($('cap'),[q+' is for '+low(q)+'. '],L[q][1],odd?' (We could only build the A to Z letters.)':'')}
+  town.setAttribute('aria-label','A pixel town at dusk spelling '+s)};
+$('fm').onsubmit=e=>{e.preventDefault();wake();const r=fold($('name').value);if(!/[A-Z]/.test(r.s))return;$('name').blur();open(r.s)};
+function open(s){setItems(s.trim(),true);cur=report(s);cheer=now()+.3;TW=null;$('tt').hidden=true;$('pal').value='';$('tsay').textContent='';$('say').textContent='';$('build').hidden=true;$('rep').hidden=false;$('rep').classList.remove('in');void $('rep').offsetWidth;$('rep').classList.add('in');
+  const W=Math.min(608,document.documentElement.clientWidth-32);px($('rn'),cur.s,Math.max(2,Math.min(5,Math.floor((W-60)/(tw(cur.s,1)+2)))),'#fff','#0c4334',W-50);say($('rp'),'Population ',[cur.pop.toLocaleString('en')],', '+cur.popq);
+  $('rt').dataset.l=1;px($('rt'),cur.name.toUpperCase(),W>500?4:cur.name.length>16?2.5:3,'#ff8a3c','',W);$('rd').textContent=cur.desc;$('rw').textContent=cur.why;
+  const row=(a,...b)=>{const d=document.createElement('div'),t=document.createElement('dt'),x=document.createElement('dd');t.dataset.l=1;px(t,a,2,'#ffce6b');say(x,...b);d.append(t,x);return[d,t]};
+  const m=row('MAYOR',[cur.mayor[1]],cur.mayor[2]),mc=mk(13,11);map(mc.getContext('2d'),MAY[cur.mayor[0]].r,0,0,MAY[cur.mayor[0]].p);mc.style.cssText='width:52px;height:44px;margin-top:8px';m[1].append(mc);
+  $('dl').replaceChildren(m[0],row('STREET',cur.note)[0],row('LAW',cur.law)[0],row('RUMOUR',cur.rum)[0]);
+  $('dir').replaceChildren(...cur.u.map(c=>{const li=document.createElement('li'),d=document.createElement('div'),cv=mk(26,46);cv.getContext('2d').drawImage(sprite(c,2,6),0,0);const n=cnt(cur.w)[c];say(d,[c+' · '+L[c][0]+(n>1?' ×'+n:'')],L[c][1]);li.append(cv,d);return li}));
+  album(cur.id,'dl');size();scrollTo(0,0);$('rn').focus({preventScroll:true});[0,1,2,4,5,7].forEach((n,i)=>tone(nt(n+2),.25+i*.09,.22,'triangle',.09))}
+$('again').onclick=()=>{album(null,'build');cur=null;TW=null;cheer=null;$('rep').hidden=true;$('build').hidden=false;$('friend').hidden=true;$('name').value='';items=[];$('open').disabled=true;start();scrollTo(0,0);$('name').focus({preventScroll:true})};
+$('tf').onsubmit=e=>{e.preventDefault();wake();const raw=$('pal').value,r=fold(raw);if(!/[A-Z]/.test(r.s)){$('tsay').textContent=bad(raw);return}$('pal').blur();$('tsay').textContent=r.cut?'Council limit: we built the first 14 letters.':'';TW=twin(cur.s,r.s.trim());TW.t0=now()+.25;$('tt').hidden=false;$('bsay').textContent='';const[a,b]=$('tn').children;a.textContent=TW.A.s;b.textContent=TW.B.s;say($('t1'),['Shared buildings: '+TW.sh.length+'. '],TW.share);say($('t2'),['Trade route. '],TW.trade);say($('t3'),['The bridge. '],TW.treaty);tc.setAttribute('aria-label',`The towns of ${TW.A.s} and ${TW.B.s}, joined by a bridge`);twSize();draw();
+  [...TW.B.w].forEach((c,i)=>pop(c,.25+i*.07));$('tt').scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'nearest'})};
+/* card */
+function card(){const W=1080,H=1920,c=mk(W,H),g=c.getContext('2d'),R=cur,it=[...R.s].map(ch=>({ch})),SH=720;g.fillStyle=INK;g.fillRect(0,0,W,H);
+  const k=fit(0,it,W,SH,9),w=Math.ceil(W/k),h=Math.floor(SH/k),s=mk(w,h);scene(s.getContext('2d'),w,h,{lay:place(it,w,h),id:R.id,t:2.2,people:9,still:true,anon:1});g.imageSmoothingEnabled=false;g.drawImage(s,0,0,w*k,h*k);
+  const mid=(t,y,q,col,b,sh)=>{const x=Math.round((W-tw(t,b)*q)/2);if(sh)txt(g,t,x+q,y+q,sh,q,b);txt(g,t,x,y,col,q,b)};
+  const NMU=R.name.toUpperCase(),nk=Math.min(13,Math.floor(860/tw(NMU,1))),nw=tw(NMU,1)*nk+110,sw=Math.max(nw,560),sy=h*k+4,sh=nk*8+100;g.fillStyle='#8a98a0';g.fillRect(W/2-sw*.3,sy+sh,14,34);g.fillRect(W/2+sw*.3-14,sy+sh,14,34);g.fillStyle='#14624c';g.fillRect((W-sw)/2,sy,sw,sh);g.strokeStyle='#eef3e4';g.lineWidth=6;g.strokeRect((W-sw)/2+13,sy+13,sw-26,sh-26);
+  mid(NMU,sy+32,nk,'#fff',1,'#0c4334');mid('POPULATION '+R.pop,sy+sh-52,3,'#ffce6b',1);
+  let y=sy+sh+46;
+  const para=(t,q,col,x,wd,lh)=>{wrap(t,Math.floor(wd/q)).forEach(l=>{txt(g,l,x,y,col,q);y+=lh})};para(R.desc,4,'#eef3e4',72,950,42);y+=8;
+  [['MAYOR',R.mayor[1]+'. '+R.mayor[2]],['LAW',R.law],['RUMOUR',R.rum]].forEach(a=>{g.fillStyle='#3d5a60';for(let x=72;x<1008;x+=16)g.fillRect(x,y,8,4);y+=18;const y0=y;txt(g,a[0],72,y0,'#ffce6b',4,1);para(a[1],4,'#eef3e4',290,730,39);y+=4});card.y=y;
+  mid('What does your name build?',1816,5,'#ffce6b');mid('ctmimitti.github.io/pixel-tests/town',1868,4,'#a9c0bd');return c}
+function twinCard(){const W=1080,H=1920,c=mk(W,H),g=c.getContext('2d'),X=TW;g.fillStyle=INK;g.fillRect(0,0,W,H);let k=6,S;for(;k>2;k--){S=twLay(X,Math.ceil(W/k),Math.floor(840/k),null);if(S.h*k<=930)break}
+  const cv=mk(S.w,S.h);scene(cv.getContext('2d'),S.w,S.h,{...S,t:2.2,still:true,anon:1});g.imageSmoothingEnabled=false;g.drawImage(cv,0,0,S.w*k,S.h*k);let y=S.h*k+34;
+  const mid=(t,cx,y,q,col,sh)=>{const x=Math.round(cx-tw(t,1)*q/2);if(sh)txt(g,t,x+q,y+q,sh,q,1);txt(g,t,x,y,col,q,1)};
+  [[X.A,48],[X.B,576]].forEach(([r,x])=>{const nk=T[r.id][0].toUpperCase(),q0=Math.floor(410/tw(nk,1)),wd=nk.split(' '),ls=q0>3||wd.length<2?[nk]:[wd.slice(0,-1).join(' '),wd[wd.length-1]],q=Math.min(ls.length>1?4:9,Math.floor(410/Math.max(...ls.map(l=>tw(l,1))))),pp='POPULATION '+r.pop;g.fillStyle='#14624c';g.fillRect(x,y,456,142);g.strokeStyle='#eef3e4';g.lineWidth=5;g.strokeRect(x+10,y+10,436,122);ls.forEach((l,i)=>mid(l,x+228,ls.length>1?y+24+i*38:y+28+Math.round((63-q*7)/2),q,'#fff','#0c4334'));mid(pp,x+228,y+102,3,'#ffce6b')});
+  g.fillStyle='#d2583c';g.fillRect(504,y+64,72,14);y+=184;
+  [['SHARED',X.sh.length+' '+(X.sh.length===1?'building. ':'buildings. ')+X.share],['TRADE',X.tradeC],['BRIDGE',X.treaty]].forEach(a=>{g.fillStyle='#3d5a60';for(let x=72;x<1008;x+=16)g.fillRect(x,y,8,4);y+=26;txt(g,a[0],72,y,'#ffce6b',4,1);wrap(a[1],182).forEach(l=>{txt(g,l,290,y,'#eef3e4',4);y+=40});y+=8});twinCard.y=y;
+  mid('What does your name build?',540,1816,5,'#ffce6b');mid('ctmimitti.github.io/pixel-tests/town',540,1868,4,'#a9c0bd');return c}
+const link=()=>URLB+'#t='+cur.id,note2=t=>{$('say').textContent=t};
+async function saveCv(cv,name,out){const b=await new Promise(r=>cv.toBlob(r,'image/png')),f1=new File([b],name,{type:'image/png'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f1]})){try{await navigator.share({files:[f1]});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);out.textContent='Saved as '+name+'.'}
+$('save').onclick=()=>saveCv(card(),'my-town.png',$('say'));$('tsave').onclick=()=>saveCv(twinCard(),'our-bridge.png',$('bsay'));
+async function copy(t){try{await navigator.clipboard.writeText(t);note2('Link copied. It says what kind of town, not whose.')}catch(e){note2(link())}}
+$('copy').onclick=()=>copy(link());
+$('share').onclick=async()=>{const t=`My name turned out to be ${an(cur.name)}. What does yours build?`;if(navigator.share){try{await navigator.share({text:t,url:link()});return}catch(e){if(e.name==='AbortError')return}}copy(t+' '+link())};
+function hashIn(){const m=location.hash.match(/^#t=([a-z-]+)$/);if(m&&Object.hasOwn(T,m[1])){friend=m[1];$('friend').hidden=false;say($('friend'),"Your friend's town was ",[an(T[friend][0])+'.'],' Now build yours.')}else $('friend').hidden=true}
+addEventListener('hashchange',hashIn);addEventListener('resize',()=>{size();twSize()});window.visualViewport?.addEventListener('resize',()=>{if(!cur)size()});
+px($('twh'),'TWIN YOUR TOWN',3,'#ffce6b','#a8431a');px($('dirh'),'WHO LIVES WHERE',3,'#ffce6b','#a8431a');icon();hashIn();start();requestAnimationFrame(loop);
+</script></body></html>
