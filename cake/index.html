@@ -1,0 +1,262 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cut the Cake. Upset No One.</title><meta name="description" content="Five odd guests, six plates, four cuts. Slice the cake, hand it out, and find out how you share.">
+<meta property="og:title" content="Cut the cake. Upset no one."><meta property="og:description" content="Five odd guests, six plates, four cuts. One of them will say something."><meta property="og:image" content="https://ctmimitti.github.io/pixel-tests/cake/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://ctmimitti.github.io/pixel-tests/cake/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#17584f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%23f7a3bd' d='M1 2h6v2h-6z'/%3E%3Cpath fill='%23ffe9b8' d='M1 4h6v3h-6z'/%3E%3Cpath fill='%23b3202f' d='M1 5h6v1h-6zM3 0h2v2h-2z'/%3E%3C/svg%3E">
+<style>
+:root{--cloth:#17584f;--cloth2:#1c655b;--ink:#2a1520;--cream:#fff6e3;--berry:#b3202f;--butter:#ffd35c;--pink:#f9b3c8}
+*{box-sizing:border-box}html{background:var(--cloth)}
+body{margin:0;min-height:100svh;color:var(--cream);background:repeating-linear-gradient(90deg,#0000 0 24px,#ffffff0b 24px 48px),repeating-linear-gradient(0deg,#0000 0 24px,#ffffff0b 24px 48px),var(--cloth);font:500 17px/1.42 ui-rounded,"Arial Rounded MT Bold",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:524px;margin:auto;padding:max(12px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
+h1,h2{font-weight:900;letter-spacing:-.025em;text-wrap:balance;line-height:1}h1{font-size:clamp(36px,11.4vw,56px);margin:8px 0 10px}h1 b{color:var(--butter);font-weight:900;display:block}
+p{margin:0 0 12px}canvas{image-rendering:pixelated;display:block;margin:auto}
+button{font:inherit;font-weight:800;line-height:1.15;min-height:52px;width:100%;border:0;border-radius:14px;padding:10px 14px;background:var(--cream);color:var(--ink);cursor:pointer;margin:0 0 10px;display:block;box-shadow:0 4px 0 #0a2e29}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #0a2e29}button:focus-visible,canvas:focus-visible,h2:focus-visible,a:focus-visible{outline:3px solid var(--butter);outline-offset:3px}h2:focus{outline:0}
+button:disabled{opacity:.55;cursor:default}.go{background:var(--butter)}.ink{background:var(--cloth);color:#fff}.red{background:var(--berry);color:#fff}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}[hidden]{display:none!important}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;min-height:46px}.top button{width:auto;margin:0;min-height:44px;padding:6px 14px;font-size:15px;box-shadow:0 3px 0 #0a2e29}#cnt{font-weight:800;font-size:18px}
+#wrap{position:relative;margin:0 auto 8px;touch-action:none;user-select:none;-webkit-user-select:none}#stage{touch-action:none;cursor:crosshair}
+.g{position:absolute;margin:0;padding:0;min-height:0;background:none;box-shadow:none;border-radius:10px;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}.g:active{transform:none;box-shadow:none}
+.g:disabled{opacity:1}.serve .g{pointer-events:auto;cursor:pointer}.serve .g:hover{background:#ffffff1c}
+.g span{background:var(--c);color:var(--k);font-size:13px;line-height:1;padding:4px 7px;border-radius:7px;white-space:nowrap;font-weight:800;box-shadow:0 2px 0 #0a2e29}
+#say{background:var(--cream);color:var(--ink);border-radius:14px;padding:9px 13px;margin:0 0 10px;min-height:44px;font-size:16px;line-height:1.3;display:flex;align-items:center}
+.paper{background:var(--cream);color:var(--ink);border-radius:18px;padding:16px;margin:0 0 16px;box-shadow:0 5px 0 #0a2e29}.paper h2{font-size:clamp(29px,9vw,42px);color:var(--berry);margin:2px 0 10px}
+ul{list-style:none;margin:14px 0 0;padding:0}li{display:grid;grid-template-columns:60px 1fr auto;gap:0 10px;align-items:center;padding:7px 0;border-top:2px solid #2a152022;font-size:15px;line-height:1.3}li canvas{width:60px;height:63px;margin:0}li b{display:block}li i{font-style:normal;font-weight:900;font-size:22px}
+#fr{background:var(--pink);color:var(--ink);padding:11px 14px;border-radius:14px}
+small{font-size:14px;display:block;margin-top:12px}a{color:var(--butter);display:inline-block;padding:12px 0}
+#sv{position:fixed;inset:0;background:#0a2e29f2;padding:16px;overflow:auto;z-index:5;text-align:center}#sv img{max-width:min(100%,330px);display:block;margin:0 auto 12px}
+</style></head><body><main>
+<section id="home"><p id="fr" hidden></p><h1>Cut the cake. <b>Upset no one.</b></h1><canvas id="hero" width="164" height="210" role="img" aria-label="Five odd guests around a pink cake: a boulder, a cactus with pearls, a small raincloud, a lamp, and an anglerfish in a tie"></canvas><p style="margin-top:10px">Five guests, six plates, four cuts. One plate is yours. <span class="nn"></span> possible results.</p><button class="go" id="go">Give me the knife</button><small>For fun. Nothing you do here leaves your device unless you share it. Made with code and AI tools. © 2026 mimitti</small><a href="../">More pixel tests</a></section>
+<section id="play" hidden><div class="top"><span id="cnt"></span><span style="display:flex;gap:8px"><button id="snd" aria-pressed="true">Sound on</button><button id="undo">Undo</button></span></div>
+<div id="wrap"><canvas id="stage" width="164" height="210" tabindex="0" role="application"></canvas></div>
+<p id="say" aria-live="polite"></p><div class="row"><button id="auto" hidden>Serve for me</button><button id="next" class="go"></button></div></section>
+<section id="res" hidden><div class="paper"><span>How you cut the cake</span><h2 id="rn" tabindex="-1"></h2><p id="rt"></p><canvas id="map" width="136" height="136" role="img"></canvas><div class="row" style="margin-top:12px"><button class="red" id="card">Save card</button><button id="share" class="ink">Send to a friend</button></div><ul id="ls"></ul><p id="ex" style="margin:10px 0 0;font-size:15px"></p></div>
+<button class="go" id="again">Bake another cake</button><p id="pair" class="paper" hidden></p><p id="kinds"></p><small>For fun. Nothing you do here leaves your device unless you share it. Made with code and AI tools. © 2026 mimitti</small><a href="../">More pixel tests</a></section></main>
+<div id="sv" hidden><img id="si" alt="Your result card"><p>Hold the picture to save it.</p><button id="sc" style="max-width:330px;margin:auto">Close</button></div>
+<script>{
+const $=i=>document.getElementById(i),W=164,H=210,CX=82,CY=108,R=54,D=2*R+1,SIDE=10,MAX=4,TAU=Math.PI*2;
+// ---- results: name, page text (you), card text (me), what you did
+const RS={
+whole:['The Whole Cake Situation','You did not cut the cake. You pulled it toward you. Five guests got nothing and watched it go past.','I did not cut the cake. I pulled it toward me. Five guests got nothing and watched it go past.','took the entire cake and maintained eye contact'],
+handoff:['Not My Problem Now','You handed one uncut cake to {F} and stepped back. Everyone else is now {F}\'s department.','I handed one uncut cake to {F} and stepped back. Everyone else is now {F}\'s department.','handed somebody a whole cake and left'],
+cook:["The Cook's Share",'{Y}% for you. "I did the cutting" is a sentence you had ready before the knife was out.','{Y}% for me. "I did the cutting" is a sentence I had ready before the knife was out.','kept at least half and called it a cutting fee'],
+later:['The Foil Wrapper','{L}% is still sitting on the stand. You said "someone might want more." You know exactly who, and you know what time tonight.','{L}% is still sitting on the stand. I said "someone might want more." I know exactly who, and I know what time tonight.','left cake on the stand and went to find the foil'],
+slicer:['The Bread Slicer','Every cut in the same direction. It was round. You saw that it was round. The end pieces are mostly frosting and regret.','Every cut in the same direction. It was round. I saw that it was round. The end pieces are mostly frosting and regret.','cut a round cake like a loaf'],
+protractor:['The Protractor','Only {S} percentage points between the biggest share and the smallest. Nobody can complain, and Vera is furious about that.','Only {S} percentage points between the biggest share and the smallest. Nobody can complain, and Vera is furious about that.','gave everyone the same share, then checked it'],
+eleven:['The Eleven Piecer','Eleven pieces. Four straight cuts cannot make more than that. There are six plates. Nobody asked for the record.','Eleven pieces. Four straight cuts cannot make more than that. There are six plates. Nobody asked for the record.','got eleven pieces out of four cuts'],
+fine:["The I'm Fine, Really",'Everyone got cake except you. You said you were not hungry. You will be eating icing off the knife in about four minutes.','Everyone got cake except me. I said I was not hungry. I will be eating icing off the knife in about four minutes.','served everybody, then licked the knife'],
+missed:['The One You Missed','Five people got cake. {N} got a clean plate and a long look at it. You will hear about this at the next party, if you are invited.','Five people got cake. {N} got a clean plate and a long look at it. I will hear about this at the next party, if I am invited.','forgot exactly one person'],
+chairs:['Musical Chairs','{P} pieces, six plates. You put the knife down early and let the table work it out. {N} got nothing.','{P} pieces, six plates. I put the knife down early and let the table work it out. {N} got nothing.','cut too few pieces and hoped'],
+circle:['The Inner Circle','There were {p} pieces, which is plenty. {N} still got none. That was not a counting problem.','There were {p} pieces, which is plenty. {N} still got none. That was not a counting problem.','had enough pieces and still picked favorites'],
+sliver:['The Technically A Slice','{T} received {t}% of a cake. You could read a newspaper through it. You still said "there you go."','{T} received {t}% of a cake. You could read a newspaper through it. I still said "there you go."','served a slice you could read through'],
+tiny:['The Tiny One For Me','You gave yourself {Y}%, {m} at the table. Then you looked at everyone else\'s plate until it got uncomfortable.','I gave myself {Y}%, {m} at the table. Then I looked at everyone else\'s plate until it got uncomfortable.','asked for a tiny one, then watched the others'],
+surgeon:['The Cherry Surgeon','One cherry, and you went straight through it. Now two pieces have half a cherry and neither is happy.','One cherry, and I went straight through it. Now two pieces have half a cherry and neither is happy.','cut the only cherry in half'],
+inspector:['The Quality Inspector','You got {b}, {Y}%. Someone has to check that the cake is safe, and you checked it the hardest.','I got {b}, {Y}%. Someone has to check that the cake is safe, and I checked it the hardest.','took the biggest share for safety reasons'],
+favorite:['The Obvious Favorite','{F} got {f}%. Nobody else came close. You said the cake "just fell that way." Cakes do not fall that way.','{F} got {f}%. Nobody else came close. I said the cake "just fell that way." Cakes do not fall that way.','had a favorite guest and a bad poker face'],
+cherry:['The Cherry Pilot','There was one cherry on this cake. You held the knife, you did the serving, and the cherry landed on you. Dolores noticed.','There was one cherry on this cake. I held the knife, I did the serving, and the cherry landed on me. Dolores noticed.','ended up with the cherry, somehow'],
+eyeball:['The Eyeballer','Smallest share {l}%, biggest {h}%. You squinted and said "that looks about right," and it did, from across the room.','Smallest share {l}%, biggest {h}%. I squinted and said "that looks about right," and it did, from across the room.','squinted and said "that looks about right"']};
+// wording for special cases: [page, card]
+const VT={
+all:['You cut {p} pieces and kept every one. Five guests got nothing. They did get to watch.','I cut {p} pieces and kept every one. Five guests got nothing. They did get to watch.'],
+one:['{F} got the entire cake, all {p} pieces. {N} got nothing. You said it "just fell that way."','{F} got the entire cake, all {p} pieces. {N} got nothing. I said it "just fell that way."'],
+two:['Four people got cake. {N} got clean plates. You will hear about this at the next party, and you will be hungry.','Four people got cake. {N} got clean plates. I will hear about this at the next party, and I will be hungry.'],
+ghand:['You never cut it. You asked the game to serve, and it gave the whole cake to {F}. One piece, six plates, what did you expect?','I never cut it. I asked the game to serve, and it gave the whole cake to {F}. One piece, six plates, what did I expect?'],
+gchairs:['{P} pieces, six plates. The game did the serving, but it cannot serve pieces you did not cut. {N} got nothing.','{P} pieces, six plates. The game did the serving, but it cannot serve pieces I did not cut. {N} got nothing.'],
+geye:['The game did the serving. The knife work was all yours: smallest share {l}%, biggest {h}%. From across the room, it looks about right.','The game did the serving. The knife work was all mine: smallest share {l}%, biggest {h}%. From across the room, it looks about right.']};
+const N=Object.keys(RS).length;
+// ---- guests: name, tag color, tag ink, letter, position, lines [none, tiny, small, fair, big], cherry line
+const GS=[
+{n:'Vera',c:'#8fd06a',k:'#17300f',p:[2,10],q:'the cactus aunt',l:['No, no. I will just hold my purse.','I have earrings bigger than this.','Your cousin gave me more. At a funeral.','That is a correct slice. I am surprised.','Are you after something in my will?'],ch:'A cherry. At last, some manners.'},
+{n:'Gordon',c:'#b9c4d6',k:'#1b2433',p:[62,-1],q:'the boulder',l:['I waited nine thousand years for this.','I sat on it. Was that it?','Hm. Small. I also started small.','Good. Cake.','This is the best day since the glacier.'],ch:'Little red friend.'},
+{n:'Kevin',c:'#f59a4a',k:'#331404',p:[122,10],q:'the anglerfish from Accounting',l:['I will be raising this in the meeting.','Is this the slice or the receipt?','That is below the sixth I had budgeted.','This matches my spreadsheet. Thank you.','I cannot expense this much cake.'],ch:'Listing one cherry under assets.'},
+{n:'Phil',c:'#bfe3f7',k:'#12303f',p:[2,154],q:'the small raincloud',l:['It is okay. It is okay. It is not okay.','I can still see the plate through it.','It is nice. I am only drizzling a bit.','For me? It just stopped raining.','I have never been this sunny. Is it safe?'],ch:'I got the cherry! Nobody look at me!'},
+{n:'Dolores',c:'#ffd35c',k:'#33210a',p:[122,154],q:'the lamp',l:['Turn me off. I have seen enough.','I have dusted off more than this.','I will remember this in the dark.','Fine. You may sit near me.','Darling, I am absolutely lit.'],ch:'The cherry goes with my shade.'},
+{n:'You',c:'#fff6e3',k:'#2a1520',p:[62,172],q:'your plate',l:['You had air.','You had a tasting portion.','You had a modest piece.','You had a proper piece.','You had to use both hands.'],ch:'You also got the cherry.'}];
+const LT={V:'101101101101010',G:'011100101101011',K:'101101110101101',P:'110101110100100',D:'110101101101110',Y:'101101010010010',O:'111101101101111',U:'101101101101111',I:'111010010010111',T:'111010010010010',S:'011100010001110',F:'111100110100100',N:'1000111001101011001110001',M:'1000111011101011000110001',E:'111100110100111',"'":'010010000000000'};
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const word=(c,s,x,y,col,z=1)=>{c.fillStyle=col;for(const ch of s){const L=LT[ch],w=L.length/5;for(let k=0;k<L.length;k++)if(L[k]==='1')c.fillRect(x+k%w*z,y+(k/w|0)*z,z,z);x+=(w+1)*z}};
+const BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],dith=(x,y)=>(BY[(y&3)*4+(x&3)]+.5)/16-.5;
+// ---- guest sprites, 40x42, moods: 0 waiting 1 happy 2 miffed 3 crushed 4 overfed
+const cache={};
+function sprite(g,m){const key=g+'_'+m;if(cache[key])return cache[key];const o=mk(40,42),c=o.getContext('2d',{willReadFrequently:true});
+ const B=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h)};
+ const E=(cx,cy,rx,ry,p)=>{for(let y=Math.floor(cy-ry);y<=cy+ry;y++)for(let x=Math.floor(cx-rx);x<=cx+rx;x++){const u=(x-cx)/(rx+.3),v=(y-cy)/(ry+.3);if(u*u+v*v>1)continue;if(typeof p==='string'){B(x,y,1,1,p);continue}const l=(-.55*u-.75*v+1)/2+dith(x,y)*.16;B(x,y,1,1,p[Math.max(0,Math.min(p.length-1,Math.floor(l*p.length)))])}};
+ const K='#24121c',WH='#fffdf5';
+ const eye=(x,y,w,h)=>{if(m===1){B(x,y+1,w,1,K);B(x-1,y+2,1,1,K);B(x+w,y+2,1,1,K);return}if(m===3){B(x-1,y-1,w+2,h+2,WH);B(x+(w>>1),y+1,1,2,K);return}if(m===4){B(x-1,y-1,w+2,h+2,WH);B(x,y,w,h,K);B(x,y,1,1,WH);return}B(x,y,w,h,WH);if(m===2){B(x-1,y,w+2,2,K);B(x+1,y+2,2,h-2,K)}else{B(x+1,y+1,2,h-1,K)}};
+ const mouth=(x,y,w,ink=K,tng='#d9485f')=>{if(m===0)B(x,y,w,1,ink);else if(m===1){B(x-1,y-1,1,1,ink);B(x+w,y-1,1,1,ink);B(x,y,w,1,ink);B(x+1,y+1,w-2,1,tng);B(x+1,y+2,w-2,1,ink)}else if(m===2){B(x,y,w,1,ink);B(x-1,y+1,1,1,ink);B(x+w,y+1,1,1,ink)}else if(m===3){B(x,y-1,w,1,ink);B(x-1,y,1,2,ink);B(x+w,y,1,2,ink);B(x,y,w,2,tng)}else{B(x+(w>>1)-2,y-1,4,4,ink);B(x+(w>>1)-1,y+1,2,1,tng)}};
+ if(g===0){ // Vera: cactus, cat-eye glasses, pearls
+  const G=['#23562f','#2f7a3d','#4d9c4b','#7cc062'];E(6,20,4,4,G);B(5,22,7,4,G[1]);B(5,22,7,1,G[2]);E(34,16,4,4.5,G);B(28,20,8,4,G[1]);B(28,20,7,1,G[2]);
+  E(20,16,10.5,13,G);B(10,17,21,17,G[2]);for(let y=17;y<34;y++){B(10,y,2,1,G[3]);B(13+(y%2),y,1,1,G[3]);B(24,y,3,1,G[1]);B(27,y,4,1,G[0])}
+  for(const[x,y]of[[13,7],[25,8],[11,24],[28,25],[17,25],[23,27],[34,14],[5,19],[20,5]]){B(x,y,1,1,'#f4f0c0');B(x+1,y-1,1,1,'#f4f0c0')}
+  E(20,2.5,3,2,'#e2487b');B(16,2,2,2,'#ff8bb0');B(22,2,3,2,'#b52c5c');B(19,2,3,1,'#ffd35c');
+  B(10,12,9,7,'#c3202f');B(21,12,9,7,'#c3202f');B(8,11,3,2,'#c3202f');B(29,11,3,2,'#c3202f');B(19,14,2,1,'#c3202f');B(11,11,3,1,'#ff7b7b');B(26,11,3,1,'#ff7b7b');B(12,13,6,5,'#d8f0e2');B(22,13,6,5,'#d8f0e2');eye(13,14,4,3);eye(23,14,4,3);
+  mouth(17,22,6,'#a01235','#ff7a94');for(let i=0;i<7;i++)B(11+i*3,27+[0,1,2,2,2,1,0][i],2,2,i%2?'#fff':'#e6e0ee');
+  B(8,32,25,3,'#e58a5a');B(8,32,25,1,'#ffb083');B(10,35,21,6,'#b9562f');B(10,35,5,6,'#d97345');B(26,35,5,6,'#8a3a1e')}
+ else if(g===1){ // Gordon: boulder with moss
+  const S=['#474f63','#67718a','#8b97ae','#b3bfd1','#d2dbe6'],w=[7,11,14,16,17,18,18,19,19,19,19,19,19,20,20,20,20,20,20,20,20,19,19,18,17];
+  w.forEach((q,j)=>{const y=14+j;for(let x=20-q;x<20+q-(j<5?2:0);x++){let l=(20-x)/42+(26-y)/40+.5+dith(x,y)*.12;if(x>26+((y*7)%3)&&y>18)l-=.16;if(y>31)l-=.12;B(x,y,1,1,S[Math.max(0,Math.min(4,Math.floor(l*5)))])}});
+  for(const[x,y,l]of[[5,30,4],[8,31,3],[30,19,3],[32,20,2],[33,21,1],[27,34,4]])B(x,y,l,1,'#474f63');
+  [[9,14,18,'#4e8f3c'],[8,15,21,'#4e8f3c'],[6,16,9,'#3a7030'],[17,16,6,'#3a7030'],[26,16,5,'#3a7030'],[7,17,3,'#3a7030'],[19,17,2,'#3a7030'],[11,13,13,'#79bd55'],[10,14,5,'#79bd55'],[20,14,4,'#79bd55']].forEach(([x,y,l,f])=>B(x,y,l,1,f));
+  for(let j=0;j<12;j++){const q=Math.ceil(j/2);for(let x=-q;x<=q;x++)B(24+x-(j>>2)+2,2+j,1,1,(x+j)%5<2?'#fff6e3':x>1?'#c23c62':'#ef6a8d')}E(26,2,1.6,1.6,'#ffd35c');
+  if(m===2||m===3){B(8,m===3?20:21,7,2,S[0]);B(25,m===3?20:21,7,2,S[0])}eye(10,23,4,4);eye(26,23,4,4);if(m===3){B(9,28,2,5,'#7fd0f5');B(30,28,2,3,'#7fd0f5')}mouth(16,30,8);if(m===1||m===4){B(7,28,3,2,'#e79aa8');B(30,28,3,2,'#e79aa8')}}
+ else if(g===2){ // Kevin: anglerfish, shirt and tie
+  const F=['#7d2b14','#b4461a','#dd6a24','#f59a4a'];B(26,5,1,7,F[1]);B(20,3,6,1,F[1]);B(18,4,2,1,F[1]);const u=m===3?'#8a8f8a':m===2?'#ff5a4a':'#fff27a';E(16,6,3,3,u);B(15,4,1,2,'#fff');if(m===1||m===4)for(const[x,y]of[[11,6],[21,7],[12,2],[13,10]])B(x,y,1,1,u);
+  for(let i=0;i<6;i++){B(33+i,17+i-(i>3?i:0),2,9-i,F[i%2+1])}for(let i=0;i<5;i++)B(23+i*2,9+(i>2?i-1:0),2,5,F[i%2]);
+  E(19,22,16,12.5,F);for(const[x,y]of[[28,18],[31,22],[27,24],[24,13],[12,13],[30,28]])B(x,y,2,1,F[1]);
+  const op=m===3?4:m===4?5:m===1?3:0;B(4,24,26,4+op,'#3d0d10');B(5,27+op,24,2,F[3]);B(4,23,27,1,m===2?F[0]:F[1]);for(let i=0;i<6;i++){B(6+i*4,24,2,2,WH);B(6+i*4,26,1,1,WH);B(8+i*4,25+op,2,2,WH);B(9+i*4,24+op,1,1,WH)}if(m===1){B(3,22,2,2,F[0]);B(30,21,2,3,F[0])}if(m===2){B(3,25,2,3,F[0]);B(30,25,2,3,F[0])}
+  eye(10,15,5,5);eye(21,16,4,4);if(m===2){B(8,13,8,2,F[0]);B(20,14,7,2,F[0])}
+  B(8,34,23,8,'#fffdf5');B(24,34,7,8,'#cfd6e6');B(12,34,6,2,'#e4e9f4');B(20,34,6,2,'#e4e9f4');B(17,34,4,3,'#1d4f9c');B(18,37,3,5,'#2f6fd0');B(18,39,3,1,'#ffd35c')}
+ else if(g===3){ // Phil: raincloud, bow tie
+  const C=m===3?['#4a5a76','#647696','#8496b4','#a4b4cc']:m===2?['#7c8fae','#9fb1cb','#c0cfe1','#dbe6f0']:['#8fb4d3','#b9d6ea','#def0fa','#ffffff'];
+  if(m===1||m===4){for(const[x,y,w,h]of[[29,0,2,4],[37,4,3,2],[35,1,2,2],[22,2,2,2],[37,11,3,2]])B(x,y,w,h,'#ffb52e');E(30,9,6.5,6.5,['#ff9d2e','#ffc83d','#ffe37a'])}
+  E(9,22,8,7.5,C);E(31,21,8,8,C);E(15,14,9,9,C);E(26,13,8,8,C);E(20,23,16,8.5,C);B(8,29,25,2,C[0]);
+  eye(12,17,4,5);eye(24,17,4,5);if(m!==1){const h=m===3?13:m===2?14:13;B(11,h+1,3,1,C[0]);B(14,h,2,1,C[0]);B(26,h+1,3,1,C[0]);B(24,h,2,1,C[0])}B(8,23,4,2,'#f2a3b6');B(28,23,4,2,'#f2a3b6');mouth(17,25,6);
+  B(13,30,5,5,'#e4a11b');B(22,30,5,5,'#b97a0d');B(18,31,4,3,'#ffd35c');B(14,31,1,2,'#ffe9a0');
+  if(m===3)for(const[x,y,l]of[[6,33,4],[10,37,4],[15,37,3],[21,36,4],[26,38,3],[30,33,4],[34,36,3]])B(x,y,2,l,'#6fc3f0');else if(m===2)for(const[x,y]of[[8,34],[30,35],[20,38]])B(x,y,1,3,'#8fd0f2');else if(m===0)B(9,34,1,2,'#8fd0f2')}
+ else if(g===4){ // Dolores: table lamp
+  const on=m===1||m===4,off=m===3,S=off?['#5a4760','#725a75','#8a708a','#9c839b']:on?['#f0a63a','#ffc94f','#ffe384','#fff6c4']:['#b9762c','#dc9c3c','#f0bc58','#f9d684'];
+  if(on)for(const[x,y,w,h]of[[0,8,3,1],[0,18,2,1],[37,8,3,1],[38,18,2,1],[2,1,2,2],[36,1,2,2]])B(x,y,w,h,'#fff2a6');
+  B(18,0,4,3,'#a87224');B(19,0,1,2,'#ffe08a');for(let y=3;y<26;y++){const q=9+Math.floor((y-3)*.36);for(let x=20-q;x<20+q;x++){const l=.5+(18-x)/(q*2.6)+dith(x,y)*.14-((x-20+40)%6===0?.13:0);B(x,y,1,1,S[Math.max(0,Math.min(3,Math.floor(l*4)))])}}
+  B(11,3,18,1,'#b3202f');B(3,25,34,2,'#b3202f');B(4,25,12,1,'#e4526a');for(let x=3;x<37;x+=3)B(x,27,2,3+(x%2),x%2?'#b3202f':'#e4526a');
+  eye(11,11,5,4);eye(24,11,5,4);if(m!==1){const L=off?'#4a3850':'#8e4a78';if(m!==3&&m!==4){B(10,10,7,2,L);B(23,10,7,2,L)}B(9,9,1,2,K);B(8,8,1,1,K);B(30,9,1,2,K);B(31,8,1,1,K)}else{B(9,13,1,1,K);B(30,13,1,1,K)}B(27,18,1,1,K);mouth(17,20,6,'#8f1230','#ff8b9b');
+  B(18,29,4,6,'#a87224');B(18,29,1,6,'#ffe08a');B(16,31,8,2,'#cf9436');E(20,39,11,4,['#7a4c14','#a87224','#cf9436','#ffe08a'])}
+ else{ // your plate
+  E(20,15,19,10,['#c9bfd2','#e6dfe9','#fffdf5']);E(20,14,13,6,['#fffdf5','#f0e9f0','#dcd2e2']);if(m===0||m===3)word(c,g===6?'ME':'YOU',g===6?16:15,12,'#b3202f');else{const h=m===4?10:m===1?7:4,w=m===4?20:m===1?15:8;for(let x=0;x<w;x++){const t=Math.floor(x/w*4);B(20-(w>>1)+x,13-h+t,1,h+2-t+(t>>1),'#ffe2a6');B(20-(w>>1)+x,13-h+t,1,2,'#f58fb0');B(20-(w>>1)+x,15-(h>>1),1,1,'#b3202f')}}
+  B(0,4,1,18,'#dfe7ea');B(38,4,2,9,'#dfe7ea');B(39,13,1,9,'#aebcc2')}
+ // dark outline
+ const im=c.getImageData(0,0,40,42),d=im.data,a=(x,y)=>x<0||y<0||x>39||y>41?0:d[(y*40+x)*4+3],P=[];for(let y=0;y<42;y++)for(let x=0;x<40;x++)if(!a(x,y)&&(a(x-1,y)||a(x+1,y)||a(x,y-1)||a(x,y+1)))P.push([x,y]);P.forEach(([x,y])=>B(x,y,1,1,'#14221f'));
+ return cache[key]=o}
+// ---- cake
+const inside=(x,y)=>x*x+y*y<=R*R+R*.6,CH=[25,-23];
+const TOP=(()=>{const o=mk(D,D),c=o.getContext('2d',{willReadFrequently:true}),P=['#d96c92','#ea85a7','#f59dba','#fbb6cc','#ffd0de'];
+ for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){if(!inside(x,y))continue;const r=Math.hypot(x,y)/R;let l=.62-(x+y*1.3)/(R*5.5)+dith(x,y)*.13;if(r>.95)l-=.25;c.fillStyle=P[Math.max(0,Math.min(4,Math.floor(l*5)))];c.fillRect(x+R,y+R,1,1)}
+ let s=7;const rn=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<70;i++){const a=rn()*TAU,r=Math.sqrt(rn())*36,x=Math.round(Math.cos(a)*r)+R,y=Math.round(Math.sin(a)*r)+R;c.fillStyle=['#fff6e3','#ffd35c','#4fb6a6','#b3202f','#6d5bd0'][i%5];c.fillRect(x,y,i%2?2:1,i%2?1:2)}
+ for(let i=0;i<16;i++){const x=Math.round(Math.cos(i/16*TAU+.2)*46)+R,y=Math.round(Math.sin(i/16*TAU+.2)*46)+R;for(const[r,f,q]of[[5.2,'#cf9f9f',1],[4.7,'#fff3dc',0],[2.8,'#efd3b8',0],[1.7,'#fffdf5',0]]){c.fillStyle=f;for(let j=-6;j<=6;j++)for(let k=-6;k<=6;k++)if(j*j+k*k<=r*r)c.fillRect(x+k,y+j+q,1,1)}c.fillStyle='#fff';c.fillRect(x-3,y-2,1,2)}
+ for(const[t,x,y]of[["IT'S",24,34],['FINE',28,56]]){word(c,t,x+1,y+1,'#c55f85',3);word(c,t,x,y,'#5b2417',3)}
+ const x=CH[0]+R,y=CH[1]+R;for(let j=-7;j<=7;j++)for(let k=-7;k<=7;k++){const q=j*j+k*k;if(q<=50){c.fillStyle=q>38?'#e6c7ae':'#fff6e3';c.fillRect(x+k,y+j,1,1)}}for(let j=-5;j<=5;j++)for(let k=-5;k<=5;k++)if(j*j+k*k<=27){c.fillStyle=k+j>3?'#7d0f20':k+j<-3?'#e8485a':'#c3202f';c.fillRect(x+k,y+j,1,1)}c.fillStyle='#fff';c.fillRect(x-3,y-3,2,1);c.fillRect(x-3,y-2,1,1);c.fillStyle='#4d7a2c';for(const[a,b]of[[0,-4],[1,-5],[1,-6],[2,-7],[3,-8],[4,-8]])c.fillRect(x+a,y+b,1,1);return o})();
+// a cut is {a: angle of its normal, d: distance from the center}
+const cutOf=(x0,y0,x1,y1)=>{let nx=-(y1-y0),ny=x1-x0;const l=Math.hypot(nx,ny);nx/=l;ny/=l;let d=x0*nx+y0*ny;return{x:nx,y:ny,d}};
+const sgn=(c,x,y)=>x*c.x+y*c.y>=c.d?1:0;
+function build(cuts){const cnt={},Q=3,tot=[];let all=0;const id=new Int16Array(D*D).fill(-1);
+ for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){if(!inside(x,y))continue;for(let j=0;j<Q;j++)for(let i=0;i<Q;i++){const X=x+(i-1)/3,Y=y+(j-1)/3;let m=0;for(let k=0;k<cuts.length;k++)m|=sgn(cuts[k],X,Y)<<k;const o=cnt[m]||(cnt[m]={m,a:0,sx:0,sy:0});o.a++;o.sx+=X;o.sy+=Y;all++;if(i===1&&j===1)id[(y+R)*D+x+R]=m}}
+ const L=Object.values(cnt).sort((a,b)=>b.a-a.a),map={},pcs=[];
+ for(const o of L){if(o.a/all<.0025&&pcs.length){let t=-1;for(let k=0;k<cuts.length;k++){const q=map[o.m^(1<<k)];if(q!==undefined&&(t<0||q<t))t=q}if(t<0)t=0;map[o.m]=t;pcs[t].a+=o.a;continue}map[o.m]=pcs.length;pcs.push({m:o.m,a:o.a,cx:o.sx/o.a,cy:o.sy/o.a})}
+ for(let i=0;i<id.length;i++)if(id[i]>=0)id[i]=map[id[i]];
+ const tp=TOP.getContext('2d').getImageData(0,0,D,D).data;
+ pcs.forEach((p,k)=>{p.area=p.a/all;p.dx=0;p.dy=0;cuts.forEach((c,b)=>{const s=(p.m>>b&1)?1:-1;p.dx+=s*c.x;p.dy+=s*c.y});
+  const o=mk(D,D+SIDE),c=o.getContext('2d'),im=c.createImageData(D,D+SIDE),d=im.data,put=(x,y,r,g,b)=>{const q=(y*D+x)*4;d[q]=r;d[q+1]=g;d[q+2]=b;d[q+3]=255};
+  for(let x=0;x<D;x++)for(let y=0;y<D;y++){const i=y*D+x;if(id[i]!==k)continue;if(y===D-1||id[i+D]!==k){const drip=3+((x*7)%11<4?2:0)+((x*5)%7<2?1:0),outer=y===D-1||id[i+D]<0;for(let s=1;s<=SIDE;s++){let f=outer?(s<=drip?[232,120,156]:s>=SIDE-1?[196,134,78]:[255,226,170]):s<=2?[240,140,172]:s===6||s===7?[179,32,47]:(x+s)%5===0?[232,190,120]:[250,214,150];const e=x>R+20?.86:1;if(!d[((y+s)*D+x)*4+3])put(x,y+s,f[0]*e,f[1]*e,f[2]*e)}}}
+  for(let i=0;i<D*D;i++)if(id[i]===k){const q=i*4;put(i%D,i/D|0,tp[q],tp[q+1],tp[q+2])}
+  c.putImageData(im,0,0);p.img=o;const w=mk(D,D+SIDE),z=w.getContext('2d');z.drawImage(o,0,0);z.globalCompositeOperation='source-in';z.fillStyle='#ffe11f';z.fillRect(0,0,D,D+SIDE);p.sil=w;const e=mk(D,D+SIDE),n=e.getContext('2d');n.drawImage(w,0,0);n.globalCompositeOperation='source-in';n.fillStyle='#14100c';n.fillRect(0,0,D,D+SIDE);p.dk=e});
+ // flag spots: inside the piece, clear of lettering, cherry and other flags where possible
+ const done=[],BX=[[-31,-21,47,18,1],[-27,1,54,18,1],[17,-32,17,17,2.5]],ov=(x,y,b)=>Math.max(0,Math.min(x+10,b[0]+b[2])-Math.max(x-1,b[0]))*Math.max(0,Math.min(y+2,b[1]+b[3])-Math.max(y-14,b[1]));
+ const spot=pcs.map(()=>[1e9,0,0]);pcs.map((_,k)=>k).reverse().forEach(k=>{const p=pcs[k],b=spot[k];for(let y=-R+4;y<=R;y+=2)for(let x=-R+2;x<=R-2;x+=2){const i=(y+R)*D+x+R;if(id[i]!==k)continue;let c=Math.hypot(x-p.cx,y-6-p.cy)*1.6;for(const q of BX)c+=ov(x,y,q)*q[4];for(const q of done)c+=ov(x,y,q)*5;for(const[a,e]of[[-2,0],[2,0],[0,-3],[9,-8]]){const X=x+a+R,Y=y+e+R;if(X<0||Y<0||X>=D||Y>=D||id[Y*D+X]!==k)c+=9}if(c<b[0]){b[0]=c;b[1]=x;b[2]=y}}p.fx=b[1];p.fy=b[2];done.push([b[1]-1,b[2]-14,11,16,1])});
+ const h=cuts.some(c=>Math.abs(CH[0]*c.x+CH[1]*c.y-c.d)<=3);return{cuts,pcs,id,cherry:id[(CH[1]+R)*D+CH[0]+R],half:h}}
+const LIFT=8;
+function flag(c,x,y,g,me){const q=GS[g];x=Math.round(x);y=Math.round(y);c.fillStyle='#14221f';c.fillRect(x-1,y-13,1,15);c.fillRect(x,y-14,10,9);c.fillStyle='#fff';c.fillRect(x,y-13,1,14);c.fillStyle=q.c;c.fillRect(x+1,y-13,8,7);word(c,g===5?(me?'M':'Y'):q.n[0],x+(g===5&&me?2:3),y-12,q.k)}
+function drawCake(c,B,cx,cy,o={}){const g=o.gap??1.2,lift=k=>(o.sel===k?LIFT:0);
+ const P=B.pcs.map((p,k)=>({p,k,x:Math.round(cx-R+p.dx*g),y:Math.round(cy-R+p.dy*g)-lift(k)})).sort((a,b)=>(a.k===o.sel)-(b.k===o.sel)||a.p.cy+a.p.dy-b.p.cy-b.p.dy);
+ for(const q of P){if(o.sel===q.k)for(const[im,n]of[[q.p.dk,3],[q.p.sil,2]])for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++)if(i*i+j*j<=n*n+1)c.drawImage(im,q.x+i,q.y+j);c.drawImage(q.p.img,q.x,q.y)}
+ if(o.own)for(const q of P)if(o.own[q.k]>=0&&!(o.hide&&o.hide(q.k)))flag(c,q.x+R+q.p.fx,q.y+R+q.p.fy,o.own[q.k],o.me)}
+function doily(c,cx,cy,r=60){c.fillStyle='#0f4038';disc(c,cx,cy+5,r+2);for(const[q,f]of[[1,'#cfe5dd'],[0,'#f4fbf6']]){c.fillStyle=f;for(let i=0;i<30;i++)disc(c,Math.round(cx+Math.cos(i/30*TAU)*(r-3)),Math.round(cy+2+q+Math.sin(i/30*TAU)*(r-3)),5);disc(c,cx,cy+2+q,r-2)}c.fillStyle='#17584f';for(let i=0;i<30;i++)c.fillRect(Math.round(cx+Math.cos(i/30*TAU)*(r-2)),Math.round(cy+2+Math.sin(i/30*TAU)*(r-2)),1,2)}
+function disc(c,x,y,r){for(let j=-r;j<=r;j++){const w=Math.floor(Math.sqrt(r*r-j*j+r*.5));c.fillRect(x-w,y+j,w*2+1,1)}}
+const doilyC=(()=>{const o=mk(W,H);doily(o.getContext('2d'),CX,CY+4);return o})();
+function knife(c,x,y){x=Math.round(x);y=Math.round(y);const L=[['#14221f',-1],['',0]];for(const[f]of L){const e=f?1:0;for(let i=0;i<22;i++){c.fillStyle=f||(i<3?'#f3fafc':'#dbe8ee');c.fillRect(x+(i>>1)-e,y-i-e,4+(i>4?1:0)+e*2,1+e*2);if(!f){c.fillStyle='#8fa7b3';c.fillRect(x+(i>>1)+3+(i>4?1:0),y-i,1,1)}}for(let i=22;i<34;i++){c.fillStyle=f||'#b3202f';c.fillRect(x+(i>>1)-e,y-i-e,5+e*2,1+e*2);if(!f){c.fillStyle='#ef6a7a';c.fillRect(x+(i>>1),y-i,1,1);if(i===25||i===30){c.fillStyle='#ffd35c';c.fillRect(x+(i>>1)+2,y-i,1,1)}}}}}
+function chord(c){const h=Math.sqrt(Math.max(0,R*R-c.d*c.d));return[c.x*c.d-c.y*h,c.y*c.d+c.x*h,c.x*c.d+c.y*h,c.y*c.d-c.x*h]}
+function dots(c,q,ext=5){let[x0,y0,x1,y1]=chord(q),l=Math.hypot(x1-x0,y1-y0)||1,ux=(x1-x0)/l,uy=(y1-y0)/l;for(let i=-ext;i<l+ext;i++){const X=Math.round(CX+x0+ux*i),Y=Math.round(CY+y0+uy*i);c.fillStyle='#14221f';c.fillRect(X-1,Y-1,3,3)}for(let i=-ext;i<l+ext;i++){if(((i+99)%6)>3)continue;c.fillStyle='#fff';c.fillRect(Math.round(CX+x0+ux*i),Math.round(CY+y0+uy*i),1,1)}}
+function scene(c,B,o={}){c.clearRect(0,0,W,H);c.drawImage(doilyC,0,0);const mv=o.t!==undefined;
+ [1,0,2].forEach(g=>gd(g));drawCake(c,B,CX,CY,o);[3,4,5].forEach(g=>gd(g));
+ function gd(g){const m=o.moods?o.moods[g]:0,p=GS[g].p;let y=p[1]+(g===1?1:0),x=p[0];if(mv&&g<5){y+=Math.round(Math.sin(o.t*(m===1||m===4?.011:.003)+g*1.7)*(m===1||m===4?1.4:.6));if(m===2&&Math.sin(o.t*.004+g)>.93)x+=Math.round(Math.sin(o.t*.06))}c.drawImage(sprite(g,m),x,Math.max(0,y))}
+ if(o.aim)dots(c,o.aim);if(o.kn)knife(c,o.kn[0],o.kn[1])}
+// ---- measuring
+const whole=v=>{const a=v.map(x=>x*100),f=a.map(Math.floor);let r=100-f.reduce((x,y)=>x+y,0);a.map((x,i)=>[x-f[i],i]).sort((x,y)=>y[0]-x[0]).slice(0,r).forEach(q=>f[q[1]]++);return f};
+const shares=(B,own)=>{const s=Array(7).fill(0);B.pcs.forEach((p,k)=>s[own[k]<0?6:own[k]]+=p.area);return s};
+const band=s=>s<=0?0:s<.05?1:s<.12?2:s<.24?3:4,mood=(s,end)=>s<=0?(end?3:0):s<.05?3:s<.12?2:s<.3?1:4;
+const pct=(p,s)=>s>0&&p===0?'<1':String(p);
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const PW=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven'];
+function judge(B,own,by){ // by: how "Serve for me" dealt the pieces, if it was used
+ const s=shares(B,own),p=whole(s),n=B.pcs.length,g=s.slice(0,5),me=s[5],six=s.slice(0,6),six1=p.slice(0,6),snub=g.map((x,i)=>x<=0?i:-1).filter(i=>i>=0),mx=Math.max(...six),mn=Math.min(...six),top=g.indexOf(Math.max(...g)),low=g.indexOf(Math.min(...g)),so=[...six].sort((a,b)=>b-a),cu=B.cuts;
+ const par=cu.length>=3&&cu.every(a=>cu.every(b=>Math.abs(a.x*b.x+a.y*b.y)>=Math.cos(14*Math.PI/180)));let k,v;
+ if(n===1)k=me>0?'whole':'handoff';else if(me>=.5){k='cook';if(me>.9999)v='all'}else if(g[top]>.9999){k='favorite';v='one'}else if(s[6]>=.1)k='later';else if(g[top]>=.6&&n>2)k='favorite';else if(par)k='slicer';else if(mx-mn<=.045)k='protractor';else if(n===11)k='eleven';
+ else if(!snub.length&&me<=0)k='fine';else if(snub.length===1){k=me<=0&&n<6?'chairs':'missed';if(me<=0)v='two'}else if(snub.length>1)k=n<6?'chairs':'circle';
+ else if(g[low]<.035)k='sliver';else if(me<=mn&&me<.1)k='tiny';else if(B.half)k='surgeon';else if(me===mx&&me>=.2)k='inspector';else if(so[0]===g[top]&&so[0]>=so[1]*1.5)k='favorite';else if(own[B.cherry]===5)k='cherry';else k='eyeball';
+ if(k==='chairs')v='';
+ // the game dealt the pieces (or the player's changes made no difference): judge only the cutting
+ const game=!!by&&(by.every((x,i)=>x===own[i])||judge(B,by).k===k);
+ if(game&&!['later','cook','whole'].includes(k)){v='';if(n===1){k='handoff';v='ghand'}else if(par)k='slicer';else if(mx-mn<=.045)k='protractor';else if(n===11)k='eleven';else if(n<6){k='chairs';v='gchairs'}else if(B.half)k='surgeon';else{k='eyeball';v='geye'}}
+ const no=snub.map(i=>GS[i].n),z=me<=0,cnt=a=>six1.filter(x=>x===a).length>1,lo=Math.min(...six1),hi=Math.max(...six1);
+ const mkT=i=>{const V={F:GS[top].n,f:p[top],T:GS[low].n,t:pct(p[low],g[low]),l:pct(lo,mn),h:hi,N:!z?list(no):i?list([...no,'I']):list(['You',...no]),Y:pct(p[5],me),L:p[6],S:((mx-mn)*100).toFixed(1),p:PW[n],P:PW[n][0].toUpperCase()+PW[n].slice(1),m:cnt(p[5])?'tied for the smallest share':'the smallest share',b:cnt(p[5])?'a tie for the biggest share':'the biggest share'};
+  let t=v?VT[v][i]:RS[k][i+1];if(['cook','later','slicer','favorite'].includes(k)&&!v&&(no.length||z))t+=' {N} got nothing.';if(B.half&&k!=='surgeon')t+=i?' I also cut the only cherry in half.':' You also cut the only cherry in half.';return t.replace(/\{(\w)\}/g,(_,q)=>V[q])};
+ return{k,text:mkT(0),mine:mkT(1),s,p,n,own,B,game}}
+// ---- play
+let S,M,fr=null,snd=true,ac,blob=null,had=[],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+try{had=JSON.parse(localStorage.cakeKinds||'[]');if(!Array.isArray(had))had=[];had=had.filter(x=>Object.hasOwn(RS,x))}catch(e){}
+document.querySelector('.nn').textContent=N;
+function tone(f,d=.12,ty='triangle',v=.12,w=0,to){if(!snd)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t=ac.currentTime+w,o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const slice=()=>{tone(1300,.13,'sawtooth',.035,0,300);tone(190,.12,'triangle',.2,.09,90)};
+const react=(g,m)=>{const b=[430,150,240,560,350,400][g];if(m===1||m===4){tone(b,.09);tone(b*1.5,.14,'triangle',.12,.08)}else{tone(b,.12,'square',.04);tone(b*.75,.2,'square',.04,.11)}};
+const say=(t,who)=>{const e=$('say');e.replaceChildren();const s=document.createElement('span');if(who){const b=document.createElement('b');b.textContent=who+': ';s.append(b)}s.append(t);e.append(s)};
+const btn=GS.map((g,i)=>{const b=document.createElement('button');b.className='g';b.style.cssText=`--c:${g.c};--k:${g.k};left:${(g.p[0]-(i%5===2||i===4?14:i===0||i===3?2:5))/W*100}%;top:${(i===5?172:g.p[1]<0?0:g.p[1])/H*100}%;width:${(i===1||i===5?50:56)/W*100}%;height:${(i===5?38:i===1?49:54)/H*100}%`;const s=document.createElement('span');b.append(s);b.onclick=()=>give1(i);$('wrap').append(b);return b});
+function moods(end){const s=shares(S.B,S.own);return GS.map((g,i)=>mood(s[i],end))}
+function ui(){const cut=S.ph==='cut',s=shares(S.B,S.own),left=S.own.filter(x=>x<0).length,p=whole(s);
+ $('wrap').className=cut?'':'serve';$('cnt').textContent=cut?`Cuts left: ${MAX-S.cuts.length}`:left?`To serve: ${left}`:'All served';
+ $('undo').textContent=cut?'Undo':'Recut';$('undo').disabled=cut&&!S.cuts.length;$('auto').hidden=cut;
+ $('next').textContent=cut?(S.cuts.length?`Serve ${S.B.pcs.length} pieces`:'Serve it whole'):left&&left<S.own.length?`Eat, save ${left}`:"Let's eat";$('next').disabled=!cut&&left===S.own.length;
+ btn.forEach((b,i)=>{b.disabled=cut;b.firstChild.textContent=GS[i].n+(cut?'':' '+pct(p[i],s[i])+'%');b.setAttribute('aria-label',`${GS[i].n}, ${GS[i].q}. ${cut?'':pct(p[i],s[i])+' percent so far.'}`)});
+ $('stage').setAttribute('aria-label',cut?`Cake with ${S.cuts.length} of 4 cuts. Drag across the cake, or use left and right arrows to turn the knife, up and down to move it, Enter to cut.`:`${S.own.length} pieces. ${S.sel>=0?'Selected a piece of '+Math.round(S.B.pcs[S.sel].area*100)+' percent.':''} Arrow keys pick a piece, keys 1 to 6 give it to Vera, Gordon, Kevin, Phil, Dolores or you.`)}
+function addCut(q){if(S.cuts.length>=MAX){say('That was the last cut. Serve it, or undo one.');return false}if(Math.abs(q.d)>R-1){say('That one missed the cake.');return false}
+ const near=S.cuts.some(c=>{const t=c.x*q.x+c.y*q.y;return Math.abs(t)>.9976&&Math.abs(c.d-q.d*Math.sign(t))<3});const B=build([...S.cuts,q]);if(near||B.pcs.length<=S.B.pcs.length){say('You already cut there. The cake noticed.');return false}
+ const wasHalf=S.B.half;S.cuts.push(q);S.B=B;S.own=B.pcs.map(()=>-1);S.at=performance.now();slice();try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
+ if(B.half&&!wasHalf)say('You cut the cherry. The only cherry.','Dolores');else if(S.cuts.length===MAX)say('Knife down. Now we find out who you like.','Vera');else say(...[['Oh good, it started.','Gordon'],['I saw the angle. I will say nothing.','Vera'],['Noted: two cuts. Continue.','Kevin'],['Take your time. I am only slightly raining.','Phil'],['Bold, darling.','Dolores'],['My calculator is ready.','Kevin']][(S.cuts.length*2+S.B.pcs.length+S.sd)%6]);ui();return true}
+const nextSel=()=>{S.sel=S.own.findIndex(x=>x<0)};
+function give1(g,quiet){if(S.ph!=='serve')return;if(S.sel<0){say('Tap a piece on the stand first, then a plate.');return}const k=S.sel;S.own[k]=g;const s=shares(S.B,S.own)[g],m=mood(s);if(!quiet){react(g,m);if(k===S.B.cherry&&!S.B.half)say(GS[g].ch,g<5?GS[g].n:'');else say(GS[g].l[band(s)],g<5?GS[g].n:'')}nextSel();ui()}
+function auto(){const o=S.B.pcs.map((p,k)=>k).sort((a,b)=>S.B.pcs[b].area-S.B.pcs[a].area);S.own.fill(-1);const s=Array(6).fill(0);for(const k of o){let g=0;for(let i=1;i<6;i++)if(s[i]<s[g]-1e-9)g=i;S.own[k]=g;s[g]+=S.B.pcs[k].area}S.by=S.own.slice();S.sel=-1;react(5,1);say('Served by size. Tap any piece to move it.');ui()}
+function start(){S={cuts:[],B:build([]),own:[-1],sel:-1,ph:'cut',at:0,aim:null,kn:null,key:null,sd:Math.random()*6|0};say('Drag the knife straight across the cake. You get four cuts.');show('play');ui();fit();if(!S.raf)loop(S);scrollTo(0,0)}
+function loop(me){if(S!==me||$('play').hidden)return;const t=performance.now(),q=Math.min(1,(t-S.at)/180);scene($('stage').getContext('2d'),S.B,{t:calm?undefined:t,gap:S.ph==='cut'?1.3*(calm?1:q):2.1,sel:S.sel,own:S.own,moods:moods(false),aim:S.aim||S.key&&keyCut(),kn:S.kn});requestAnimationFrame(()=>loop(me))}
+const keyCut=()=>{const a=S.key.a*Math.PI/180;return{x:-Math.sin(a),y:Math.cos(a),d:S.key.d}};
+const st=$('stage'),at=e=>{const r=st.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W-CX,(e.clientY-r.top)/r.height*H-CY]};let dn=null;
+function pieceAt(x,y){let b=-1,bd=1e9;S.B.pcs.forEach((p,k)=>{const lx=x-p.dx*2.1,ly=y-p.dy*2.1;for(let j=-9;j<=9;j++)for(let i=-9;i<=9;i++){const X=Math.round(lx+i),Y=Math.round(ly+j);if(X<-R||Y<-R||X>R||Y>R||S.B.id[(Y+R)*D+X+R]!==k)continue;const d=!i&&!j&&p.area<.1?-20:i*i+j*j-(p.area<.03?9:0);if(d<bd){bd=d;b=k}}});return b}
+st.addEventListener('pointerdown',e=>{if(dn)return;e.preventDefault();const p=at(e);if(S.ph==='serve'){const k=pieceAt(...p);if(k>=0){S.sel=k;tone(520,.06);say(`This piece is ${pct(Math.round(S.B.pcs[k].area*100),1)}% of the cake${k===S.B.cherry?', with '+(S.B.half?'half a':'the')+' cherry':''}. Who gets it?`);ui()}return}
+ S.key=null;try{st.setPointerCapture(e.pointerId)}catch(x){}dn={id:e.pointerId,p};S.kn=[p[0]+CX,p[1]+CY]});
+st.addEventListener('pointermove',e=>{if(!dn||dn.id!==e.pointerId)return;const p=at(e);S.kn=[p[0]+CX,p[1]+CY];const l=Math.hypot(p[0]-dn.p[0],p[1]-dn.p[1]);S.aim=null;if(l>6&&S.cuts.length<MAX){const q=cutOf(...dn.p,...p);if(Math.abs(q.d)<R)S.aim=q}});
+const up=(e,ok)=>{if(!dn||dn.id!==e.pointerId)return;const a=dn.p,p=at(e);dn=null;S.aim=S.kn=null;if(!ok)return;if(Math.hypot(p[0]-a[0],p[1]-a[1])<14){say(S.cuts.length<MAX?'Longer. Drag from one side of the cake to the other.':'No cuts left. Serve it, or undo one.');return}addCut(cutOf(...a,...p))};
+for(const n of['touchstart','touchmove','touchend'])st.addEventListener(n,e=>e.preventDefault(),{passive:false}); // a fast flick must not swallow the next tap
+st.addEventListener('pointerup',e=>up(e,true));st.addEventListener('pointercancel',e=>up(e,false));
+st.addEventListener('keydown',e=>{const k=e.key,ar={ArrowLeft:[-5,0],ArrowRight:[5,0],ArrowUp:[0,-3],ArrowDown:[0,3]}[k];if(S.ph==='cut'){if(ar){e.preventDefault();if(!S.key)S.key={a:0,d:0};else{S.key.a=(S.key.a+ar[0]+180)%180;S.key.d=Math.max(-51,Math.min(51,S.key.d+ar[1]))}say(`Knife at ${S.key.a} degrees, ${S.key.d?Math.abs(S.key.d)+' off center':'through the center'}. Enter to cut.`)}else if(k==='Enter'||k===' '){e.preventDefault();if(e.repeat)return;if(!S.key){S.key={a:0,d:0};return}addCut(keyCut())}}
+ else if(ar){e.preventDefault();const n=S.own.length,d=ar[0]+ar[1]>0?1:-1;S.sel=S.sel<0?0:(S.sel+d+n)%n;ui();say(`Piece ${S.sel+1} of ${n}, ${Math.round(S.B.pcs[S.sel].area*100)}%${S.sel===S.B.cherry?', with the cherry':''}. Keys 1 to 6 give it away.`)}else if(k>='1'&&k<='6'&&!e.repeat)give1(+k-1)});
+$('undo').onclick=()=>{if(S.ph==='serve'){S.ph='cut';S.by=null;S.sel=-1;S.own.fill(-1);say(S.cuts.length<MAX?'Pieces back on the stand. You may cut again.':'No cuts left. Undo one to change it.')}else{S.cuts.pop();S.B=build(S.cuts);S.own=S.B.pcs.map(()=>-1);say('We all agree that did not happen.')}ui()};
+$('next').onclick=()=>{if(S.ph==='cut'){S.ph='serve';S.key=null;nextSel();say('The raised piece is next. Tap a guest, or your own plate.');ui();st.focus({preventScroll:true})}else if(S.own.some(x=>x>=0))finish()};
+$('auto').onclick=auto;
+function mapTo(c,B,own,gap=2.1,me=false){c.fillStyle='#0a2e29';disc(c,68,72,63);c.fillStyle='#2f8274';disc(c,68,69,63);c.fillStyle='#246d61';disc(c,68,69,58);drawCake(c,B,68,62,{gap,own,me})}
+function finish(){M=judge(S.B,S.own.slice(),S.by);const r=RS[M.k];show('res');$('rn').textContent=r[0];$('rt').textContent=M.text;const c=$('map').getContext('2d');c.clearRect(0,0,136,136);mapTo(c,M.B,M.own);$('map').setAttribute('aria-label',`Your cake in ${M.n} pieces`);
+ $('ls').replaceChildren(...GS.map((g,i)=>{const l=document.createElement('li'),k=mk(40,42),d=document.createElement('span'),b=document.createElement('b'),n=document.createElement('i');k.getContext('2d').drawImage(sprite(i,mood(M.s[i],true)),0,i===5?8:0);b.textContent=g.n;d.append(b,M.own[M.B.cherry]===i&&!M.B.half&&i<5?g.ch:g.l[band(M.s[i])]);n.textContent=pct(M.p[i],M.s[i])+'%';l.append(k,d,n);return l}));
+ $('ex').textContent=(M.game?'"Serve for me" chose the plates. ':'')+(M.p[6]||M.s[6]>0?`Left on the stand: ${pct(M.p[6],M.s[6])}%. `:'')+`${M.n} ${M.n>1?'pieces':'piece'} from ${M.B.cuts.length} ${M.B.cuts.length===1?'cut':'cuts'}. Shares are measured from the real area of each piece.`;
+ if(!had.includes(M.k))had.push(M.k);try{localStorage.cakeKinds=JSON.stringify(had)}catch(e){}$('kinds').textContent=`Results found: ${had.length} of ${N}. Cut differently for another.`;
+ $('pair').hidden=!fr;if(fr)$('pair').textContent=fr===M.k?`You and your friend got the same result: ${r[0]}. Someone else should hold the knife.`:`One cake, two knives: your friend (${RS[fr][0]}) ${RS[fr][3]}. You (${r[0]}) ${r[3]}.`.replace(/"\./g,'."');
+ [523,659,784].forEach((f,i)=>tone(f,.3,'triangle',.1,i*.09));blob=null;$('card').textContent='Save card';const me=M;setTimeout(()=>card().toBlob(b=>{if(M===me)blob=b},'image/png'),60);fit();$('rn').focus({preventScroll:true});scrollTo(0,0)}
+function show(i){for(const s of['home','play','res'])$(s).hidden=s!==i}
+function fit(){const d=devicePixelRatio||1,w=Math.min(492,document.documentElement.clientWidth-32),z=(e,k,a,b)=>{k=Math.floor(k*d*2+.01)/d/2;e.style.width=a*k+'px';e.style.height=b*k+'px';return k};const k=z(st,Math.min(w/W,Math.max(1.75,(innerHeight-194)/H)),W,H);$('wrap').style.width=W*k+'px';z($('hero'),Math.min(w/W,Math.max(1.5,(innerHeight-($('fr').hidden?330:424))/H)),W,H);z($('map'),Math.min(2.6,(w-32)/136,Math.max(1.5,(innerHeight-420)/136)),136,136)}
+addEventListener('resize',fit);
+// ---- card
+const FF='ui-rounded,"Arial Rounded MT Bold",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+function wrapT(c,s,x,y,w,l){let a='';for(const q of s.split(' ')){if(c.measureText(a+q).width>w&&a){c.fillText(a.trim(),x,y);y+=l;a=''}a+=q+' '}c.fillText(a.trim(),x,y);return y+l}
+function cloth(c,w,h,q=60){c.fillStyle='#17584f';c.fillRect(0,0,w,h);c.fillStyle='#ffffff0b';for(let x=q;x<w;x+=q*2)c.fillRect(x,0,q,h);for(let y=q;y<h;y+=q*2)c.fillRect(0,y,w,q)}
+function rr(c,x,y,w,h,r,f){c.fillStyle=f;c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h);c.fill()}
+function card(m=M){const k=mk(1080,1920),c=k.getContext('2d'),r=RS[m.k];cloth(c,1080,1920);c.imageSmoothingEnabled=false;rr(c,50,82,980,1770,44,'#0a2e29');rr(c,50,70,980,1770,44,'#fff6e3');
+ c.fillStyle='#2a1520';c.font='700 36px '+FF;c.fillText('How I cut the cake',104,158);let z=108;do{z-=2;c.font=`900 ${z}px ${FF}`}while(c.measureText(r[0]).width>872);c.fillStyle='#b3202f';c.fillText(r[0],100,186+z*.72);
+ c.fillStyle='#2a1520';c.font='500 38px '+FF;const y=wrapT(c,m.mine,104,250+z*.72,872,50);
+ const q=mk(136,136);mapTo(q.getContext('2d'),m.B,m.own,2.1,true);const s=Math.min(5,Math.floor((1222-y+20)/136*2)/2),z1=136*s,my=Math.round(y-26+Math.max(0,(1240-y-z1)/2));c.drawImage(q,540-z1/2,my,z1,z1);
+ GS.forEach((g,i)=>{const o=[0,1,2,3,4,5][i],x=104+(o%3)*298,Y=1236+(o/3|0)*216;rr(c,x,Y,276,200,24,g.c==='#fff6e3'?'#f9b3c8':g.c);c.drawImage(sprite(i===5?6:i,mood(m.s[i],true)),x+10,Y+(i===5?72:62),120,126);c.fillStyle=g.k;c.font='800 34px '+FF;c.fillText(i===5?'Me':g.n,x+18,Y+44);c.textAlign='right';c.font=`900 ${m.p[i]>99?44:54}px ${FF}`;c.fillText(pct(m.p[i],m.s[i])+'%',x+262,Y+176);c.textAlign='left'});
+ c.fillStyle='#2a1520';c.font='900 46px '+FF;c.fillText('Cut the cake. Upset no one.',104,1732);c.font='600 36px '+FF;c.fillText('ctmimitti.github.io/pixel-tests/cake',104,1786);if(m.p[6]){c.font='600 30px '+FF;c.textAlign='right';c.fillText(`${m.p[6]}% left over`,976,158);c.textAlign='left'}return k}
+const give=async b=>{const f=new File([b],'cut-the-cake.png',{type:'image/png'}),tc=matchMedia('(pointer:coarse)').matches;$('card').textContent='Save card';if(tc&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}const u=URL.createObjectURL(b);if(tc){$('si').src=u;$('sv').hidden=false;$('sc').focus();return}const a=document.createElement('a');a.href=u;a.download='cut-the-cake.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),5e3)};
+$('card').onclick=()=>{if(blob)return give(blob);$('card').textContent='Making it...';setTimeout(()=>card().toBlob(b=>{blob=b;give(b)},'image/png'),30)};
+$('sc').onclick=()=>{$('sv').hidden=true;$('card').focus()};
+$('share').onclick=async()=>{const u=location.origin+location.pathname+'?r='+M.k,t=`I cut a cake for five odd guests and got: ${RS[M.k][0]}. How would you cut it?`,b=$('share');if(navigator.share){try{await navigator.share({text:t,url:u});return}catch(e){if(e.name==='AbortError')return}}try{await navigator.clipboard.writeText(t+' '+u);b.textContent='Link copied'}catch(e){b.style.overflowWrap='anywhere';b.textContent=u;return}setTimeout(()=>b.textContent='Send to a friend',2200)};
+$('go').onclick=$('again').onclick=start;
+$('snd').onclick=e=>{snd=!snd;e.currentTarget.textContent=snd?'Sound on':'Sound off';e.currentTarget.setAttribute('aria-pressed',snd);if(snd)tone(600,.08)};
+const f=new URLSearchParams(location.search).get('r');if(f&&Object.hasOwn(RS,f)){fr=f;$('fr').hidden=false;$('fr').textContent=`Your friend ${RS[f][3]}`.replace(/([^"])$/,'$1.').replace(/right"$/,'right."')+` Result: ${RS[f][0]}. Now you.`}
+if(location.search)try{history.replaceState(null,'',location.pathname)}catch(e){}
+const line=(deg,d=0)=>{const a=deg*Math.PI/180;return{x:-Math.sin(a),y:Math.cos(a),d}};
+scene($('hero').getContext('2d'),build([line(68,4),line(-25,-14)]),{gap:1.6,moods:[2,0,1,0,0,0],kn:[108,104]});fit();
+window.__cake={LIFT,RS,GS,build,judge,scene,sprite,card,mapTo,cloth,rr,wrapT,line,drawCake,knife,chord,cutOf,shares,mood,mk,FF,state:()=>({S,M}),W,H,CX,CY,R};
+}</script></body></html>
