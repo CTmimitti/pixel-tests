@@ -7,8 +7,12 @@
 #app{overflow-x:clip}#app.play{overflow:hidden;height:100dvh}#stage{width:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}#stage svg{display:block;width:100%;overflow:visible}#stage[hidden],#res[hidden],#go[hidden]{display:none}#res{position:relative;z-index:1}
 #stage [data-i]{cursor:grab}button{font:800 18px Archivo,Arial,sans-serif;color:#1d1f24;background:#fff;border:3px solid #1d1f24;border-radius:12px;padding:13px 18px;cursor:pointer;min-height:48px}button.p{background:#1d1f24;color:#fff}button:focus-visible{outline:4px solid #f05a3c;outline-offset:2px}
 #go{position:absolute;left:50%;transform:translateX(-50%);z-index:2;white-space:nowrap;padding:8px 20px;min-height:44px}
-#res{padding:14px 14px 24px;text-align:center}#res .card{border-radius:14px;overflow:hidden;border:3px solid #1d1f24;max-width:330px;margin:0 auto}#res .card svg{display:block;width:100%}#res small{background:#f4c64e;max-width:330px;margin:12px auto 0;padding:6px;border-radius:8px}#nt:empty{display:none}#res .b{display:grid;gap:10px;max-width:330px;margin:14px auto 0}small{display:block;margin-top:12px;font-size:14px}
+#res{padding:10px 8px 16px;text-align:center}#res .card{border-radius:14px;overflow:hidden;border:3px solid #1d1f24;max-width:max(300px,min(430px,calc((100dvh - 316px)*.818)));margin:0 auto}#res .card svg{display:block;width:100%}#res small{background:#f4c64e;max-width:330px;margin:12px auto 0;padding:6px;border-radius:8px}#nt:empty{display:none}#res .b{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:330px;margin:12px auto 0}#res .b button{padding:10px 6px;font-size:16px}#res small{text-wrap:balance}#res #sh{grid-column:1/3;font-size:18px}small{display:block;margin-top:12px;font-size:14px}
 @media(min-width:700px){#app,#app.play{overflow:visible}html,body.play{overflow:hidden}html:has(body:not(.play)){overflow:auto}}
+.wide{display:none}.txt h2{font:800 30px/1.06 Archivo,Arial,sans-serif;margin:2px 0 6px;text-wrap:balance}.txt p{margin:0 auto 10px;font-size:17px;line-height:1.3;max-width:340px;text-wrap:balance}.txt p+p{display:none}
+@media (min-aspect-ratio:8/5) and (max-height:500px){html,body,body.play{overflow-x:hidden}body{background:#f4c64e!important}#app{max-width:none}#app.play{overflow:hidden}#app.play #stage{height:100dvh}#stage svg{height:100%;overflow:hidden}#go{font-size:20px!important;min-height:48px;padding:8px 24px}
+#res{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,37%);grid-template-rows:1fr auto auto auto 1fr;gap:0 16px;min-height:100dvh;padding:8px max(16px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));text-align:left}#res .tall{display:none}#res .wide{display:block;grid-column:1;grid-row:1/6;max-width:none;width:100%;height:calc(100dvh - 16px);margin:0}#res .wide svg{height:100%}#res .txt{grid-column:2;grid-row:2}.txt h2{font:800 25px/1.06 Archivo,Arial,sans-serif;margin:0 0 7px;text-wrap:balance}.txt p{margin:0 0 5px;font-size:16px;line-height:1.3;max-width:none}.txt p+p{display:block}
+#res .b{grid-column:2;grid-row:3;max-width:none;margin:5px 0 0;gap:8px;width:100%}#res .b button{min-height:44px;padding:6px 4px}#res #sh{font-size:17px}#res small{grid-column:2;max-width:none;margin:4px 0 0;padding:0;line-height:1.2;font-size:12.5px;text-wrap:wrap}#res small br{display:none}#res .b button{min-height:42px}#res #nt{grid-row:4}#res #nt+small{grid-row:5}}
 </style></head><body><div id="app"><button id="go" hidden></button><div id="stage" role="application" aria-label="A dishwasher and thirteen dirty dishes. Drag them in."></div><div id="res" hidden aria-live="polite"></div></div>
 <script>
 // Some Assembly Required: line drawings. Everything returns an SVG string. Page = 528 x 816 (half letter at 96dpi).
@@ -81,6 +85,8 @@ function person(c,o={}){ // origin = hips. o: lh rh (hands), lf rf (feet), sit, 
   const py=o.noLegs?0:s?64:84,H=q=>tallG(c,q,py);if(o.parts)return{legs:H(legs),body:H(neck+body+(c.bottom==='dress'&&!o.noLegs?pa('M-18 5L18 5','none',6,c.shirt):'')),head:H(face),lA:H(lA),rA:H(rA)};
   const back=(o.lz==='back'?lA:'')+(o.rz==='back'?rA:''),front=(o.lz==='back'?'':lA)+(o.rz==='back'?'':rA);
   const all=H(back+legs+neck+body+(c.bottom==='dress'&&!o.noLegs?pa('M-18 5L18 5','none',6,c.shirt):'')+face+front);return o.r?g(all,`rotate(${o.r})`):all}
+const BW={Nina:.84,Walt:1.24,Gabe:.94,Tess:1,Rana:1.12},STAND={Nina:[[20,-38],[-18,-34]],Walt:[[-37,-16],[37,-16]],Gabe:[[20,-40],[6,-69]],Tess:[[-37,-14],[24,-52]],Rana:[[-7,-26],[8,-24]]};
+const who=(c,o={})=>{const p=person(c,{...o,parts:1}),w=BW[c.name]||1;return g(p.legs+p.body,`scale(${w} 1)`)+p.head+g(p.lA+p.rA,`scale(${w} 1)`)};
 // ---------- things ----------
 const mug=(c=PAP)=>pa('M14 -10C28 -12 28 10 13 8','none',7)+pa('M14 -10C28 -12 28 10 13 8','none',2.4,PAP)+pa('M-15 -16L15 -16L13 16Q0 20 -13 16Z',c)+ov(0,-16,15,4.5,G1);
 const plant=()=>pa('M0 -20C-4 -40 -26 -42 -30 -58C-10 -58 0 -46 0 -30C2 -54 14 -64 28 -66C28 -48 14 -36 2 -22Z',PAP)+ln(0,-20,-14,-42,2)+ln(2,-22,17,-50,2)+pa('M-18 -20L18 -20L13 14L-13 14Z',ACC)+re(-21,-26,42,10,2,ACC);
@@ -123,14 +129,14 @@ const LOOK=[ // five people, five systems
  {name:'Nina',by:'by height',f:(a,b)=>KIND[b.k].h-KIND[a.k].h,hair:'bob',hc:'#1d1f24',skin:'#fbe3d0',shirt:'#ffffff',pat:'stripe',pants:'#aab0b8',glasses:1},
  {name:'Walt',by:'in alphabetical order',sh:'A to Z',f:(a,b)=>NAME[a.k]<NAME[b.k]?-1:NAME[a.k]>NAME[b.k]?1:0,hair:'bald',hc:'#1d1f24',skin:'#8a5534',beard:1,shirt:'#f2b632',pat:'dots',pants:'#3c4049',size:'tall'},
  {name:'Gabe',by:'widest first',f:(a,b)=>KIND[b.k].w-KIND[a.k].w,hair:'curls',hc:'#8a4a2a',skin:'#f3c9a5',shirt:'#5d9a4a',pants:'#3c4049'},
- {name:'Tess',by:'by colour',f:(a,b)=>HUE(a)-HUE(b),hair:'pony',hc:'#c9782f',skin:'#dca578',shirt:'#f05a3c',bottom:'dress',size:'short'},
- {name:'Rana',by:'smallest first',f:(a,b)=>KIND[a.k].h-KIND[b.k].h,hair:'scarf',hc:'#7a5ac8',skin:'#dca578',shirt:'#f0a0b0',pants:'#3c4049'}];
-const home=i=>({x:[36,76,116,32,82,164,210,134,188,256,240,312,304][i],y:[534,534,534,612,612,534,534,612,612,534,612,612,536][i]});
+ {name:'Tess',by:'by color',f:(a,b)=>HUE(a)-HUE(b),hair:'pony',hc:'#c9782f',skin:'#dca578',shirt:'#f05a3c',bottom:'dress',size:'short'},
+ {name:'Rana',by:'smallest first',f:(a,b)=>KIND[a.k].h-KIND[b.k].h,hair:'scarf',hc:'#7a5ac8',skin:'#dca578',shirt:'#f0a0b0',pants:'#7a5ac8'}];
+const home=i=>side?{x:cx()+([36,76,116,20,72,164,210,125,179,256,236,304,300][i]-168)*Math.min(1.24,pw()/350),y:i in{3:1,4:1,7:1,8:1,10:1,11:1}?380:308}:({x:[36,76,116,26,70,164,210,120,170,256,230,306,298][i],y:[534,534,534,612,612,534,534,612,612,534,612,612,536][i]});
 function reset(){IT=START.map((k,i)=>({i,k,r:-1,c:0,l:0,up:1,...home(i),a:0}));phase='load';t0=0;flips=0;stats=null;P0=LOOK[(LOOK.indexOf(P0)+1+(P0?0:Math.random()*5|0))%5];face={brow:'one',mouth:'flat'}}
 const over=(a,b)=>a.r===b.r&&a.c<b.c+KIND[b.k].w&&b.c<a.c+KIND[a.k].w;
 function spot(it,r,c,list=IT){ // can it stand here? returns layer and height, or null
  const w=KIND[it.k].w,q={...it,r,c};if(c<0||c+w>COL)return null;const u=list.filter(o=>o!==it&&o.r===r&&over(o,q));
- if(!u.length)return{l:0,b:0};if(u.some(o=>o.l===1||KIND[o.k].w<2))return null;const b=Math.max(...u.map(o=>KIND[o.k].h));return b+KIND[it.k].h<=R[r].h?{l:1,b}:null}
+ if(!u.length)return{l:0,b:0};if(u.some(o=>o.l===1||KIND[o.k].w<2)||[...Array(w)].some((_,i)=>!u.some(o=>o.c<=c+i&&c+i<o.c+KIND[o.k].w)))return null;const b=Math.max(...u.map(o=>KIND[o.k].h));return b+KIND[it.k].h<=R[r].h?{l:1,b}:null}
 const topOf=it=>IT.some(o=>o!==it&&o.l===1&&it.l===0&&over(o,it));
 const place=(it,r,c,s)=>{it.r=r;it.c=c;it.l=s.l;it.b=s.b;it.x=X0+(c+KIND[it.k].w/2)*CW;it.y=R[r].y-s.b};
 function wash(list){ // spray comes from below each rack
@@ -149,7 +155,7 @@ const RES={
  soup:['You are growing soup','You left {up} things facing the ceiling. They are full, and they are warm.'],
  soak:['It needs to soak','You left a difficult one on the counter. It will be there on Thursday.'],
  second:['There will be a second load','{left} things are still on the counter, and you have already sat down.'],
- blocked:['The water never found them','{blocked} things sat on top of something large. They came out exactly as they went in.'],
+ blocked:['The water never found them','{blocked} things sat on top of something else. They came out exactly as they went in.'],
  lanes:['Every dish has a lane','The plates stand together. The mugs stand together. You would like this to be noticed.'],
  loners:['No two plates may touch','Three plates, all apart. You did not plan it. It says something anyway.'],
  fast:['You loaded it like it was moving','{sec} seconds for all of it. One of those was the lasagne dish.'],
@@ -162,30 +168,88 @@ function judge(){const w=wash(IT),n=k=>w.filter(x=>x===k).length,sec=Math.max(1,
  s.key=left.length===13?'empty':s.clean===13?'perfect':n('broken')?'broken':s.up>=4?'soup':left.length>=5?'second':left.some(o=>o.k==='pan'||o.k==='dish')?'soak':s.blocked>=2?'blocked':flips>=10?'turner':sec<=25&&!left.length?'fast':sec>=120?'slow':pl.length===3&&near(pl)&&near(mu)?'lanes':pl.length===3&&!pl.some(o=>pl.some(z=>z!==o&&z.r===o.r&&Math.abs(z.c-o.c)===1))?'loners':'fits';return s}
 const fill=s=>s.replace(/\{(\w+)\}/g,(m,k)=>stats[k]);
 // ---------- drawing ----------
-function machine(open=1,water=0,T=0){let c=po([[14,408],[346,408],[360,446],[0,446]],G1)+po([[96,416],[264,416],[268,438],[92,438]],PAP,2)+re(150,420,60,14,4,G2,2)+re(12,72,336,340,14,G2)+ci(292,77,2.4,ACC,0)+ci(304,77,2.4,INK,0)+ci(316,77,2.4,INK,0)+re(22,82,316,320,8,water?'#d5eef2':'#f7f9fa',2.4);
- for(const q of R){const y=q.y;c+=[...Array(COL+1)].map((_,i)=>ln(X0+i*CW,y-16,X0+i*CW,y,2,G3)).join('')+ln(26,y,334,y,4,DK)+ln(26,y,26,y-26,3,DK)+ln(334,y,334,y-26,3,DK)+ci(34,y+4,4,PAP,2)+ci(326,y+4,4,PAP,2);
-  const L=water?Math.cos(T*7+(q===R[0]?1:0)):1;c+=re(180-66*Math.abs(L),y+8,132*Math.abs(L),6,3,G3,2)}
+// phone held sideways: the machine on the left at full height, the dishes and the talking on the right
+const SIDE=matchMedia("(min-aspect-ratio:8/5) and (max-height:500px)"),VY=66,VHS=390,VX=-10;let side=false;
+const vw=()=>VHS*Math.max(1.6,innerWidth/innerHeight),cx=()=>(366+VX+vw())/2,pw=()=>VX+vw()-366;
+const FK=['fork','knife','spoon','fork','spoon','knife','fork','spoon'];
+function cutl(k,x,y){ // cutlery lying in the top tray, seen from the front edge
+ return k==='fork'?ln(x-15,y,x+4,y,3.2,G3)+pa(`M${x+4} ${y-3.4}h9M${x+4} ${y}h9M${x+4} ${y+3.4}h9M${x+4} ${y-3.4}v6.8`,'none',1.6,DK):k==='knife'?ln(x-15,y,x-3,y,5,DK)+pa(`M${x-2} ${y-2.6}L${x+12} ${y-2.6}Q${x+15} ${y+2} ${x-2} ${y+2.6}Z`,PAP,1.6):ln(x-15,y,x+4,y,3.2,G3)+ov(x+9,y,6,3.6,PAP,1.8)}
+function machine(open=1,water=0,T=0){const B=water?'#cfe6ec':'#e6ebef',W1=water?'#b7d6de':'#c9d0d7',W2=water?'#bddce4':'#d3d9df';
+ // the door, folded down towards you: steel liner, soap drawer, rinse cap, buttons on its edge
+ let c=po([[16,408],[344,408],[358,446],[2,446]],G2)+po([[28,412],[332,412],[342,441],[18,441]],G1,2)+po([[34,416],[82,416],[80,437],[30,437]],PAP,2.4)+po([[38,419],[62,419],[60,434],[35,434]],DK,1.8)+re(42,422,14,9,2,'#4fb3d9',1.8)+re(46,424.5,6,4,1,ACC,0)+po([[66,419],[79,419],[77,434],[65,434]],G2,1.6)
+  +ci(290,427,9,PAP,2.4)+ln(284,427,296,427,2.4)+ln(290,421,290,433,2.4)
+  +re(0,445,360,9,3,DK,2.4)+[0,1,2].map(k=>re(120+k*17,447.6,11,3.6,1.6,G2,0)).join('')+re(182,447.2,26,4.4,1,'#8ae0a0',0)+ci(224,449.4,2.2,ACC,0);
+ // the tub: a steel box you look into
+ c+=re(10,66,340,346,9,PAP)+re(20,76,320,328,7,B,2.4)+po([[20,76],[46,98],[46,372],[20,404]],W1,1.8)+po([[340,76],[314,98],[314,372],[340,404]],W1,1.8)+po([[20,76],[340,76],[314,98],[46,98]],W2,1.8)+po([[20,404],[46,372],[314,372],[340,404]],W2,1.8)
+  +[72,98,124,236,262,288].map(x=>ln(x,250,x,366,1.6,W1)).join('')+pa('M58 112L96 112M58 121L80 121','none',3,PAP)
+  +re(228,128,62,30,5,W2,1.8)+[0,1,2,3].map(k=>ln(236+k*15,134,236+k*15,152,2.4,G3)).join('')
+  +ov(180,389,34,8,G3,2)+[-18,-9,0,9,18].map(k=>ln(180+k,384.5,180+k,393.5,1.6,DK)).join('');
+ // third rack: a shallow tray of cutlery under the roof
+ c+=FK.map((k,n)=>cutl(k,58+n*35,93)).join('')+pa('M26 86L26 100L334 100L334 86','none',2.6,'#5a7f96')+[...Array(17)].map((_,n)=>ln(43+n*17.1,94,43+n*17.1,100,1.6,'#5a7f96')).join('');
+ for(const q of R){const y=q.y,BL='#5a7f96',L=water?Math.cos(T*7+(q===R[0]?1:0)):1,a=Math.abs(L);
+  // runner on each wall, spray arm on its pipe, then the wire basket
+  c+=ln(24,y+4,44,y-6,5,G3)+ln(336,y+4,316,y-6,5,G3)+re(174,y+6,12,q===R[0]?14:9,1,G3,1.8)+pa(`M${f1(180-104*a)} ${y+13}Q180 ${y+2} ${f1(180+104*a)} ${y+13}Q180 ${y+17} ${f1(180-104*a)} ${y+13}Z`,'#8fa3b0',2)+[-.8,-.55,-.3,.3,.55,.8].map(k=>ci(180+104*a*k,y+10.6,1.7,INK,0)).join('')+ci(180,y+10,5,DK,1.6);
+  c+=pa(`M28 ${y-26}L332 ${y-26}M28 ${y-13}L332 ${y-13}`,'none',1.8,'#9db6c4')+[...Array(COL+1)].map((_,k)=>pa(`M${f1(X0+k*CW)} ${y}L${f1(X0+k*CW)} ${y-24}`,'none',2.2,'#8aa9ba')).join('')+pa(`M26 ${y-28}L26 ${y}L334 ${y}L334 ${y-28}`,'none',3.6,BL)+[40,320].map(x=>ci(x,y+4,4.4,PAP,2.2)+ci(x,y+4,1.2,INK,0)).join('')}
  return c}
 function spray(T){let c='';R.forEach((q,r)=>{for(let k=0;k<20;k++){const x=X0+7+k*15,col=(x-X0)/CW|0;const un=IT.filter(o=>o.r===r&&o.l===0&&o.c<=col&&col<o.c+KIND[o.k].w)[0],stop=un&&KIND[un.k].w>1?q.y-3:q.y-q.h+8,ph=(T*260+k*37)%46;c+=ln(x,q.y+6,x,stop,4,'#3aa3b8',{'stroke-dasharray':'12 11','stroke-dashoffset':f1(ph),opacity:.9});if(un&&KIND[un.k].w>1)c+=pa(`M${x-5} ${stop+2}q5 -7 10 0`,'none',2,'#3aa3b8')}});for(let k=0;k<16;k++){const u=(T*.55+k*.31)%1,x=34+((k*67)%292)+Math.sin(T*3+k)*6;c+=ci(x,398-u*300,4+(k%4)*2.4,'rgba(255,255,255,.75)',2,'#3aa3b8')}return c}
-function item(it,o={}){const k=KIND[it.k],fl=k.f&&!it.up,st=o.st;let a=art(it.k,it.i,{clean:st==='clean'});
+function item(it,o={}){const k=KIND[it.k],fl=k.f&&!it.up,st=o.st;let a=art(it.k,it.i,{clean:st==='clean'||it.wc});
  if(fl)a=g(a,`translate(0 ${-k.h}) scale(1 -1)`);if(st==='full'&&!fl){const w=(it.k==='wine'||it.k==='glass')?8:it.k==='mug'?15:it.k==='pan'?0:k.w*11.5;a+=ov(-1,-k.h+2,w,4,'#8a7a4a',2)}
  if(st==='broken')a=pa('M-9 0Q0 -7 9 0Z',PAP,2.6)+ln(0,-3,-2,-28,3.4)+pa('M-10 -28L-6 -37L-2 -31L3 -40L7 -28Q0 -22 -10 -28Z','#f3eef6',2.4)+pa('M-17 0l4 -13l7 12ZM8 0l7 -15l4 14Z','#d8c8e4',2.4);
- return `<g data-i="${it.i}" transform="translate(${f1(it.x)} ${f1(it.y)}) rotate(${f1(it.a||0)}) scale(${o.s||1})">${re(-k.w*CW/2,-k.h-6,k.w*CW,k.h+10,0,'transparent',0)}${a}</g>`}
-const scale=it=>it.r<0&&drag!==it&&phase==='load'?(it.i===11||it.i===10?.8:.86):1;
+ return `<g data-i="${it.i}" transform="translate(${f1(it.x)} ${f1(it.y)}) rotate(${f1(it.a||0)}) scale(${o.s||1})">${(w=>re(-w/2,-k.h-6,w,k.h+10,0,'transparent',0))(it.r<0?Math.max(k.w*CW,42):k.w*CW)}${a}</g>`}
+const scale=it=>phase!=='load'?it.s||1:it.r<0&&drag!==it&&phase==='load'?(it.i===11||it.i===10?.8:.86):1;
 let msg='';let RM='';
+// the kitchen around the machine
+const books=(x,y)=>[[9,34,'#1f7a8c'],[8,29,ACC],[11,36,PAP],[8,31,'#5d9a4a']].reduce((r,[w,h,c])=>{r.s+=re(r.x,y-h,w,h,1,c,2.4)+ln(r.x+2,y-h+7,r.x+w-2,y-h+7,1.6);r.x+=w;return r},{x,s:''}).s;
+const jar=(x,y,c)=>re(x-10,y-26,20,26,4,PAP,2.4)+re(x-8,y-15,16,13,2,c,0)+re(x-8,y-32,16,7,2,DK,2);
+const above=()=>{if(side)return 0;const k=(stage.clientWidth||360)/360;return(innerHeight/k-640)/2}; // free wall over the drawing
+function wallS(){const c=cx(),l=c-pw()/2,u=Math.max(0,Math.min(1,(430-person0.x)/170));return phase==='load'?at(l+34,205,.8,plant())+books(l+68,217)+jar(l+130,217,'#f3a24a')+jar(l+156,217,'#d9a566')+at(c+38,203,.86,cat('loaf')):
+ (phase==='wash'?re(l+16,196,pw()*.36,7,2,'#c9885a',2.6)+at(l+42,184,.8,plant())+books(l+74,195)+jar(l+134,195,'#f3a24a')+at(l+pw()-34,392,1.02,lamp())+at(c+12,350,1.02,sofa(Math.min(270,pw()-92)))+at(c-44,346,.92,person(P0,{sit:1,lh:[-26,-34],rh:[26,-34],eyes:'tired',mouth:'flat',look:[3,-2]}))+at(c-44,300,1,po([[-34,-14],[0,-9],[34,-14],[34,18],[0,23],[-34,18]],PAP)+ln(0,-9,0,23,2)+[0,1,2].map(k=>ln(-27,-3+k*7,-7,0+k*7,2,G3)+ln(7,0+k*7,27,-3+k*7,2,G3)).join(''))+at(c+66,350,.95,cat('loaf')):'')+at(phase==='wash'?l+pw()-92:c-pw()*.3*u,phase==='wash'?190:268+24*u,phase==='wash'?1.9:3.4-1.4*u,clock(10+(phase==='wash'?((performance.now()/1000)%6)*.7:2),phase==='wash'?(performance.now()/1000%6)*42:30))}
+function sceneS(T){const c=cx(),l=c-pw()/2,load=phase==='load',px=c+pw()*.2+(person0.x-260)*2;let o=room()+wallS();
+ o+=fitT(c,102,load?'Load the dishwasher your way.':phase==='wash'?'Two hours of this':phase==='said'?P0.name+' has a view.':'Loading it again',29,pw()-22,{w:800});const sub=load?'Drag them in. Tap cups, bowls and pans to flip them.':phase==='redo'?P0.name+' does it '+P0.by+'.':'';if(sub)o+=fitT(c,128,sub,18.5,pw()-22);
+ const st=stats&&phase!=='wash'?stats.w:[],base=re(-900,446,1266,40,0,'#efe6d2',0)+ln(-900,446,366,446,3),mach=machine(1,phase==='wash',T)+(phase==='wash'?spray(T):'');
+ const top=y=>re(368,y,1400,300,0,'#efe6d2',0)+SPK.filter((_,i)=>472+(i*97)%168>y+190&&(i*613)%2260-880>382).join('').replace(/cy="([\d.]+)"/g,(m,v)=>`cy="${v-172}"`)+re(368,y,1400,9,0,PAP,0)+ln(368,y,1768,y)+ln(368,y+9,1768,y+9,2)+ln(368,y,368,600);
+ if(load){const ly=drag?Math.max(-4,Math.min(5,(drag.y-190)/40)):2;o+=at(l+pw()-46,190,.95,head(P0,{look:[-5,ly],brow:drag?'up':'one',mouth:drag?'tiny':'flat'}),-9)+base+mach+top(217)+g(fingers(),`translate(${f1(l+pw()-92-288)} ${211-446})`)
+  +IT.filter(q=>q.r<0&&q!==drag).map(q=>ov(q.x,q.y+1,KIND[q.k].w*13+4,4,'#cdbf9f',0)).join('');
+  if(drag&&drag.gh){const g0=drag.gh,w=KIND[drag.k].w*CW,h=KIND[drag.k].h;o+=re(X0+g0.c*CW+1,R[g0.r].y-g0.s.b-h,w-2,h,5,'rgba(240,90,60,.22)',2,ACC,{'stroke-dasharray':'5 4'})}}
+ else{if(phase!=='wash'){const f=face,re_=phase==='redo';o+=at(px,416,1.28,who(P0,{noLegs:1,lh:re_?[-50,-112+9*Math.sin(T*16)]:STAND[P0.name][0],rh:re_?[50,-112-9*Math.sin(T*16)]:STAND[P0.name][1],mouth:f.mouth,brow:f.brow,look:[-4,-3],eyes:f.eyes||'dot'}));if(msg&&px<c+pw()*.3)o+=say(c-pw()*.2,176,msg,px-44,262,{z:Math.min(20,pw()/19)})}
+  o+=base+mach+top(384);for(const it of IT)if(it.out)o+=Math.abs(it.a||0)>.1?'':ov(it.x,it.y+1,(KIND[it.k].w*13+4)*(it.s||1),4*(it.s||1),'#cdbf9f',0)}
+ const Q=[...IT].sort((a,b)=>(a===drag)-(b===drag)||a.l-b.l);for(const it of Q)o+=item(it,{s:scale(it),st:st[it.i]});
+ if(load&&FROM)o+=re(28,186,304,128,14,PAP,3)+tx(180,221,'Somebody loaded theirs and got:',18)+fitT(180,254,RES[FROM][0].replace('{fl}','many'),23,284,{w:800})+tx(180,288,'Now load yours.',18);
+ return o}
+function wall(){const top=above();let c='';
+ if(top>42)c+=re(34,4,292,6,2,'#c9885a',2.6)+at(64,-4.6,.62,plant())+books(100,3)+jar(166,3,'#f3a24a')+jar(192,3,'#d9a566')+at(262,-7,.76,cat('loaf'));
+ if(innerWidth>600)c+=re(-330,60,190,190,4,PAP,3)+re(-320,70,170,170,2,'#bfe0e6',2.4)+ci(-190,108,17,'#fff3c4',2.4)+pa('M-320 214Q-280 176 -236 208T-150 196V240H-320Z','#5d9a4a',2.4)+ln(-235,70,-235,240,4)+ln(-320,155,-150,155,4)+re(-342,250,214,10,2,'#c9885a',2.6)+at(-66,120,1.1,clock(10,8,30))
+  +re(410,190,240,8,2,'#c9885a',2.6)+at(450,177,.95,plant())+books(490,189)+jar(552,189,'#f3a24a')+jar(580,189,'#d9a566')+at(616,177,.8,mug('#bfe0e6'))
+  +at(-90,437,1.05,plant())+re(-270,398,96,53,12,G2)+re(-256,392,68,8,3,DK,2)+ln(-172,414,-172,432,5)+ci(-222,428,6,PAP,2.4)+at(560,436,1.1,cat());
+ return c}
+const SPK=[...Array(170)].map((_,i)=>ov(-880+(i*613)%2260,472+(i*97)%168,2+i%3,1.6,i%3?'#dccfae':'#cdbf9f',0));
+function counter(y){return re(-900,y,2300,400,0,'#efe6d2',0)+SPK.filter((_,i)=>472+(i*97)%168>y+12).join('')+ln(-900,y,1400,y,3)
+ +re(-900,656,2300,500,0,'#1f7a8c',0)+[...Array(24).keys()].map(i=>re(-872+i*96,670,88,150,6,'#2b8b9e',2.4)+ci(-798+i*96,684,3,PAP,2)).join('')+re(-900,645,2300,11,0,PAP,0)+ln(-900,645,1400,645,2)+ln(-900,656,1400,656,3)
+ +(above()<=42?'':pa('M34 640L88 640L88 690Q61 695 34 690Z',PAP,2.6)+ln(35,676,87,676,4,ACC)+ln(35,683,87,683,2,ACC)+ln(35,645,87,645,1.6,G3))}
+const extras=()=>innerWidth<=600||phase!=='load'?'':
+ ov(-190,612,70,8,'#cdbf9f',0)+[[-222,566],[-190,560],[-158,566],[-206,548],[-174,548]].map((q,i)=>ci(q[0],q[1],17,['#f0a03a','#e2564a','#f0a03a','#8fcf9a','#f0a03a'][i],2.6)).join('')+pa('M-250 566L-130 566Q-136 610 -170 612L-210 612Q-244 610 -250 566Z',PAP,3)+pa('M-246 580Q-190 592 -134 580','none',2.4,'#1f7a8c')
+ +ov(520,612,64,8,'#cdbf9f',0)+pa('M556 576C592 560 590 606 552 598','none',9)+pa('M556 576C592 560 590 606 552 598','none',3.4,ACC)+pa('M484 560L452 536L446 544L482 588Z',ACC,3)+pa('M480 612Q470 540 520 536Q570 540 560 612Z',ACC,3)+ov(520,538,22,5,ACL,2.6)+ci(520,528,5,DK,2.4)+pa('M492 536Q520 486 548 536','none',5)
+ +ov(-360,612,44,7,'#cdbf9f',0)+re(-398,596,76,14,2,'#5d9a4a',2.6)+re(-392,582,66,14,2,PAP,2.6)+re(-396,568,72,14,2,'#1f7a8c',2.6)
+ +ov(690,612,40,6,'#cdbf9f',0)+at(690,600,1.5,mug('#bfe0e6'));
+const soap=(x,y)=>ov(x,y,14,4,'#cdbf9f',0)+pa(`M${x-10} ${y}L${x-10} ${y-26}Q${x-10} ${y-33} ${x-4} ${y-34}L${x+4} ${y-34}Q${x+10} ${y-33} ${x+10} ${y-26}L${x+10} ${y}Z`,'#8fcf9a',2.6)+re(x-4,y-42,8,8,1,DK,2)+pa(`M${x} ${y-42}L${x} ${y-47}L${x-9} ${y-47}`,'none',3.4)+re(x-8,y-22,16,14,1,PAP,1.6)+ci(x-2.5,y-13,3,'#bfe0e6',1.4)+ci(x+3.5,y-16.5,2,'#bfe0e6',1.3);
+function peek(){const ly=drag?Math.max(-4,Math.min(5,(drag.y-424)/40)):2; // whoever will load it again is already here
+ return at(330,425,.86,head(P0,{look:[-5,ly],brow:drag?'up':'one',mouth:drag?'tiny':'flat'}),-9)}
+const fingers=()=>[0,1,2,3].map(i=>re(288+i*6.2,446,6.6,13,3.3,P0.skin,2)).join('');
+function row(list){const G=5,t=list.reduce((s,o)=>s+KIND[o.k].w*CW+G,0),s=Math.min(.86,(side?pw()-20:338)/t);let x=(side?cx():180)-t*s/2;list.forEach(o=>{const w=(KIND[o.k].w*CW+G)*s;o.x=x+w/2;o.y=side?446:630;o.s=s;x+=w})} // dishes left out wait on the near counter
 function room(){if(RM)return RM;let c=re(-900,-300,2300,1240,0,'#f4c64e',0);for(let y=-296,r=0;y<470;y+=28,r++)for(let x=-904+(r%2)*28;x<1400;x+=56)c+=re(x,y,53,25,3,y>70&&(x*3+y*5)%11===0?'#f8d676':'#f1bf40',0);
  return RM=c}
-function scene(T=0){let c=room();
- c+=fitT(180,36,phase==='load'?'Load the dishwasher your way.':phase==='wash'?'Two hours of this':phase==='said'?P0.name+' has a view.':'Loading it again',25,326,{w:800})+tx(180,56,phase==='load'?'Drag them in. Tap a cup to turn it over.':phase==='wash'?'':phase==='said'?'':P0.name+' does it '+P0.by+'.',14.5);
+function scene(T=0){if(side)return sceneS(T);let c=room()+wall();
+ c+=fitT(180,36,phase==='load'?'Load the dishwasher your way.':phase==='wash'?'Two hours of this':phase==='said'?P0.name+' has a view.':'Loading it again',25,326,{w:800})+fitT(180,56,phase==='load'?'Drag them in. Tap cups, bowls and pans to flip them.':phase==='wash'?'':phase==='said'?'':P0.name+' does it '+P0.by+'.',14.5,340);
  c+=machine(1,phase==='wash',T);if(phase==='wash')c+=spray(T);
  const st=stats&&phase!=='wash'?stats.w:[];
- if(phase==='load'){c+=re(-900,452,2300,500,0,'#efe6d2',0)+re(-900,452,2300,9,0,PAP,0)+ln(-900,452,1400,452,3)+ln(-900,461,1400,461,2)+IT.filter(o=>o.r<0&&o!==drag).map(o=>ov(o.x,o.y+1,KIND[o.k].w*13+4,4,'#cdbf9f',0)).join('')+pa('M20 634q14 -9 30 0t30 0','none',3,'#dccfae')+ov(300,634,26,5,'#dccfae',0);
+ if(phase==='load'){c+=peek()+counter(452)+re(-900,452,2300,9,0,PAP,0)+ln(-900,452,1400,452,3)+ln(-900,461,1400,461,2)+fingers()+extras()+soap(334,532)+IT.filter(o=>o.r<0&&o!==drag).map(o=>ov(o.x,o.y+1,KIND[o.k].w*13+4,4,'#cdbf9f',0)).join('');
   if(drag&&drag.gh){const g0=drag.gh,w=KIND[drag.k].w*CW,h=KIND[drag.k].h;c+=re(X0+g0.c*CW+1,R[g0.r].y-g0.s.b-h,w-2,h,5,'rgba(240,90,60,.22)',2,ACC,{'stroke-dasharray':'5 4'})}}
  else c+=re(-900,452,2300,108,0,'#1f7a8c',0)+ln(-900,452,1400,452,3)+[...Array(24).keys()].map(i=>i-9).map(i=>re(-8+i*96,464,88,84,6,'#2b8b9e',2.4)+ci(66+i*96,476,3,PAP,2)).join('')+re(-900,560,2300,400,0,'#c9885a',0)+ln(-900,560,1400,560,3)+[592,632,680,736].map(y=>ln(-900,y,1400,y,2,'#a86a40')).join('')+[[60,560,592],[210,560,592],[130,592,632],[300,592,632],[40,632,680],[230,632,680]].map(q=>ln(q[0],q[1],q[0],q[2],2,'#a86a40')).join('')+ov(x0(),626,30,5,'rgba(60,30,20,.3)',0);
  const L=[...IT].sort((a,b)=>(a===drag)-(b===drag)||a.l-b.l);
- for(const it of L){if(it.r<0&&phase!=='load'&&!it.show)continue;c+=item(it,{s:scale(it),st:st[it.i]})}
- if(phase==='said'||phase==='redo'){const x=person0.x,f=face;c+=at(x,540,.86,person(P0,{lh:phase==='redo'?[-50,-112+9*Math.sin(T*16)]:[20,-38],rh:phase==='redo'?[50,-112-9*Math.sin(T*16)]:[-18,-34],mouth:f.mouth,brow:f.brow,look:[-4,-3],eyes:f.eyes||'dot'}));if(msg&&x<300)c+=say(118,506,msg,x-30,460,{z:17})}
- if(phase==='load'&&FROM)c+=re(28,196,304,118,14,PAP,3)+tx(180,230,'Somebody sent you theirs:',16)+fitT(180,262,RES[FROM][0].replace('{fl}','many'),21,284,{w:800})+tx(180,294,'Now load yours.',16);
+ for(const it of L){if(phase!=='load'&&it.out)continue;c+=item(it,{s:scale(it),st:st[it.i]})}
+ if(phase==='said'||phase==='redo'){const x=person0.x,f=face;c+=at(x,540,.86,who(P0,{lh:phase==='redo'?[-50,-112+9*Math.sin(T*16)]:STAND[P0.name][0],rh:phase==='redo'?[50,-112-9*Math.sin(T*16)]:STAND[P0.name][1],mouth:f.mouth,brow:f.brow,look:[-4,-3],eyes:f.eyes||'dot'}));if(msg&&x<300)c+=say(118,506,msg,x-30,460,{z:17})}
+ if(phase!=='load'){c+=counter(596);for(const it of L)if(it.out)c+=(Math.abs(it.a||0)>.1?'':ov(it.x,it.y+1,(KIND[it.k].w*13+4)*(it.s||1),4*(it.s||1),'#cdbf9f',0))+item(it,{s:scale(it),st:st[it.i]})}
+ if(phase==='load'&&FROM)c+=re(28,196,304,118,14,PAP,3)+tx(180,230,'Somebody loaded theirs and got:',16)+fitT(180,262,RES[FROM][0].replace('{fl}','many'),21,284,{w:800})+tx(180,294,'Now load yours.',16);
  return c}
 let FROM='';
 const person0={x:420},x0=()=>phase==='wash'?900:person0.x;
@@ -194,10 +258,10 @@ if(typeof module!=='undefined')module.exports={};
 ACC='#f05a3c';ACL='#fbd3c8';
 const $=q=>document.querySelector(q),stage=$('#stage'),go=$('#go'),res=$('#res');let raf=0;
 const svg=(c,x='')=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640" ${x}>${c}</svg>`;
-function draw(T){stage.innerHTML=svg(scene(T));const n=IT.filter(o=>o.r<0).length,k=stage.clientWidth/360;go.hidden=phase!=='load'||!!drag;go.textContent=n?`Start it (${n} still out)`:'Start it';go.style.top=stage.offsetTop+406*k+'px';go.style.fontSize=Math.max(15,17*k)+'px'}
-const pt=e=>{const r=stage.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*360,y:(e.clientY-r.top)/r.height*640}};
+function draw(T){stage.innerHTML=side?`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VX} ${VY} ${f1(vw())} ${VHS}">${scene(T)}</svg>`:svg(scene(T));const n=IT.filter(o=>o.r<0).length,k=stage.clientWidth/360;go.hidden=phase!=='load'||!!drag;go.textContent=n?`Start it (${n} still out)`:'Start it';go.style.top=stage.offsetTop+406*k+'px';go.style.fontSize=Math.max(15,17*k)+'px';go.style.left='';if(side){const q=stage.clientHeight/VHS;go.style.left=(cx()-VX)*q+'px';go.style.top=stage.clientHeight-54+'px'}}
+const pt=e=>{const r=stage.getBoundingClientRect();if(side)return{x:VX+(e.clientX-r.left)/r.width*vw(),y:VY+(e.clientY-r.top)/r.height*VHS};return{x:(e.clientX-r.left)/r.width*360,y:(e.clientY-r.top)/r.height*640}};
 let sx=0,sy=0,mv=0,old=null;
-stage.addEventListener('pointerdown',e=>{if(phase!=='load'){skip=1;return}if(drag)return;if(FROM){FROM='';draw();return}const q=e.target.closest('[data-i]');if(!q)return;let it=IT[+q.dataset.i];const p=pt(e);if(topOf(it))it=IT.find(o=>o!==it&&o.l===1&&over(o,it));FROM='';e.preventDefault();if(!t0)t0=performance.now();old={...it};drag=it;sx=p.x;sy=p.y;mv=0;stage.setPointerCapture(e.pointerId);it.ox=it.x-p.x;it.oy=it.y-p.y;draw()});
+stage.addEventListener('pointerdown',e=>{if(phase!=='load'){skip=1;return}if(drag)return;const q=e.target.closest('[data-i]');if(!q){if(FROM){FROM='';draw()}return}let it=IT[+q.dataset.i];const p=pt(e);if(topOf(it))it=IT.find(o=>o!==it&&o.l===1&&over(o,it));FROM='';e.preventDefault();if(!t0)t0=performance.now();old={...it};drag=it;sx=p.x;sy=p.y;mv=0;stage.setPointerCapture(e.pointerId);it.ox=it.x-p.x;it.oy=it.y-p.y;draw()});
 stage.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);if(Math.hypot(p.x-sx,p.y-sy)>6)mv=1;if(!mv)return;const it=drag;it.r=-1;it.x=p.x+it.ox;it.y=p.y+it.oy-(e.pointerType==='touch'?34:0);it.gh=null;
  let b=1e9;const w=KIND[it.k].w;for(let r=0;r<2;r++)for(let c=0;c<=COL-w;c++){const s=spot(it,r,c);if(!s)continue;const d=Math.hypot(X0+(c+w/2)*CW-it.x,(R[r].y-s.b-it.y)*.8);if(d<b&&d<70){b=d;it.gh={r,c,s}}}draw()});
 const drop=()=>{if(!drag)return;const it=drag;drag=null;if(!mv){Object.assign(it,old);if(KIND[it.k].f){it.up=it.up?0:1;flips++;tick(520)}}else if(it.gh){place(it,it.gh.r,it.gh.c,it.gh.s);tick(300+Math.random()*200)}else{Object.assign(it,home(it.i));it.r=-1;it.l=0}it.gh=null;draw()};
@@ -206,26 +270,37 @@ let AC2=null;function tick(f,d=.09,v=.12){try{AC2=AC2||new(window.AudioContext||
 const ease=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
 let skip=0,plays=0;function run(ms,f){skip=0;ms*=plays>1?.6:1;return new Promise(ok=>{const s=performance.now();const k=n=>{const u=skip?1:(n-s)/ms;f(Math.max(0,Math.min(1,u)),n/1000);draw(n/1000);u<1?raf=requestAnimationFrame(k):ok()};raf=requestAnimationFrame(k)})}
 let mine=null,yours=null,theirW=null;
-go.onclick=async()=>{if(phase!=='load')return;plays++;stats=judge();mine=IT.map(o=>({...o}));phase='wash';msg='';person0.x=430;await run(stats.key==='empty'?1800:2800,()=>{});
+go.addEventListener('pointerup',e=>{e.preventDefault();go.onclick()}); // a tap right after a drag can lose its click
+go.onclick=async()=>{if(phase!=='load')return;plays++;stats=judge();mine=IT.map(o=>({...o}));{const L=IT.filter(o=>o.r<0);row(L);L.forEach(o=>o.out=1)}phase='wash';msg='';person0.x=430;await run(stats.key==='empty'?1800:2800,()=>{});
  phase='said';face={brow:'one',mouth:'flat'};await run(700,u=>{person0.x=430-ease(u)*170});msg=SAYS[stats.key];await run(2100,u=>{face=u<.5?{brow:'one',mouth:'flat'}:{brow:'up',mouth:'tiny'}});
- yours=theirs(stats.key==='empty'?13:stats.clean);theirW=wash(yours);phase='redo';msg='';face={brow:'mad',mouth:'smirk'};const from=IT.map(o=>({x:o.r<0?180:o.x,y:o.r<0?620:o.y})),to=yours.map(o=>o.r<0?{x:180,y:700}:{x:X0+(o.c+KIND[o.k].w/2)*CW,y:R[o.r].y-o.b});let done=-1;
- await run(3400,u=>{IT.forEach((o,i)=>{const v=ease((u*1.35-i/IT.length*.75)/.34);o.show=1;o.x=from[i].x+(to[i].x-from[i].x)*v;o.y=from[i].y+(to[i].y-from[i].y)*v-Math.sin(v*Math.PI)*46;o.a=Math.sin(v*Math.PI*2)*14;if(v>.5)Object.assign(o,{up:yours[i].up,l:yours[i].l});if(v>=1&&i>done){done=i;tick(260+i*22)}});stats.w=IT.map((o,i)=>'')});
- IT.forEach((o,i)=>{Object.assign(o,yours[i]);if(o.r>=0)place(o,o.r,o.c,{l:o.l,b:o.b});o.a=0;o.show=0});face={brow:'up',mouth:'smile',eyes:'shut'};msg='There.\nNow it is loaded.';phase='said';stats.w=theirW;await run(1700,()=>{});finish()};
+ yours=theirs(stats.key==='empty'?13:stats.clean);theirW=wash(yours);yours.forEach(o=>o.wc=stats.w[o.i]==='clean');phase='redo';msg='';face={brow:'mad',mouth:'smirk'};yours.forEach(o=>o.s=1);row(yours.filter(o=>o.r<0));const from=IT.map(o=>({x:o.x,y:o.y,s:o.s||1,out:o.r<0})),to=yours.map(o=>o.r<0?{x:o.x,y:o.y,s:o.s,out:true}:{x:X0+(o.c+KIND[o.k].w/2)*CW,y:R[o.r].y-o.b,s:1,out:false});let done=-1;
+ const washed=stats.w.slice();await run(3400,u=>{IT.forEach((o,i)=>{const v=ease((u*1.35-i/IT.length*.75)/.34);o.out=v<.5?from[i].out:to[i].out;o.s=from[i].s+(to[i].s-from[i].s)*v;o.x=from[i].x+(to[i].x-from[i].x)*v;o.y=from[i].y+(to[i].y-from[i].y)*v-Math.sin(v*Math.PI)*46;o.a=Math.sin(v*Math.PI*2)*14;if(v>.5)Object.assign(o,{up:yours[i].up,l:yours[i].l});if(v>=1&&i>done){done=i;tick(260+i*22)}});stats.w=IT.map((o,i)=>washed[i]==='full'?'dirty':washed[i])});
+ IT.forEach((o,i)=>{Object.assign(o,yours[i]);if(o.r>=0)place(o,o.r,o.c,{l:o.l,b:o.b});o.a=0;o.out=o.r<0});face={brow:'up',mouth:'smile',eyes:'shut'};msg='There.\nNow it is loaded.';phase='said';stats.w=theirW;await run(1700,()=>{});finish()};
 function rack(list,w,x,y,s){const keep=IT,ph=phase,st=stats.w;IT=list;phase='x';let c=machine();[...list].sort((a,b)=>a.l-b.l).forEach((o,i)=>{if(o.r>=0){const q={...o,a:0};q.x=X0+(o.c+KIND[o.k].w/2)*CW;q.y=R[o.r].y-(o.b||0);c+=item(q,{st:w[o.i]})}});IT=keep;phase=ph;return g(c,`translate(${x} ${y}) scale(${s})`)}
 const wr=(s,n)=>{const o=[''];for(const w of s.split(' ')){const l=(o[o.length-1]+' '+w).trim();l.length<=n?o[o.length-1]=l:o.push(w)}return o};
-let mineW=null,REM='';const RM6=['Much better now.','There was a system.','You will thank me.','It can breathe now.','I barely touched it.','That was one plate.'];
-function card(){const r=RES[stats.key],T=wr(fill(r[0]),19),B=wr(fill(r[1]),40);let c=re(0,0,360,640,0,'#f4c64e',0)+[...Array(22)].map((_,r)=>[...Array(8)].map((_,i)=>re(-28+i*56+(r%2)*-28,-4+r*28,53,25,3,r>7&&(i*3+r*5)%7===0?'#f8d676':'#f1bf40',0)).join('')).join('')+tx(180,38,'THE DISHWASHER IS FINE',13,{w:800,ls:1.6});
+let mineW=null,REM='';const RM6=['Much better now.','There was a system.','You will thank me.','It can breathe now.','I barely touched it.','It was a small change.'];
+function card(){const r=RES[stats.key],T=wr(fill(r[0]),19),B=wr(fill(r[1]),40);let c=re(0,0,360,640,0,'#f4c64e',0)+[...Array(22)].map((_,r)=>[...Array(8)].map((_,i)=>re(-28+i*56+(r%2)*-28,-4+r*28,53,25,3,r>7&&(i*3+r*5)%7===0?'#f8d676':'#f1bf40',0)).join('')).join('')+tx(180,38,'THE DISHWASHER IS FINE',13,{w:800,ls:1.6});const eq=stats.key!=='empty'&&theirW.filter(x=>x==='clean').length===stats.clean;
  T.forEach((l,i)=>c+=tx(180,80+i*33,l,32,{w:800}));const y=80+T.length*33;B.forEach((l,i)=>c+=tx(180,y-4+i*20,l,15.5));
  const yy=T.length>1?232:214,cl=theirW.filter(x=>x==='clean').length;c+=rack(mine,mineW,8,yy-26,.48)+rack(yours,theirW,180,yy-26,.48)+tx(94,yy-4,'You',18,{w:800})+fitT(266,yy-4,P0.name+', '+(P0.sh||P0.by),17,166,{w:800});
- c+=tx(94,yy+220,stats.clean+' of 13',30,{w:800})+tx(94,yy+239,'clean',15)+tx(266,yy+220,cl+' of 13',30,{w:800})+tx(266,yy+239,'clean',15);
- c+=re(0,592,360,48,0,'#c9885a',0)+ln(0,592,360,592,3)+at(264,556,.52,person(P0,{lh:[-32,-10],rh:[34,-10],mouth:'smile',eyes:'shut',brow:'up'}));const s=stats.key==='empty'?'You are welcome.':cl===stats.clean?REM:'See?';c+=say(120,532,s,238,512,{z:17})+tx(180,622,'ctmimitti.github.io/pixel-tests/dishwasher',15,{w:800});return c}
-function finish(){phase='end';REM=RM6[Math.random()*RM6.length|0];$('#app').className=document.body.className='';if(innerWidth>=700)document.body.style.background=`#f4c64e url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 0 1360 640" preserveAspectRatio="xMidYMax slice">'+room()+re(-900,452,2300,108,0,'#1f7a8c',0)+ln(-900,452,1400,452,3)+[...Array(20)].map((_,i)=>re(-880+i*96,464,88,84,6,'#2b8b9e',2.4)).join('')+re(-900,560,2300,90,0,'#c9885a',0)+ln(-900,560,1400,560,3)+'</svg>')}") center/cover fixed`;go.hidden=true;stage.hidden=true;res.hidden=false;res.innerHTML=`<div class="card" role="img" aria-label="${esc(fill(RES[stats.key][0]))}. ${stats.clean} of 13 clean.">${svg(card())}</div><div class="b"><button class="p" id="sh">Send it to the other loader</button><button id="sv">Save the picture</button><button id="ag">Load it again</button></div><small id="nt" style="overflow-wrap:anywhere"></small><small>For fun. Nothing you do here is sent or stored.<br>Made by mimitti with code and AI tools.</small>`;$('#sh').onclick=share;$('#sv').onclick=()=>png(b=>dl(b));$('#ag').onclick=begin;scrollTo(0,0)}
+ c+=tx(94,yy+220,stats.clean+' of 13',30,{w:800})+tx(94,yy+239,'clean',15)+tx(266,yy+220,cl+' of 13',30,{w:800})+tx(266,yy+239,'clean',15)+(eq?tx(120,yy+264,'Not one dish cleaner.',17,{w:800}):'');
+ c+=re(0,592,360,48,0,'#c9885a',0)+ln(0,592,360,592,3)+at(264,556,.52,who(P0,{lh:STAND[P0.name][0],rh:STAND[P0.name][1],mouth:'smile',eyes:'shut',brow:'up'}));const s=stats.key==='empty'?'You are welcome.':cl===stats.clean?REM:'See?';c+=say(120,532,s,238,512,{z:17})+tx(180,622,'ctmimitti.github.io/pixel-tests/dishwasher',15,{w:800});return c}
+function cardS(){const cl=theirW.filter(x=>x==='clean').length,n=(x,v)=>tx(x,318,v+' of 13 clean',23,{w:800});return re(-400,-200,1300,700,0,'#f4c64e',0)+[...Array(20)].map((_,r)=>[...Array(20)].map((_,i)=>re(-300+i*56+(r%2)*-28,-116+r*28,53,25,3,(i*3+r*5)%7===0?'#f8d676':'#f1bf40',0)).join('')).join('')+re(-400,276,1300,300,0,'#c9885a',0)+ln(-400,276,900,276,3)
+ +tx(115,30,'You',22,{w:800})+fitT(349,30,P0.name+', '+(P0.sh||P0.by),21,226,{w:800})+rack(mine,mineW,5,-3,.615)+rack(yours,theirW,239,-3,.615)+n(115,stats.clean)+n(349,cl)}
+// the result on a phone held upright: big machines, big words, and who is next
+function cardP(){const cl=theirW.filter(x=>x==='clean').length,same=cl===stats.clean&&stats.key!=='empty',nx=LOOK[(LOOK.indexOf(P0)+1)%5],s=stats.key==='empty'?'You are welcome.':same?REM:'See?';
+ return re(0,0,360,440,0,'#f4c64e',0)+[...Array(16)].map((_,r)=>[...Array(8)].map((_,i)=>re(-28+i*56+(r%2)*-28,-4+r*28,53,25,3,(i*3+r*5)%7===0?'#f8d676':'#f1bf40',0)).join('')).join('')+re(0,400,360,40,0,'#c9885a',0)+ln(0,400,360,400,3)
+ +tx(92,25,'You',21,{w:800})+fitT(268,25,P0.name+', '+(P0.sh||P0.by),20,170,{w:800})+rack(mine,mineW,2,0,.5)+rack(yours,theirW,178,0,.5)
+ +tx(92,253,stats.clean+' of 13 clean',22,{w:800})+tx(268,253,cl+' of 13 clean',22,{w:800})
+ +at(292,372,.68,who(P0,{lh:STAND[P0.name][0],rh:STAND[P0.name][1],mouth:'smile',eyes:'shut',brow:'up'}))+say(124,316,s,262,306,{z:19})
+ +tx(118,363,same?'Not one dish cleaner.':'',17,{w:800})+fitT(118,384,'Next time: '+nx.name+', '+(nx.sh||nx.by)+'.',16,222)+tx(118,425,'13 endings, 5 people',15,{w:800})}
+function finish(){phase='end';REM=RM6[Math.random()*RM6.length|0];$('#app').className=document.body.className='';if(innerWidth>=700)document.body.style.background=`#f4c64e url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 0 1360 640" preserveAspectRatio="xMidYMax slice">'+room()+wall()+re(-900,452,2300,108,0,'#1f7a8c',0)+ln(-900,452,1400,452,3)+[...Array(20)].map((_,i)=>re(-880+i*96,464,88,84,6,'#2b8b9e',2.4)).join('')+re(-900,560,2300,90,0,'#c9885a',0)+ln(-900,560,1400,560,3)+'</svg>')}") center/cover fixed`;go.hidden=true;stage.hidden=true;res.hidden=false;res.innerHTML=`<div class="card wide" role="img" aria-label="Your loading and theirs, side by side."><svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -2 476 340">${cardS()}</svg></div><div class="txt"><h2>${esc(fill(RES[stats.key][0]))}</h2><p>${esc(fill(RES[stats.key][1]))}</p><p><b>${esc(P0.name)}:</b> “${esc(stats.key==='empty'?'You are welcome.':theirW.filter(x=>x==='clean').length===stats.clean?REM:'See?')}”</p></div><div class="card tall" role="img" aria-label="${esc(fill(RES[stats.key][0]))}. ${stats.clean} of 13 clean."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 440">${cardP()}</svg></div><div class="b"><button class="p" id="sh">Send it to the other loader</button><button id="sv">Save the picture</button><button id="ag">Load it again</button></div><small id="nt" style="overflow-wrap:anywhere"></small><small>For fun. Nothing leaves this page unless you send it. <br>Made by mimitti with code and AI tools.</small>`;$('#sh').onclick=share;$('#sv').onclick=()=>png(b=>dl(b));$('#ag').onclick=begin;scrollTo(0,0)}
 function png(f){const css=document.querySelector('style').textContent.match(/@font-face\{[^}]*\}/g).join(''),m=new Image();m.onload=()=>{const c=document.createElement('canvas');c.width=1080;c.height=1920;c.getContext('2d').drawImage(m,0,0,1080,1920);c.toBlob(f,'image/png')};m.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(`<style>${css}</style>`+card(),'width="1080" height="1920"'))}
 const dl=b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='dishwasher.png';document.body.append(a);a.click();a.remove()};
 const link=()=>location.href.split(/[?#]/)[0]+'?r='+stats.key;
 function share(){const t=`${fill(RES[stats.key][0])}. ${stats.clean} of 13 clean, and then ${P0.name} loaded it again, ${P0.by}.`;png(async b=>{const f=new File([b],'dishwasher.png',{type:'image/png'}),btn=$('#sh');try{if(navigator.canShare&&navigator.canShare({files:[f]}))return await navigator.share({files:[f],text:t+' '+link()});if(navigator.share)return await navigator.share({text:t,url:link()})}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(t+' '+link());btn.textContent='Copied. Paste it to them.'}catch(e){$('#nt').textContent=link()}})}
-function begin(){document.body.style.background='';cancelAnimationFrame(raf);reset();res.hidden=true;stage.hidden=false;const k=new URLSearchParams(location.search).get('r');FROM=!begin.d&&RES[k]?k:'';begin.d=1;$('#app').className=document.body.className='play';draw(0);scrollTo(0,0)}
+function begin(){side=SIDE.matches;document.body.style.background='';cancelAnimationFrame(raf);reset();res.hidden=true;stage.hidden=false;const k=new URLSearchParams(location.search).get('r');FROM=!begin.d&&k&&Object.hasOwn(RES,k)?k:'';begin.d=1;$('#app').className=document.body.className='play';draw(0);scrollTo(0,0)}
 const _j=judge;judge=()=>{const s=_j();mineW=s.w;return s};
-addEventListener('resize',()=>{if(phase!=='end')draw(0)});
+function turned(){side=SIDE.matches;if(phase==='end')return;if(phase==='load')IT.forEach(o=>{if(o.r<0&&o!==drag)Object.assign(o,home(o.i))});else{const L=IT.filter(o=>o.out);if(phase!=='redo')row(L)}draw(0)}
+addEventListener('resize',turned);
 begin();
 </script></body></html>
