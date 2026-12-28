@@ -78,4 +78,24 @@ async function end(){const r=judge();A.innerHTML='<h2>Hanging your windows…</h
  $('#sr').onclick=async()=>{const u=location.href.split('#')[0]+'#'+encodeURIComponent(r.name),t=`My result: “${r.name}”. What color was the duck?`;try{if(navigator.share)return await navigator.share({text:t,url:u});await navigator.clipboard.writeText(t+' '+u);$('#n').textContent='Copied. Paste it to someone with a good memory.'}catch(e){if(e.name!=='AbortError')$('#n').textContent=u}}}
 function home(){let f='';try{f=decodeURIComponent(location.hash.slice(1)).slice(0,60)}catch(e){}const w=W.find(x=>x.key==='bath');A.innerHTML=`<h1>What Color Was the Duck?</h1>${/^[\w ,.’'?-]{3,60}$/.test(f)?`<p>Your friend is in “<b></b>”. Can you do better?</p>`:''}<div id="w" class="hm">${drawWin(w,{glass:1,attr:'aria-hidden="true"',vb:'286 335 366 412',colors:w.pcs.map((p,i)=>[60,61].includes(i)?1:p[1])})}</div><p>You get four seconds to look at a window.<br>Then a ball goes through it.</p><button class="go">Show me the first window</button><p class="s">5 windows, about a minute.</p>`;const b=$('p b');if(b){b.textContent=f.replace(/^Your /,'');b.parentNode.firstChild.textContent=/ Period$/.test(f)?'Your friend is in their “':'Your friend got “'}$('.go').onclick=start;document.querySelectorAll('.hm [data-i]').forEach(p=>{if(p.dataset.i!=='60'&&p.dataset.i!=='61')p.style.filter='brightness(.62) saturate(.85)'})}
 {const c=document.createElement('canvas');c.width=680;c.height=552;stone(c.getContext('2d'),680,552,92,1);document.body.style.setProperty('--st',`url(${c.toDataURL('image/jpeg',.7)})`)}home();
-</script></body></html>
+</script><!--save-help v1--><script>
+// Apps such as TikTok and X can block downloads. On a phone, show the picture so it can be pressed and held.
+(()=>{const real=HTMLAnchorElement.prototype.click;if(!matchMedia('(pointer:coarse)').matches)return;
+const isPic=a=>a.hasAttribute('download')&&/^(blob:|data:image\/)/.test(a.href)&&!/\.(svg|stl|3mf|txt|json|wav|mp3|mp4|webm|zip|pdf)$/i.test(a.download);
+let box,url,from,was;const live=()=>[...document.querySelectorAll('[role=status],[role=alert],[aria-live]')];
+async function show(a){const name=a.download||'picture.png';let b;try{b=await(await fetch(a.href)).blob()}catch(e){return real.call(a)}
+ if(!/^image\//.test(b.type)&&b.type)return real.call(a);
+ if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);
+ if(!box){box=document.createElement('dialog');box.setAttribute('aria-label','Your picture');box.style.cssText='box-sizing:border-box;border:0;margin:0;padding:12px;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:#14141a;color:#fff;font:700 17px/1.35 system-ui,sans-serif;text-align:center;overflow:auto;touch-action:auto';
+  box.innerHTML='<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:100%"><p style="margin:0;color:#fff;font:inherit">Press and hold the picture to save it.</p><img alt="Your picture" style="display:block;max-width:100%;max-height:calc(100vh - 150px);object-fit:contain;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto;image-rendering:auto"><div style="display:flex;gap:10px"><button type="button">Download</button><button type="button">Close</button></div></div>';
+  const[d,c]=box.querySelectorAll('button');for(const k of[d,c])k.style.cssText='all:revert;font:700 16px system-ui,sans-serif;min-height:48px;min-width:120px;padding:0 18px;border:0;border-radius:10px;background:#fff;color:#14141a';
+  d.onclick=()=>{const x=document.createElement('a');x.href=url;x.download=box.dataset.name;box.append(x);real.call(x);x.remove()};c.onclick=()=>box.close();
+  // keep the game underneath from reacting to taps and keys in here
+  for(const e of['pointerdown','pointerup','pointermove','touchstart','touchmove','touchend','mousedown','mouseup','click','keydown','keyup','contextmenu'])box.addEventListener(e,v=>v.stopPropagation());
+  box.addEventListener('close',()=>{for(const n of live())if(n.textContent!==was.get(n)&&/\b(saved|downloads?)\b/i.test(n.textContent)&&!n.querySelector('*'))n.textContent='Need the picture again? Press save once more.';from&&from.focus&&from.focus({preventScroll:true})})}
+ box.dataset.name=name;box.querySelector('img').src=url;if(!box.open){if(!box.isConnected)document.body.append(box);box.showModal()}box.querySelectorAll('button')[1].focus({preventScroll:true})}
+addEventListener('click',()=>{if(!box||!box.open){was=new Map(live().map(n=>[n,n.textContent]));from=document.activeElement}},true);was=new Map;
+HTMLAnchorElement.prototype.click=function(){isPic(this)?show(this):real.call(this)};
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[download]');if(a&&e.isTrusted&&isPic(a)&&!(box&&box.contains(a))){e.preventDefault();show(a)}},true)})()
+</script>
+</body></html>

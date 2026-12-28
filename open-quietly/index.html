@@ -119,4 +119,24 @@ $('share').onclick=async()=>{const u=location.href.split(/[?#]/)[0]+'?r='+id,t=`
 $('again').onclick=()=>{woke=[];$('r').hidden=true;$('r').innerHTML='';for(let i=3;i;i--){const j=Math.random()*(i+1)|0;[ord[i],ord[j]]=[ord[j],ord[i]]}deal(ord[pos=0])}}
 const fr=R[new URLSearchParams(location.search).get('r')];$('s').textContent=fr?`Your friend turned out to be “${fr[0]}”. Can you do better?`:'Five pop-up cards. Try not to disturb anybody.';
 if(!gl){$('t').textContent='This one needs WebGL.';$('s').textContent='Please try another browser.';$('go').hidden=true}else{init();size();document.fonts.ready.then(()=>requestAnimationFrame(tick))}
-</script></body></html>
+</script><!--save-help v1--><script>
+// Apps such as TikTok and X can block downloads. On a phone, show the picture so it can be pressed and held.
+(()=>{const real=HTMLAnchorElement.prototype.click;if(!matchMedia('(pointer:coarse)').matches)return;
+const isPic=a=>a.hasAttribute('download')&&/^(blob:|data:image\/)/.test(a.href)&&!/\.(svg|stl|3mf|txt|json|wav|mp3|mp4|webm|zip|pdf)$/i.test(a.download);
+let box,url,from,was;const live=()=>[...document.querySelectorAll('[role=status],[role=alert],[aria-live]')];
+async function show(a){const name=a.download||'picture.png';let b;try{b=await(await fetch(a.href)).blob()}catch(e){return real.call(a)}
+ if(!/^image\//.test(b.type)&&b.type)return real.call(a);
+ if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);
+ if(!box){box=document.createElement('dialog');box.setAttribute('aria-label','Your picture');box.style.cssText='box-sizing:border-box;border:0;margin:0;padding:12px;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:#14141a;color:#fff;font:700 17px/1.35 system-ui,sans-serif;text-align:center;overflow:auto;touch-action:auto';
+  box.innerHTML='<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:100%"><p style="margin:0;color:#fff;font:inherit">Press and hold the picture to save it.</p><img alt="Your picture" style="display:block;max-width:100%;max-height:calc(100vh - 150px);object-fit:contain;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto;image-rendering:auto"><div style="display:flex;gap:10px"><button type="button">Download</button><button type="button">Close</button></div></div>';
+  const[d,c]=box.querySelectorAll('button');for(const k of[d,c])k.style.cssText='all:revert;font:700 16px system-ui,sans-serif;min-height:48px;min-width:120px;padding:0 18px;border:0;border-radius:10px;background:#fff;color:#14141a';
+  d.onclick=()=>{const x=document.createElement('a');x.href=url;x.download=box.dataset.name;box.append(x);real.call(x);x.remove()};c.onclick=()=>box.close();
+  // keep the game underneath from reacting to taps and keys in here
+  for(const e of['pointerdown','pointerup','pointermove','touchstart','touchmove','touchend','mousedown','mouseup','click','keydown','keyup','contextmenu'])box.addEventListener(e,v=>v.stopPropagation());
+  box.addEventListener('close',()=>{for(const n of live())if(n.textContent!==was.get(n)&&/\b(saved|downloads?)\b/i.test(n.textContent)&&!n.querySelector('*'))n.textContent='Need the picture again? Press save once more.';from&&from.focus&&from.focus({preventScroll:true})})}
+ box.dataset.name=name;box.querySelector('img').src=url;if(!box.open){if(!box.isConnected)document.body.append(box);box.showModal()}box.querySelectorAll('button')[1].focus({preventScroll:true})}
+addEventListener('click',()=>{if(!box||!box.open){was=new Map(live().map(n=>[n,n.textContent]));from=document.activeElement}},true);was=new Map;
+HTMLAnchorElement.prototype.click=function(){isPic(this)?show(this):real.call(this)};
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[download]');if(a&&e.isTrusted&&isPic(a)&&!(box&&box.contains(a))){e.preventDefault();show(a)}},true)})()
+</script>
+</body></html>
