@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stop It or Rewind It</title>
+<meta name="description" content="Gran walks in at 8:00. Eight things are about to go wrong. Would you rather stop time, or take back ten seconds?">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%232347a5' d='M0 0h16v32H0z'/%3E%3Cpath fill='%23ff5a87' d='M16 0h16v32H16z'/%3E%3Cpath fill='%23f6efdf' d='M4 9h3v14H4zm5 0h3v14H9zm19 0v14l-9-7z'/%3E%3C/svg%3E"><meta property="og:url" content="https://ctmimitti.github.io/pixel-tests/stop-or-rewind/"><meta property="og:title" content="Stop It or Rewind It"><meta property="og:description" content="Gran walks in at 8:00. Eight things are about to go wrong. Stop time, or take back ten seconds?">
+<meta property="og:image" content="https://ctmimitti.github.io/pixel-tests/stop-or-rewind/og.png"><meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--paper:#f6efdf;--blue:#2347a5;--pink:#ff5a87;--yel:#ffc936;--ink:#1c2f73}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font-family:"Arial Rounded MT Bold","Avenir Next","Trebuchet MS",Verdana,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{background-image:none;display:grid;place-items:center}
+body::before{content:'';position:fixed;inset:50% 0 0;background:conic-gradient(#ff5a8750 25%,transparent 0 50%,#ff5a8750 0 75%,transparent 0) 50% 0/90px 60px}
+#st{position:relative;container-type:size;height:min(100dvh,177.8vw);aspect-ratio:9/16;background:conic-gradient(#ff5a8750 25%,var(--paper) 0 50%,#ff5a8750 0 75%,var(--paper) 0) 50% 0/25% 9.4%}
+#cl{position:absolute;inset:0;overflow:hidden}.ti canvas{transform:translateY(-28%)}
+@media(min-width:700px){#st{box-shadow:10px 10px 0 var(--pink),-6px -4px 0 var(--yel)}}
+canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.u{font-size:calc(100cqw/360*var(--f,14))}
+#hud{position:absolute;left:0;right:0;top:calc(-1*min(var(--bd,0px),9.6%));height:9.6%;display:none;align-items:center;gap:2.5cqw;padding:0 3cqw;background:var(--paper);border-bottom:.8cqw solid var(--blue)}
+#clk{font-variant-numeric:tabular-nums;font-weight:900;--f:27;letter-spacing:-.02em}
+#pips{display:flex;gap:1cqw;flex:1;justify-content:center}
+#pips i{width:4.4cqw;height:4.4cqw;border-radius:50%;border:.7cqw solid var(--blue)}
+#pips i.ok{background:var(--yel)}#pips i.no{background:linear-gradient(45deg,transparent 42%,var(--blue) 43% 57%,transparent 58%),linear-gradient(-45deg,transparent 42%,var(--blue) 43% 57%,transparent 58%)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible{outline:1cqw solid var(--ink);outline-offset:.6cqw}
+#mute{--f:20;font-weight:900;width:12cqw;height:12cqw;border-radius:50%;border:.7cqw solid var(--blue)}
+#pw{position:absolute;left:3cqw;right:3cqw;bottom:calc(1.6% - min(var(--bd,0px),11%));height:11.2%;display:none;border-radius:4cqw;color:var(--paper);background:var(--blue);font-weight:900;--f:25;line-height:1.05;overflow:hidden}
+#pw small{display:block;font-weight:700;font-size:.56em;margin-top:.25em}
+#pw .bar{position:absolute;left:0;bottom:0;height:2cqw;background:var(--yel);width:100%;transform-origin:left}
+#pw.rw{background:var(--pink);color:#33040f}#pw.rw .bar{display:none}
+#pw:disabled{opacity:1;background:#cfc8bb;color:#4d4d5c}
+#pw.now{animation:pu .5s infinite alternate}@keyframes pu{to{transform:scale(1.03);background:#ff8dac}}
+.ov{position:absolute;inset:calc(-1*var(--bd,0px)) 0;display:none;flex-direction:column;justify-content:flex-end;padding:3.5cqw}
+.ov.on{display:flex}
+.ov.up{justify-content:flex-start}.pn{background:var(--paper);border:1cqw solid var(--blue);border-radius:5cqw;padding:4.5cqw;box-shadow:1.6cqw 1.6cqw 0 var(--pink)}
+h1{--f:47;line-height:.88;font-weight:900;letter-spacing:-.045em;color:var(--blue);text-shadow:.9cqw .7cqw 0 #ff5a87aa}
+h2{--f:27;line-height:1;font-weight:900;letter-spacing:-.03em;color:var(--blue)}
+p{--f:15.5;line-height:1.32;margin-top:2cqw;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:3cqw;margin-top:3.4cqw}
+.b{border-radius:4cqw;padding:3.2cqw 2.5cqw;font-weight:900;--f:21;line-height:1.05;background:var(--blue);color:var(--paper);min-height:13cqw}
+.b.k{background:var(--pink);color:#33040f}.b.y{background:var(--yel);color:var(--ink)}
+.b small{display:block;font-size:.65em;line-height:1.25;margin-top:.4em;font-weight:700}
+.w{width:100%;margin-top:3cqw}
+@media(min-aspect-ratio:12/10){#st{translate:-56% 0}.ti canvas{transform:none}.ov,.ov.up{inset:0;left:108%;width:112%;justify-content:center}#pw{left:112%;right:auto;width:100%;bottom:42%;height:16%}#toast{bottom:3%}#sv{left:0;right:-120%}}
+@media(max-aspect-ratio:12/10) and (min-aspect-ratio:9/18){.ti canvas{transform:translateY(-35%)}}
+#toast{position:absolute;left:50%;bottom:calc(13.8% - min(var(--bd,0px),11%));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:1.6cqw 3.6cqw;border-radius:9cqw;font-weight:800;--f:15.5;white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none}
+#sv{display:none;position:absolute;inset:0;background:#1c2f73f5;flex-direction:column;align-items:center;justify-content:center;gap:3cqw;color:var(--paper);z-index:5}
+#sv.on{display:flex}#sv img{height:78%;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+</style></head><body>
+<div id="st"><div id="cl"><canvas id="c" aria-label="A kitchen where eight things are about to go wrong"></canvas></div>
+<div id="hud"><b id="clk" class="u">7:59:42</b><div id="pips"></div><button id="mute" class="u" aria-label="Sound on or off">♪</button></div>
+<div id="toast" class="u" role="status"></div>
+<button id="pw" class="u"></button>
+<div class="ov" id="ov"></div><div id="sv"></div></div>
+<script>
+'use strict';
+// ───────── inks: three layers, printed on top of each other ─────────
+const INK=['#ff5a87','#2347a5','#ffc936'],PAPER='#f6efdf',W=360,H=640;
+const $=s=>document.querySelector(s),cv=$('#c'),st=$('#st');
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+function Press(S){ // everything is drawn through a press at scale S
+  const w=Math.round(W*S),h=Math.round(H*S),R={S,w,h};
+  R.L=INK.map(()=>mk(w,h));R.g=R.L.map(c=>c.getContext('2d'));R.t=mk(w,h);R.tg=R.t.getContext('2d');
+  const tile=(ink,v,i)=>{const n=Math.round([3.4,3.1,3.8][i]*S*1.41),c=mk(n,n),g=c.getContext('2d');g.fillStyle=ink;
+    const inv=v>.5,q=inv?1-v:v,r=Math.sqrt(q*n*n/2/Math.PI);if(inv){g.fillRect(0,0,n,n);g.globalCompositeOperation='destination-out'}
+    for(const[a,b]of i==1?[[0,0],[1,0],[0,1],[1,1],[.5,.5]]:[[.5,0],[.5,1],[0,.5],[1,.5]]){g.beginPath();g.arc(a*n,b*n,r,0,7);g.fill()}
+    const p=R.g[i].createPattern(c,'repeat');return p};
+  const cache={};R.pat=(i,v)=>{v=Math.round(v*20)/20;if(v>=.96)return INK[i];return cache[i+':'+v]||(cache[i+':'+v]=tile(INK[i],v,i))};
+  // paper-grain that eats a little ink
+  const n=mk(256,256),ng=n.getContext('2d'),d=ng.createImageData(256,256);let s=7;
+  for(let i=3;i<d.data.length;i+=4){s=(s*16807)%2147483647;const r=s/2147483647;d.data[i]=r>.93?150:r>.75?35:0}ng.putImageData(d,0,0);R.n=n;
+  R.np=R.g.map(g=>g.createPattern(n,'repeat'));return R}
+let P,B;                                   // live press, background press
+let g3;                                    // the 3 contexts being drawn on
+const P2={},pa=d=>d instanceof Path2D?d:P2[d]||(P2[d]=new Path2D(d));
+function setPat(R,g,i,v){const p=R.pat(i,v);if(typeof p!='string'){const m=g.getTransform().inverse();p.setTransform(m)}return p}
+let RR;
+// F: shape that covers what is under it. A: ink added on top. O: blue outline
+function F(d,p,b,y,o,eo){d=pa(d);const ru=eo?'evenodd':'nonzero';const v=[p,b,y];for(let i=0;i<3;i++){const g=g3[i];g.globalCompositeOperation='destination-out';g.fillStyle='#000';g.fill(d,ru);g.globalCompositeOperation='source-over';if(v[i]){g.fillStyle=setPat(RR,g,i,v[i]);g.fill(d)}}if(o!==0)O(d,o||1.8)}
+function A(d,p,b,y){d=pa(d);const v=[p,b,y];for(let i=0;i<3;i++)if(v[i]){const g=g3[i];g.fillStyle=setPat(RR,g,i,v[i]);g.fill(d)}}
+function O(d,w=1.8,i=1){const g=g3[i];g.strokeStyle=INK[i];g.lineWidth=w;g.lineCap=g.lineJoin='round';g.stroke(pa(d))}
+function T(x,y,r,sx,sy,f){if(sx===undefined)sx=1;if(sy===undefined)sy=sx;for(const g of g3){g.save();g.translate(x,y);r&&g.rotate(r);g.scale(sx,sy)}f();for(const g of g3)g.restore()}
+function clip(d,f){d=pa(d);for(const g of g3){g.save();g.clip(d)}f();for(const g of g3)g.restore()}
+const el=(x,y,a,b=a)=>`M${x-a} ${y}A${a} ${b} 0 1 0 ${x+a} ${y}A${a} ${b} 0 1 0 ${x-a} ${y}Z`;
+const rr=(x,y,w,h,r)=>`M${x+r} ${y}H${x+w-r}Q${x+w} ${y} ${x+w} ${y+r}V${y+h-r}Q${x+w} ${y+h} ${x+w-r} ${y+h}H${x+r}Q${x} ${y+h} ${x} ${y+h-r}V${y+r}Q${x} ${y} ${x+r} ${y}Z`;
+function txt(s,x,y,size,i=1,al='center'){const g=g3[i];g.font=`900 ${size}px "Arial Rounded MT Bold","Trebuchet MS",Verdana,sans-serif`;g.textAlign=al;g.textBaseline='middle';g.fillStyle=INK[i];g.fillText(s,x,y)}
+const lerp=(a,b,t)=>a+(b-a)*t,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ez=t=>{t=cl(t);return t*t*(3-2*t)},sin=Math.sin;
+
+// ───────── the morning ─────────
+const D={ // where to hold, and what happens
+ banner:{x:300,y:98,w:'the banner',lost:'the banner fell down',bad:'IT SAYS “HAPPY” NOW'},
+ vase:{x:212,y:172,w:'the vase',lost:'the cat got the vase',bad:'THE CAT DID THAT ON PURPOSE'},
+ gift:{x:78,y:214,w:'the present',lost:'a pigeon has the present',bad:'THE PIGEON HAS THE PRESENT'},
+ fish:{x:312,y:240,w:'the goldfish',lost:'the goldfish lives in a boot now',bad:'THE FISH IS IN A BOOT. HE IS FINE.'},
+ milk:{x:52,y:340,w:'the milk',lost:'the milk went everywhere',bad:'THE MILK HAS LEFT THE PAN'},
+ toast:{x:132,y:348,w:'the toast',lost:'the toast became charcoal',bad:'THAT WAS TOAST'},
+ balloon:{x:182,y:262,w:'the balloon',lost:'the cactus got the balloon',bad:'THE CACTUS WINS'},
+ cake:{x:112,y:446,w:'the cake',lost:'the dog ate the cake',bad:'THE DOG IS HAVING A BIRTHDAY'}};
+const GR={banner:'Happy? Happy what?',vase:'I never liked that vase.',gift:'Does that pigeon have a present?',fish:'Why is there a fish in my boot?',milk:'Did it snow in here?',toast:'I like it well done, dear. Not that well done.',balloon:'What was that bang?',cake:'Has the dog had my cake?'};
+const gline=r=>r.n==8?'Nothing happened in here? Nothing at all?':r.n>=4?GR[r.lost.slice().sort((a,b)=>r.snap.it[b].q-r.snap.it[a].q)[0]]:r.n>=2?'Was there a storm?':'I’ll go out and come in again.';
+const K=Object.keys(D),SLOTS=[[1.8,3.3,5.9,6.5,10.4,11.0,12.4,13.2],[1.8,2.5,3.4,7.4,8.1,11.3,12.0,13.6],[1.8,4.3,4.9,5.6,9.0,11.9,12.4,13.0],[1.8,3.0,6.6,7.2,7.9,11.6,12.2,13.4]],FIX=1.35,END=18,BANK=4.8;
+function morning(rnd){ // shuffle, but the cat is only in one place at a time
+  let a;do{a=K.slice();for(let i=7;i>0;i--){const j=rnd()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}}while(a.indexOf('fish')-a.indexOf('vase')<3);
+  const sl=SLOTS[rnd()*4|0],m={};a.forEach((k,i)=>{const at=sl[i]+(i?rnd()*.4:0);m[k]={at,by:at+3.2+rnd()*.4+(i?0:.7)}});return m}
+const fresh=()=>{const o={t:0,it:{}};K.forEach(k=>o.it[k]={s:0,p:0,q:-9});return o}; // s 0 fine,1 going,2 saved,3 lost · p progress · q time it was settled
+const copy=o=>{const n={t:o.t,it:{}};K.forEach(k=>n.it[k]={...o.it[k]});return n};
+let RW=1.45,FW=1.45;let plan=morning(Math.random),S=fresh(),mode='title',power='stop',hold=null,frozen=0,bank=BANK,used=0,rew=null,hist=[],known={},res={},wall=0,granT=-1,fixFx=[];
+function step(dt){ // room time
+  S.t+=dt;for(const k of K){const i=S.it[k];if(i.s==0&&S.t>=plan[k].at){i.s=1;snd('warn')}
+    if(i.s==1&&S.t>=plan[k].by){i.s=3;i.q=S.t;i.p=0;known[k]=1;if(hold==k)hold=null;say(D[k].bad);snd('bad')}}
+  if((hist.length==0||S.t-hist[hist.length-1].t>.05)&&S.t<30)hist.push(copy(S))}
+const canFix=k=>S.it[k].s==1||(S.it[k].s==0&&known[k]);
+function work(dt){for(const k of K){const i=S.it[k];if(k==hold&&canFix(k)){i.p+=dt/FIX*(power=='rewind'&&known[k]?RW:frozen?FW:1);if(i.p>=1){i.s=2;i.q=S.t;i.w=wall;i.p=1;known[k]=1;hold=null;snd('good');fixFx.push({k,w:wall});buzz(12)}}else if(i.s<2&&i.p>0)i.p=Math.max(0,i.p-dt*1.3)}}
+
+// ───────── drawing the kitchen ─────────
+function backdrop(){
+  F('M0 0H360V560H0Z',0,0,.35,0);
+  for(let y=70;y<300;y+=34)for(let x=(y/34&1)*17;x<370;x+=34)A(el(x,y,2.2),.55,0,0);
+  // tiles behind the counter
+  F('M0 292H278V366H0Z',0,.15,0,0);for(let x=0;x<280;x+=23)O(`M${x} 292V366`,.7);for(let y=292;y<366;y+=18)O(`M0 ${y}H278`,.7);O('M0 292H278',2.4);
+  // window
+  F('M16 112H138V232H16Z',0,0,0,3);clip('M20 116H134V228H20Z',()=>{F('M20 116H134V228H20Z',.25,0,.5,0);F(el(108,146,15),1,0,1,0);
+    F('M20 196V176H36V166H52V184H66V158H84V190H98V174H118V186H134V230H20Z',.15,.45,0,0);for(const[x,y]of[[40,174],[70,166],[76,176],[104,182],[70,184],[42,184]])F(`M${x} ${y}h4v5h-4Z`,0,0,1,0)});
+  O('M77 114V230M18 164H136',2.6);
+  F('M10 112Q12 104 24 106L46 110Q40 160 14 196Q8 150 10 112Z',.7,0,0);O('M24 112Q24 150 16 184M35 112Q32 140 24 168',1.1);
+  F('M144 112Q142 104 130 106L110 110Q114 160 140 196Q146 150 144 112Z',.7,0,0);O('M130 112Q130 150 138 184M119 112Q122 140 130 168',1.1);
+  O('M6 107H148',4);F('M8 230H146V240H8Z',0,0,1);A('M8 236H146V240H8Z',0,.4,0);
+  // shelf
+  F('M192 196H350V205H192Z',.35,0,1);A('M192 201H350V205H192Z',0,.45,0);F('M206 205H214V220Z',.35,.2,1);F('M322 205H330V214H322Z',.35,.2,1);
+  A('M196 205H350L346 213H200Z',0,.25,0);
+  // things on shelf that are simply living there
+  F(rr(322,166,18,30,3),.8,0,0);txt('TEA',331,182,7);F('M326 160H336V166H326Z',0,.8,0);
+  // floor
+  F('M0 540H360V640H0Z',0,0,0,0);clip('M0 540H360V640H0Z',()=>{for(let r=0;r<4;r++)for(let i=-8;i<9;i++)if((i+r)&1){const y0=540+r*r*5+r*12,y1=540+(r+1)*(r+1)*5+(r+1)*12,k0=1+r*.3,k1=1.3+r*.3;A(`M${180+i*44*k0} ${y0}H${180+(i+1)*44*k0}L${180+(i+1)*44*k1} ${y1}H${180+i*44*k1}Z`,.35,0,.35)}});
+  // fridge
+  F(rr(276,262,82,284,9),0,.15,0,2.6);A('M340 270H354Q358 270 358 280V538Q356 546 346 546H340Z',0,.3,0);O('M276 356H358',2.2);O('M286 320V346M286 370V408',4);
+  F('M300 374L326 371L328 398L302 401Z',0,0,0,1.2);O('M307 392Q314 372 321 390M311 382h0M318 381h0',1.6,0);F(el(313,373,3),1,0,0,1);
+  F('M306 288H340V312H306Z',0,0,.8,1.2);txt('EGGS',323,302,10.5);F(el(323,288,3),1,0,0,1);
+  // counter
+  F('M0 378H276V544H0Z',.18,0,.55,2.4);O('M94 384V544M186 384V544',1.6);
+  F('M100 392H180V414H100ZM100 420H180V536H100ZM192 392H270V414H192ZM192 420H270V536H192Z',.12,0,.35,1.4);O('M132 403H148M224 403H240M172 470V486M200 470V486',3);
+  A('M0 378H276V390H0Z',0,.35,0);F('M0 366H280V379H0Z',.7,0,.3,2.2);
+  // stove
+  F('M6 366H92V544H6Z',0,.3,0,2.4);F(rr(16,408,66,74,5),0,.95,0);A('M24 416H50L30 470H24Z',.0,0,.0);F('M24 416H44L30 446H24Z',0,.65,0,0);O('M18 400H80',3);for(const x of[24,40,56,72]){F(el(x,386,4.5),1,0,0)}F('M4 362H94V369H4Z',0,.85,0);
+}
+const eye=(x,y,r=1.8)=>A(el(x,y,r),0,1,0);
+function cat(o,t){ // on the shelf, or over the fishbowl
+  const v=o.it.vase,f=o.it.fish,vu=v.s==1?cl((t-plan.vase.at)/(plan.vase.by-plan.vase.at)):0,fu=f.s==1?cl((t-plan.fish.at)/(plan.fish.by-plan.fish.at)):0;
+  const near=ez((t-(plan.fish.at-1.2))/1.0)*(f.s==2?1-ez((t-f.q)/.8):1);const cx=lerp(258,292,near);
+  T(cx,196,0,1,1,()=>{const tail=sin(t*2.2)*5;
+    const tl=`M${24} -6Q${42} ${-4+tail} ${40} ${14+tail}`;if(near<.5){O(tl,10);O(tl,6,0);}
+    F('M-22 0Q-26 -24 -4 -26Q20 -28 26 -12Q30 0 24 0Z',.75,0,.5);A('M-2 -26l3 11l4 -11ZM9 -26l3 10l4 -9Z',0,.8,0);A('M-18 -2Q0 -6 26 -4V0H-20Z',0,.35,0);
+    if(v.s==1||(v.s==3&&t-v.q<.5)){const a=-22-Math.abs(sin(t*7))*5-vu*14;O(`M-14 -7Q-20 -11 ${a} -9`,8);O(`M-14 -7Q-20 -11 ${a} -9`,4.5,0)}
+    if(f.s==1||(f.s==3&&t-f.q<1)){const a=20+fu*20+sin(t*9)*3;O(`M14 -4Q24 -2 ${20+fu*4} ${a}`,8);O(`M14 -4Q24 -2 ${20+fu*4} ${a}`,4.5,0)}
+    const hx=lerp(-14,14,near),hy=near>.5?-22+fu*4:-26;
+    T(hx,hy,near>.5?.25:0,1,1,()=>{F('M-14 -6L-13 -20L-4 -13Q0 -14 4 -13L13 -20L14 -6Q16 9 0 10Q-16 9 -14 -6Z',.75,0,.5);A('M-3 -13l3 7l3 -7Z',0,.8,0);
+      const d=near>.5?2:v.s==1?-2:0,sm=v.s==3&&t-v.q<3;
+      if(sm||(v.s!=1&&f.s!=1&&near<.5&&sin(t*.7)>.2)){O('M-9 -2Q-6 -5 -3 -2M3 -2Q6 -5 9 -2',1.8)}else{F(el(-6,-3,3.6,4),0,0,1,1.2);F(el(6,-3,3.6,4),0,0,1,1.2);A(el(-6+d*.7,-3+(near>.5?1.5:0),1.5,3)+el(6+d*.7,-3+(near>.5?1.5:0),1.5,3),0,1,0)}
+      O('M-3 4Q-1.5 6 0 3.5Q1.5 6 3 4',1.4);O('M-9 3L-18 1M-9 5L-17 7M9 3L18 1M9 5L17 7',.8)})})}
+function vase(o,t){const i=o.it.vase,u=i.s==1?cl((t-plan.vase.at)/(plan.vase.by-plan.vase.at)):0;
+  const body=()=>{for(const[a,c]of[[-.42,.9],[.02,1],[.45,.85]]){T(0,-26,a,1,1,()=>{O(`M0 0V${-13*c}`,2);T(0,-17*c,0,1,1,()=>{for(let k=0;k<5;k++)F(el(4.6*Math.cos(k*1.257+a),4.6*sin(k*1.257+a),3.2),a?1:0,0,a?0:1,1);F(el(0,0,2.4),0,.9,0,0)})})}
+    F('M-5 -28H5Q4 -21 9 -16Q14 -8 7 0H-7Q-14 -8 -9 -16Q-4 -21 -5 -28Z',0,.65,0);A('M3 -20Q12 -8 5 0H8Q15 -8 9 -16Z',0,1,0);O('M-10 -10Q0 -6 11 -10',1.5)};
+  if(i.s==3){const a=t-i.q;if(a<.55){const f=a/.55;T(200-f*10,196+f*f*170,-f*2.6,1,1,body)}else{T(186,366,0,1,1,()=>{F('M-20 0L-14 -9L-6 -3L-3 -13L5 -2L12 -8L18 0Z',0,.65,0);O('M-26 -2L-34 -9M20 -2L31 -7M2 -3L10 -14',2);F(el(-34,-10,4),1,0,0,1);F(el(32,-8,4),0,0,1,1);F(el(11,-15,4),1,0,0,1);A(el(0,4,30,3),0,.4,0)});}}
+  else{const back=i.s==2?ez((t-i.q)/.3):0;T(lerp(212-u*13,212,back),196,i.s==1?-sin(t*7)*.09-u*.16:0,1,1,body);if(i.s==2)O('M199 197Q194 188 200 180M225 197Q230 188 224 180',2.4,0)}}
+function banner(o,t){const i=o.it.banner,u=i.s==1?ez((t-plan.banner.at)/(plan.banner.by-plan.banner.at)):0,L='HAPPYBIRTHDAY',a=i.s==3?t-i.q:0;
+  const yAt=x=>84+sin((x-14)/332*Math.PI)*9+u*Math.pow(x/346,3)*42*(1+.12*sin(t*8));
+  let d='M8 80';for(let x=20;x<=(i.s==3?144:348);x+=8)d+=`L${x} ${yAt(x)}`;O(d,1.6);
+  for(let k=0;k<13;k++){const x=22+k*24.6+(k>4?10:0),c=k%3,fl='M-10.5 0H10.5L0 26Z',ink=[c==0?1:0,c==2?.25:0,c==1?1:0];
+    let px=x,py=yAt(x),r=sin(t*2+k)*.05;if(i.s==3&&k>4){const f=cl((a-(k-5)*.05)/.8),e=f*f;px=lerp(x,150+(k-5)*27+sin(k*9)*7,f);py=lerp(py,556+(k*37%26),e);r=f*(sin(k*5)*2.4)}
+    T(px,py,r,1,1,()=>{F(fl,...ink,1.5);txt(L[k],0,9,13)})}
+  F(el(8,80,3),0,.9,0);if(i.s<3)F(el(350,yAt(350)-2,3),0,.9,0);if(i.s==1){for(let k=0;k<2;k++)O(`M${338+k*6} ${100+u*42}l${4} ${7}`,2)}
+  if(i.s==2)T(340,yAt(340),.6,1,1,()=>{F('M-13 -4H13V4H-13ZM-4 -13H4V13H-4Z',0,0,1,1.3)})}
+function gift(o,t){const i=o.it.gift,s=plan.gift.at,u=i.s==1?(t-s)/(plan.gift.by-s):0,a=i.s==3?t-i.q:0;
+  const pres=()=>{F('M-15 -22H15V0H-15Z',0,0,1);A('M7 -22H15V0H7Z',0,.35,0);F('M-3.5 -22H3.5V0H-3.5Z',1,0,0,1.2);F('M-17 -27H17V-20H-17Z',.2,0,1);F('M-3.5 -27H3.5V-20H-3.5Z',1,0,0,1.2);F('M0 -27Q-13 -40 -14 -30Q-13 -25 0 -27ZM0 -27Q13 -40 14 -30Q13 -25 0 -27Z',1,0,0,1.4)};
+  const pig=(fl,mad)=>{const w=fl?sin(t*26)*16:0;F('M-14 -4L-27 3L-24 -9Q-14 -22 0 -19Q4 -31 13 -29Q21 -26 17 -14Q14 2 -2 2Q-10 2 -14 -4Z',.0,.5,0);F(fl?`M-10 -12Q-14 ${-24+w} -22 ${-26+w}Q-4 ${-30+w} 4 -13Z`:'M-16 -6Q-10 -16 4 -12Q0 -2 -16 -6Z',0,.8,0);A('M3 -20Q12 -15 17 -14L16 -9Q8 -8 2 -14Z',.8,0,0);F('M19 -22L27 -19L18 -17Z',0,0,1,1.3);F(el(13,-23,2.8),0,0,1,1.2);eye(14,-23,1.3);if(mad)O('M9 -28L16 -26',1.6);if(!fl)O('M-3 2V8M4 2V8',1.8,0)};
+  if(i.s==3){const f=a/1.5;if(f<1){const x=78+f*f*20,y=214-f*96,s2=1-f*.55;clip('M20 116H134V228H20Z',()=>T(x,y,-.1,s2,s2,()=>{T(0,16,0,1,1,pres);T(0,-14,0,1,1,()=>pig(1,1))}))}F('M66 226l8 -3l5 4l-7 2Z',0,.5,0,1);return}
+  T(78,231,i.s==1?sin(t*13)*.04*u:0,1,1,pres);
+  if(i.s==1){const e=ez((t-s)/.7),x=lerp(20,48,e),y=lerp(150,222,e);T(lerp(x,x+7,Math.max(0,sin(t*8))),y,Math.max(0,sin(t*8))*.25,1,1,()=>pig(e<1,1))}
+  if(i.s==2){O('M59 212H97',4,0);const f=(t-i.q)/.8;if(f<1)T(40-f*30,215-f*80,0,-1,1,()=>pig(1,0))}}
+function bowl(o,t){const i=o.it.fish,u=i.s==1?cl((t-plan.fish.at)/(plan.fish.by-plan.fish.at)):0,a=i.s==3?t-i.q:0;
+  const fish=(x,y,s)=>T(x,y,0,s,Math.abs(s),()=>{F('M-9 0Q0 -9 9 0L16 -6V6L9 0Q0 9 -9 0Z',.9,0,.9,1.3);eye(-4,-1.5,1.2)});
+  const bw=()=>{F('M-11 -32H11Q25 -20 20 -6Q17 0 10 0H-10Q-17 0 -20 -6Q-25 -20 -11 -32Z',0,0,0);A('M-21 -21Q0 -25 21 -21Q23 -10 18 -3Q15 0 10 0H-10Q-17 0 -20 -6Q-23 -14 -21 -21Z',0,.3,0);fish(sin(t*1.7)*7,-12+sin(t*2.3)*2,(Math.cos(t*1.7)>0?-1:1)*.75);O('M-14 -34H14',3);O('M-15 -20Q-17 -13 -14 -7',2)};
+  if(i.s==3){const f=cl(a/.55);if(a<.55)T(312+f*10,262+f*f*270,f*2.4,1,1,bw);
+    T(306,560,0,1,1,()=>{F('M-14 -34H8V-12Q22 -10 24 0V4H-14Z',0,0,1,2);A('M-14 -2H24V4H-14Z',0,.9,0);A('M-14 -34H8V-28H-14Z',0,.5,0);if(a>.55){const b=sin(t*3)*2;clip('M-40 -80H40V-31H-40Z',()=>fish(-3,-39+b,.85));O('M-10 -31Q-3 -34 5 -31',1.5)}});if(a>.55)A(el(286,566,34,7),0,.3,0)}
+  else T(312,262,i.s==1?sin(t*9)*.07+u*.14:0,1,1,bw);if(i.s==2)T(312,230,0,1,1,()=>{F('M-19 -7H19V0H-19Z',.35,0,1,1.6);O('M-12 -4H12',1)})}
+function milk(o,t){const i=o.it.milk,u=i.s==1?cl((t-plan.milk.at)/(plan.milk.by-plan.milk.at)):0,a=i.s==3?t-i.q:0;
+  if(i.s!=2)for(let k=0;k<5;k++)F(`M${34+k*9} 362q-4 -5 0 ${-9-3*sin(t*11+k*2)}q4 5 0 9Z`,.0,.8,0,0);
+  T(52,356,i.s==1?sin(t*22)*.012*u:0,1,1,()=>{F('M28 -20H58V-14H28Z',0,.95,0,1.5);
+    if(i.s==1||i.s==3){const h=i.s==3?10:4+u*20;let d=`M-26 -22`;for(let k=0;k<6;k++){const x=-26+k*8.8;d+=`Q${x+4.4} ${-24-h-3*sin(t*9+k*1.9)} ${x+8.8} ${-22-(k<5?h*.45:0)}`}F(d+'Z',0,0,0)}
+    F('M-28 -24H28L25 2Q0 8 -25 2Z',.85,0,0,2);A('M12 -24H28L25 2Q18 5 12 5Z',0,.4,0);O('M-22 -14Q-21 -6 -19 -2',2.2,2);
+    const flow=()=>{const f=ez(a/1.2);F(`M-29 -25Q-36 -10 -32 ${20+f*60}Q-26 ${30+f*70} -22 ${14+f*60}Q-19 ${10+f*14} -14 ${20+f*110}Q-8 ${28+f*110} -4 ${14+f*60}Q2 ${8+f*20} 6 ${20+f*80}Q12 ${28+f*80} 14 ${10+f*40}Q20 -4 28 ${14+f*50}Q34 -6 29 -25Q0 -34 -29 -25Z`,0,0,0,2);F('M-20 -17H20L18 -2Q0 3 -18 -2Z',.85,0,0,1.8);O('M-9 -10l4 4m0 -4l-4 4M5 -10l4 4m0 -4l-4 4M-5 -3H5',1.6)};if(i.s==3)flow();
+    if(i.s==2){F('M-30 -28H30V-23H-30Z',0,.7,0);F(el(0,-31,4),1,0,0)}});
+  if(i.s==3&&a>1){F('M8 556Q0 548 24 548H78Q100 550 92 560Q80 570 50 566Q14 570 8 556Z',0,0,0,2)}}
+function toast(o,t){const i=o.it.toast,u=i.s==1?cl((t-plan.toast.at)/(plan.toast.by-plan.toast.at)):0,a=i.s==3?t-i.q:0;
+  const sl=(x,y,r,b)=>T(x,y,r,1,1,()=>{F('M-11 0V-15Q-16 -24 -6 -25H6Q16 -24 11 -15V0Z',b?.0:.25,b?.95:u*.4,b?0:1);if(b&&a>.4){O('M-5 -14l3 3m0 -3l-3 3M3 -14l3 3m0 -3l-3 3',1.4,2);}});
+  const pop=i.s==2?1:i.s==3?ez(a/.2):0;sl(125,344-pop*13,0,i.s==3);sl(141,344-pop*13,0,i.s==3);
+  F(rr(107,335,52,32,8),0,.2,.0,2);A('M142 335H151Q159 335 159 343V359Q159 367 151 367H142Z',0,.45,0);O('M114 341H150',2);O('M116 352Q124 346 130 352T144 352',1.8,0);F(`M157 ${pop?343:353}h8v6h-8Z`,1,0,0,1.4);
+  if(i.s==1||i.s==3){const n=i.s==3?5:1+u*4|0;for(let k=0;k<n;k++){const f=(t*.55+k*.23)%1;F(el(133+sin(k*4+t*1.5)*10+f*8,326-f*56,4+f*9+(i.s==3?2:0)),0,i.s==3?.8:.25+u*.35,0,0)}}}
+function balloon(o,t){const i=o.it.balloon,s=plan.balloon.at,u=i.s==1?cl((t-s)/(plan.balloon.by-s)):0,a=i.s==3?t-i.q:0;
+  // cactus
+  T(246,366,0,1,1,()=>{F('M-9 -16V-46Q-9 -56 0 -56Q9 -56 9 -46V-16Z',0,.45,1);F('M8 -34H16V-44Q16 -49 20 -49Q24 -49 24 -44V-27H8Z',0,.45,1);F('M-8 -26H-17V-36Q-17 -41 -21 -41Q-25 -41 -25 -36V-19H-8Z',0,.45,1);O('M0 -52V-18M-4 -48l-3 -3M5 -42l4 -2M-5 -32l-4 -1M4 -26l4 2M20 -45v14M-21 -37v12',1.1);F('M-15 -17H15L11 0H-11Z',.9,0,.3);A('M4 -17H15L11 0H4Z',0,.35,0);
+    if(i.s==3&&a>.3){F(el(-4,-60,3),0,0,1,1);O('M-4 -46h0M4 -46h0M-3 -40Q0 -37 4 -40',2.2)}else{O('M-4 -44h0M4 -44h0M-2 -38h4',2)}});
+  const home=[182,262],x0=home[0]+sin(t*.9)*4,y0=home[1]+sin(t*1.3)*4,x=lerp(x0,222,ez(u)),y=lerp(y0,296,ez(u));
+  const bk=i.s==2?ez((t-i.q)/.6):0;
+  if(i.s==3){if(a<.35){for(let k=0;k<9;k++){const c=Math.cos(k*.698),q=sin(k*.698),r=10+a*70;O(`M${222+c*r} ${290+q*r}L${222+c*(r+11)} ${290+q*(r+11)}`,3,k%2)}}F('M212 366q6 -8 12 -2q8 -4 9 2Z',1,0,0,1.5);return}
+  O(`M${x} ${y+27}Q${x-8} ${330} 176 366`,1.3);F('M168 358H184V366H168Z',0,.8,0,1);
+  F(`M${x} ${y+24}Q${x-21} ${y+8} ${x-20} ${y-8}Q${x-18} ${y-26} ${x} ${y-27}Q${x+18} ${y-26} ${x+20} ${y-8}Q${x+21} ${y+8} ${x} ${y+24}Z`,1,0,0,2);A(`M${x+9} ${y-24}Q${x+20} ${y-16} ${x+20} ${y-6}Q${x+20} ${y+9} ${x} ${y+24}Q${x+17} ${y-2} ${x+9} ${y-24}Z`,0,.35,0);F(`M${x-4} ${y+28}L${x} ${y+23}L${x+4} ${y+28}Z`,1,0,0,1.4);
+  F(`M${x-13} ${y-15}Q${x-9} ${y-22} ${x-4} ${y-21}Q${x-9} ${y-17} ${x-10} ${y-10}Z`,0,0,0,0);txt('80',x,y,17)
+  if(i.s==2)T(176,352,0,1,1,()=>F('M0 0Q-12 -9 -11 1Q-9 6 0 0Q12 -9 11 1Q9 6 0 0Z',0,0,1,1.4))}
+function cake(o,t){const i=o.it.cake,s=plan.cake.at,u=i.s==1?cl((t-s)/(plan.cake.by-s)):0,a=i.s==3?t-i.q:0;
+  // table
+  A(el(118,598,108,9),0,.35,0);F('M38 500L28 600H38L52 500ZM188 500L198 600H188L174 500Z',.3,.2,1);
+  F('M10 482H214L222 500H2Z',0,0,0,2.4);F('M2 500H222V512Q212 524 202 512Q192 524 182 512Q172 524 162 512Q152 524 142 512Q132 524 122 512Q112 524 102 512Q92 524 82 512Q72 524 62 512Q52 524 42 512Q32 524 22 512Q12 524 2 512Z',.45,0,0,2);
+  // dog
+  const up=i.s==1?ez((t-s)/.9):i.s==3?1:0,bk=i.s==2?1-ez((t-i.q)/.5):0,k=Math.max(up,bk*.8),lean=u*34+(i.s==3?40:0);
+  const dx=246-lean*.75,dy=590-k*54;
+  T(dx,dy,0,1,1,()=>{const w=sin(t*(i.s==1?16:5))*8;if(k<.6){A(el(4,6,40,6),0,.3,0)}
+    O(`M26 ${-14}Q42 -22 ${44+w*.4} ${-36+w}`,11);O(`M26 -14Q42 -22 ${44+w*.4} ${-36+w}`,7,2);
+    F(`M-22 ${k*56}Q-30 -46 -6 -56H8Q36 -40 30 ${k*56}Q28 ${6+k*52} 2 ${4+k*54}Q-20 ${6+k*52} -22 ${k*56}Z`,.2,0,.9,2.2);A(`M14 -50Q36 -36 30 ${k*56}L14 ${k*56}Q24 -20 14 -50Z`,0,.35,0);
+    if(k>.3){F('M-24 -30Q-44 -34 -50 -26Q-46 -18 -22 -20Z',.2,0,.9,2)}
+    T(-6,-62,i.s==1?-.08-u*.18+sin(t*9)*.03:i.s==2?.12:0,1,1,()=>{F('M-22 -14Q-20 -34 2 -34Q26 -32 26 -8Q24 12 2 13Q-8 13 -16 8Q-38 10 -40 0Q-40 -10 -22 -14Z',.2,0,.9,2.2);F(el(-37,-5,6,5),0,1,0);
+      F('M10 -32Q32 -36 36 -8Q36 8 27 8Q14 2 10 -32Z',.6,.2,.7,2);
+      const h=i.s==3&&a>.4;if(h)O('M-19 -16Q-14 -22 -9 -16M-1 -17Q4 -23 9 -17',2.4);else{F(el(-14,-16,5,6),0,0,0,1.6);F(el(3,-17,5,6),0,0,0,1.6);const lx=i.s==2?1.5:-2;eye(-14+lx,-15,2.7);eye(3+lx,-16,2.7);if(i.s==2)O('M-20 -25L-11 -27M-1 -27L8 -24',2)}
+      if(i.s==1){F('M-26 6Q-24 22 -18 21Q-12 20 -13 7Z',1,0,0,1.6);F(`M-31 8q-3 ${6+u*7} 0 ${9+u*8}q4 -3 0 ${-9-u*8}Z`,0,.3,0,1)}else O(h?'M-34 6Q-20 16 -6 5':'M-30 7Q-22 10 -12 6',2);
+      if(i.s==3){A(el(-32,3,4)+el(-24,8,3)+el(-14,-26,3),1,0,0);F(el(-33,-13,5,3),0,0,0,1.2)}});
+    if(i.s!=1||1)F('M-18 -50Q0 -42 22 -48L22 -41Q0 -35 -18 -43Z',1,0,0,1.6)});
+  // cake
+  if(i.s==3){F('M66 484Q64 478 74 478H150Q160 478 158 484Z',0,.2,0);F('M78 478Q82 464 96 470Q104 460 112 472L122 478Z',.6,0,.3);A(el(134,475,2)+el(142,477,1.5)+el(150,474,2)+el(162,490,2)+el(174,488,1.6),.9,0,0);F('M126 476h3v-15h-3Z',0,0,1,1.2);return}
+  F('M58 484Q56 477 66 477H158Q168 477 166 484Z',0,.2,0);T(112,478,0,1,1,()=>{F('M-42 0V-26H42V0Z',.3,0,1);A('M22 -26H42V0H22Z',0,.3,0);O('M-42 -12H42',4,0);F('M-44 -26Q-44 -36 -32 -36H32Q44 -36 44 -26Q44 -16 36 -20Q30 -10 24 -20Q16 -12 10 -20Q4 -8 -4 -20Q-10 -12 -18 -20Q-24 -10 -30 -20Q-44 -14 -44 -26Z',1,0,0);F('M-26 -36V-54H26V-36Z',.3,0,1);A('M12 -54H26V-36H12Z',0,.3,0);F('M-28 -54Q-28 -62 -18 -62H18Q28 -62 28 -54Q26 -45 20 -52Q14 -42 8 -52Q0 -44 -6 -52Q-12 -44 -18 -52Q-28 -44 -28 -54Z',0,0,0);
+    [-15,0,15].forEach((x,k)=>{F(`M${x-2} -62h4v-13h-4Z`,k==1?1:0,k==1?0:.4,0,1.3);F(`M${x} -76q-4 -4 0 ${-10-sin(t*9+k*2)*1.5}q4 5 0 10Z`,.35,0,1,1.2)});for(const x of[-32,-16,0,16,32])F(el(x,-37,3.6),1,0,.3,1.2)});
+  if(i.s==2){F('M58 486Q54 392 112 390Q170 392 166 486',0,0,0,0);clip('M58 486Q54 392 112 390Q170 392 166 486Z',()=>0);F(el(112,387,5),0,.8,0);O('M58 484Q54 392 112 390Q170 392 166 484Z',2.4);O('M70 462Q70 420 92 404',3);
+    T(112,482,0,.82,.82,()=>{F('M-42 0V-26H42V0Z',.3,0,1);O('M-42 -12H42',4,0);F('M-44 -26Q-44 -36 -32 -36H32Q44 -36 44 -26Q44 -16 36 -20Q30 -10 24 -20Q16 -12 10 -20Q4 -8 -4 -20Q-10 -12 -18 -20Q-24 -10 -30 -20Q-44 -14 -44 -26Z',1,0,0);F('M-26 -36V-54H26V-36Z',.3,0,1);F('M-28 -54Q-28 -62 -18 -62H18Q28 -62 28 -54Q26 -45 20 -52Q14 -42 8 -52Q0 -44 -6 -52Q-12 -44 -18 -52Q-28 -44 -28 -54Z',0,0,0);[-15,0,15].forEach((x,k)=>F(`M${x-2} -62h4v-13h-4Z`,k==1?1:0,k==1?0:.4,0,1.3))})}}
+function wallclock(t){const s=t-END;T(165,150,0,1,1,()=>{F(el(0,0,21),0,0,0,3);A('M0 -19A19 19 0 0 1 0 19Q12 0 0 -19Z',0,.2,0);for(let k=0;k<12;k++)O(`M${16*sin(k*.5236)} ${-16*Math.cos(k*.5236)}L${18*sin(k*.5236)} ${-18*Math.cos(k*.5236)}`,1.4);O('M0 0L-8.5 5',3);O('M0 0L0 -13',2.4);const a=s/60*6.283;O(`M${-4*sin(a)} ${4*Math.cos(a)}L${16*sin(a)} ${-16*Math.cos(a)}`,1.8,0);A(el(0,0,2.4),0,1,0)})}
+function gran(u,n){ // walks in at the front, big
+  const af=mode=='after',ps=mode=='poster',ak=mode=='ask';T(ak?180:ps?262:af?205:300,ak?430:ps?652:lerp(860,af?650:640,ez(u)),0,ak?1.12:ps?.98:af?1.3:1.12,undefined,()=>{F('M-104 60Q-108 -46 -44 -72Q0 -86 44 -72Q104 -46 104 60Z',.75,0,0,3);A('M20 -78Q104 -60 104 60H52Q70 -20 20 -78Z',0,.35,0);O('M0 -74V60',2);for(const y of[-44,-16])F(el(8,y,5),0,0,1);F('M-34 -76Q0 -44 34 -76L20 -88H-20Z',0,0,0,2);
+    F(el(0,-190,24,21),0,.3,0,2.4);O('M-12 -196Q0 -206 13 -194M-14 -186Q0 -194 12 -182',1.6);
+    F('M-50 -132Q-56 -184 0 -186Q56 -184 50 -132Q50 -80 0 -76Q-50 -80 -50 -132Z',.3,0,.35,2.8);A('M22 -180Q56 -170 50 -132Q50 -84 8 -77Q40 -110 22 -180Z',.45,0,0);
+    F('M-53 -128Q-62 -186 0 -190Q62 -186 53 -128Q42 -146 38 -164Q12 -154 -18 -164Q-42 -154 -53 -128Z',0,.3,0,2.4);O('M-44 -150Q-40 -170 -20 -177M44 -150Q40 -170 20 -177',1.4);
+    A(el(-30,-108,9,6)+el(30,-108,9,6),.6,0,0);
+    const w=n<2?15:12.5;F(el(-19,-128,w+3),0,0,0,2.8);F(el(19,-128,w+3),0,0,0,2.8);O('M-4 -128Q0 -132 4 -128',2.6);
+    if(n>=7)O('M-28 -125Q-19 -136 -10 -125M10 -125Q19 -136 28 -125',3.2);else{const r=n<2?3:4.6,lx=n<5&&n>1?-4:-2;eye(-19+lx,-127,r);eye(19+lx,-127,r)}
+    O(n<2?'M-30 -154Q-20 -162 -10 -156M10 -156Q20 -162 30 -154':n<5?'M-30 -150L-10 -153M10 -157Q20 -162 30 -153':'M-30 -150Q-20 -157 -10 -151M10 -151Q20 -157 30 -150',2.8);O('M-2 -118Q-7 -108 2 -107',2.2);
+    if(n>=7){F('M-20 -100Q0 -94 20 -100Q18 -80 0 -80Q-18 -80 -20 -100Z',0,.95,0,2);F('M-12 -86Q0 -92 12 -86Q6 -80 0 -80Q-6 -80 -12 -86Z',1,0,0,0)}else if(n>=5)O('M-18 -98Q0 -84 18 -98',3);else if(n>=2)O('M-14 -94H14',3);else F(el(0,-92,6,8),0,.95,0);
+    for(const x of[-50,50])F(el(x,-104,4.5),0,0,1);})}
+const spot=k=>{if(k!='balloon')return D[k];const i=S.it[k],u=i.s==1?ez((S.t-plan[k].at)/(plan[k].by-plan[k].at)):0;return{x:lerp(182,222,u),y:lerp(262,294,u)}};
+function ring(k,i,w,ghost){const d=spot(k),r=31;if(ghost){O(el(d.x+3,d.y+2,r),3,0);T(d.x+20,d.y-24,0,1,1,()=>{F(el(0,0,9.5),1,0,0,1.8);txt('!',0,1,14)});return}
+  const pul=1+sin(w*9)*.06;if(i.p<=0){F(el(d.x,d.y,r*pul+3.5)+el(d.x,d.y,r*pul-3.5),0,0,0,0,1);const c=(S.t-plan[k].at)/(plan[k].by-plan[k].at);O(el(d.x,d.y,r*pul+3),2,1);O(el(d.x,d.y,r*pul-3),1.4,1);if(!frozen||w%.4<.2){for(const j of[0,2]){const g=g3[j];g.strokeStyle=INK[j];g.lineWidth=5;g.lineCap='butt';if(j==0||c<.55){g.beginPath();g.arc(d.x,d.y,r*pul,-1.57+6.283*cl(c),4.713);g.stroke()}}}}
+  if(i.p>0){const g=g3;for(const j of[0,1]){g[j].strokeStyle=INK[j];g[j].lineWidth=j?10:6;g[j].lineCap='butt';g[j].beginPath();g[j].arc(d.x,d.y,r+4,-1.57,-1.57+6.283*i.p);if(j==1){g[1].globalCompositeOperation='source-over'}g[j].stroke()}
+    g[1].globalCompositeOperation='destination-out';g[1].lineWidth=6;g[1].stroke();g[1].globalCompositeOperation='source-over'}
+  else T(d.x+22,d.y-25,0,pul,pul,()=>{F(el(0,0,10.5),0,0,1,2);txt('!',0,1,16)});if(!count(S)&&i.p<=0&&!Object.keys(res).length)T(cl(d.x,40,320),d.y+44,0,pul,pul,()=>{F(rr(-31,-12,62,24,12),0,1,0,0);F(rr(-29,-10,58,20,10),0,0,1,0);txt('HOLD',0,1,14)})}
+function paint(R,o,opt={}){ // one frame through the press
+  RR=R;g3=R.g;const w=opt.w||0;
+  for(let i=0;i<3;i++){const g=R.g[i];g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='copy';if(opt.bg)g.drawImage(opt.bg.L[i],0,0);else g.clearRect(0,0,R.w,R.h);g.globalCompositeOperation='source-over';g.setTransform(R.S,0,0,R.S,0,0)}
+  if(!opt.bg)backdrop();const t=o.t;
+  wallclock(mode=='title'?t-18:Math.min(t,END));gift(o,t);bowl(o,t);cat(o,t);vase(o,t);milk(o,t);toast(o,t);balloon(o,t);cake(o,t);banner(o,t);
+  if(opt.rings)for(const k of K){const i=o.it[k];if(i.s==1)ring(k,i,w);else if(i.s==0&&known[k]){ring(k,i,w,i.p<=0);if(i.p>0)ring(k,i,w)}}
+  for(const f of fixFx){const a=(w-f.w)/.45;if(a>0&&a<1&&opt.rings){const d=D[f.k];for(let k=0;k<8;k++){const c=Math.cos(k*.785),q=sin(k*.785),r=32+a*20;O(`M${d.x+c*r} ${d.y+q*r}L${d.x+c*(r+9*(1-a))} ${d.y+q*(r+9*(1-a))}`,3.4,k%2)}}}
+  if(opt.gran>=0)gran(opt.gran,opt.n);
+  // grain
+  for(let i=0;i<3;i++){const g=R.g[i];g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-out';g.fillStyle=R.np[i];g.fillRect(0,0,R.w,R.h);g.globalCompositeOperation='source-over'}}
+function pull(R,g,fz,rw,w){ // lay the three inks on paper. fz: only blue is left. rw: the pink slips
+  const s=R.S;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.fillStyle=PAPER;g.fillRect(0,0,R.w,R.h);g.globalCompositeOperation='multiply';
+  const off=[[1.1+rw*(9+4*sin(w*40)),.7-rw*3],[0,0],[-.9-rw*8,.9+rw*4]];
+  for(const i of[2,0,1]){g.globalAlpha=i==1?1:1-fz;if(g.globalAlpha>.01)g.drawImage(R.L[i],off[i][0]*s,off[i][1]*s)}
+  if(fz>.01)for(const i of[0,2]){const q=R.tg;q.globalCompositeOperation='copy';q.drawImage(R.L[i],0,0);q.globalCompositeOperation='source-in';q.fillStyle=INK[1];q.fillRect(0,0,R.w,R.h);g.globalAlpha=fz*(i?.16:.5);g.drawImage(R.t,0,0)}
+  g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+
+// ───────── sound ─────────
+let ac,master,muted=false,nextB=0,beat=0;try{muted=localStorage.sor_mute=='1'}catch(e){}
+function audio(){if(ac){ac.resume();return}try{ac=new(window.AudioContext||webkitAudioContext)();master=ac.createGain();master.gain.value=muted?0:.5;master.connect(ac.destination)}catch(e){}}
+function note(f,t,d,v,ty='triangle',f2){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);f2&&o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02)}
+let lastS={};function snd(k){if(!ac||mode!='play'||(lastS[k]&&ac.currentTime-lastS[k]<.05))return;const t=ac.currentTime;lastS[k]=t;
+  if(k=='warn'){note(740,t,.09,.12,'square');note(988,t+.09,.12,.12,'square')}if(k=='bad'){note(210,t,.4,.3,'sawtooth',60)}if(k=='good'){note(523,t,.12,.25);note(784,t+.08,.2,.25)}
+  if(k=='stop')note(600,t,.7,.35,'sine',70);if(k=='go')note(90,t,.35,.3,'sine',500);if(k=='rew'){note(120,t,1.7,.3,'sawtooth',1500);for(let i=0;i<14;i++)note(1100-i*20,t+i*.12,.04,.1,'square')}if(k=='door'){note(659,t,.3,.25);note(523,t+.25,.5,.25)}}
+const BASS=[131,0,196,0,147,0,220,0,165,0,247,0,196,0,147,123,131,0,196,0,175,0,262,0,196,0,147,0,131,0,196,247],MEL=[523,0,659,784,0,659,0,587,0,698,880,0,784,0,0,659,784,0,659,523,0,0,587,0,698,0,587,494,523,0,0,0];
+function music(){if(!ac||muted)return;const t=ac.currentTime;if(nextB<t)nextB=t+.03;const live=mode=='play'&&!frozen&&!rew;while(nextB<t+.12){const i=beat%32;if(live){if(BASS[i])note(BASS[i],nextB,.22,.2);if(MEL[i]&&(beat>>5&1||i<16))note(MEL[i],nextB,.16,.09);if(i%2==0)note(2400,nextB,.02,.035,'square');beat++;nextB+=.19-.045*cl(S.t/END)}else if(mode=='play'&&frozen){note(98,nextB,.5,.05,'sine');nextB+=.4}else nextB+=.2}}
+const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+
+// ───────── play ─────────
+let toT;function say(s){if(mode!='play')return;const e=$('#toast');e.textContent=s;e.style.opacity=1;clearTimeout(toT);toT=setTimeout(()=>e.style.opacity=0,1500)}
+const pw=$('#pw'),ov=$('#ov'),hud=$('#hud');$('#pips').innerHTML='<i></i>'.repeat(8);
+function begin(p){st.classList.remove('ti');power=p;S=fresh();hist=[];known={};fixFx=[];hold=null;frozen=0;bank=BANK;used=0;rew=null;granT=-1;mode='play';ov.classList.remove('on');ov.innerHTML='';hud.style.display='flex';pw.style.display='block';pw.className='u'+(p=='rewind'?' rw':'');pw.disabled=false;$('#toast').style.opacity=0;label();beat=0;lock=wall+.35;setTimeout(()=>say('HOLD A THING TO SAVE IT'),250)}
+let lb='';function label(){let h;if(power=='stop'){const s=Math.ceil(bank/BANK*600);h=bank<=0?'NO MINUTES LEFT<small>That was today’s ten.</small>':(frozen?'LET TIME GO':'STOP TIME')+`<small>${s/60|0}:${String(s%60).padStart(2,'0')} left today</small><span class="bar" style="transform:scaleX(${bank/BANK})"></span>`;pw.disabled=bank<=0}
+  else{h=used?'ALREADY REWOUND<small>'+(K.some(k=>S.it[k].s==0&&known[k])?'You know what’s coming. Hold the pink “!”':'That was your ten seconds.')+'</small>':'REWIND 10 SECONDS<small>'+(S.t<2?'Once. Wait for something to go wrong.':'Once. Your saves go back too.')+'</small>';pw.disabled=!!used||S.t<2;pw.classList.toggle('now',!used&&S.t>END-3.5)}
+  if(h!=lb){lb=h;pw.innerHTML=h}}
+let lock=0;function power_(){if(mode!='play'||rew||wall<lock)return;audio();
+  if(power=='stop'){if(bank<=0)return;frozen=frozen?0:1;used=1;snd(frozen?'stop':'go')}
+  else if(!used&&S.t>=2){used=1;hold=null;granT=-1;for(const k of K)if(S.it[k].s)known[k]=1;const to=Math.max(0,S.t-10);let i=hist.length-1;while(i>0&&hist[i].t>to)i--;rew={i:hist.length-1,to:i,a:0};snd('rew');buzz(40);say('TEN SECONDS AGO…')}}
+pw.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();power_()});
+pw.addEventListener('click',e=>{if(e.detail===0)power_()});
+const kx=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};let pid=null;
+function pick(x,y){let b=null,m=44;for(const k of K){const o=spot(k),q=Math.hypot(o.x-x,o.y-y)*(canFix(k)?.75:1);if(S.it[k].s<2&&q<m){m=q;b=k}}return b}
+cv.addEventListener('pointerdown',e=>{if(mode!='play'||rew)return;audio();pid=e.pointerId;try{cv.setPointerCapture(pid)}catch(_){}const k=pick(...kx(e));hold=k;if(k&&!canFix(k)){say(`${D[k].w.toUpperCase()} IS FINE. SO FAR.`);}});
+cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid||rew||mode!='play')return;const k=pick(...kx(e));if(k!==hold)hold=k});
+for(const n of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,e=>{if(e.pointerId===pid){hold=null;pid=null}});
+addEventListener('contextmenu',e=>{if(!e.target.closest('#sv'))e.preventDefault()});
+const KEYS={1:'banner',2:'gift',3:'vase',4:'fish',5:'milk',6:'toast',7:'balloon',8:'cake'};
+addEventListener('keydown',e=>{if(mode!='play'||e.repeat)return;if(e.code=='Space'){e.preventDefault();power_()}else if(KEYS[e.key]&&!rew)hold=KEYS[e.key]});
+addEventListener('keyup',e=>{if(KEYS[e.key]&&hold==KEYS[e.key])hold=null});
+addEventListener('blur',()=>{hold=null});
+$('#mute').onclick=()=>{muted=!muted;audio();if(master)master.gain.value=muted?0:.5;$('#mute').style.opacity=muted?.35:1;$('#mute').textContent=muted?'off':'♪';try{localStorage.sor_mute=muted?1:0}catch(e){}};if(muted){$('#mute').textContent='off';$('#mute').style.opacity=.35}
+const count=o=>K.filter(k=>o.it[k].s==2).length;
+function finish(){mode='after';hold=null;frozen=0;const n=count(S);res[power]={n,plan,snap:copy(S),lost:K.filter(k=>S.it[k].s!=2),used};pw.style.display='none';hud.style.display='none';$('#toast').style.opacity=0;
+  const o=power=='stop'?'rewind':'stop',line='“'+gline(res[power])+'”';
+  const l=res[power].lost;const what=l.length==0?'You saved all eight.':l.length>3?`You lost ${l.length}, including ${D[l[0]].w} and ${D[l[1]].w}.`:'She can see that '+l.map(k=>D[k].lost).join(l.length==2?' and ':', ').replace(/, ([^,]*)$/,', and $1')+'.';
+  const nu=power=='rewind'&&!used?' You never rewound.':power=='stop'&&!used?' You never stopped time.':'';
+  panel(`<h2 class="u">${n} of 8 saved</h2><p class="u" style="--f:18">${line}</p><p class="u">${what}${nu}</p>`+(res[o]?`<button class="b y u w" data-a="ask">So. Which would you keep?</button>`:`<button class="b ${o=='rewind'?'k':''} u w" data-a="${o}">Now try it with ${o=='rewind'?'REWIND':'STOP'}<small>${o=='rewind'?'Go back 10 seconds, once. Only you remember.':'Freeze everything but your hand. Ten minutes a day.'}</small></button>`))}
+let openAt=0;function panel(h,top){ov.classList.toggle('up',mode=='after'&&h.includes('of 8 saved'));ov.innerHTML=(top||'')+`<div class="pn">${h}</div>`;ov.classList.add('on');openAt=performance.now()}
+const friend=/^(stop|rewind)$/.test(new URLSearchParams(location.search).get('k'))?new URLSearchParams(location.search).get('k'):null;
+function title(){mode='title';st.classList.add('ti');S=fresh();granT=-1;res={};hud.style.display=pw.style.display='none';$('#toast').style.opacity=0;panel(`<h1 class="u">Stop It<br>or Rewind It</h1><p class="u">Gran walks in at 8:00. Eight things are about to go wrong. Hold things to save them.${friend?` Your friend would keep <b>${friend.toUpperCase()}</b>.`:''}</p>
+<div class="two"><button class="b u" data-a="stop">STOP TIME<small>Everything freezes but your hand. Ten minutes a day.</small></button><button class="b k u" data-a="rewind">REWIND<small>Ten seconds back, once a day. Only you remember.</small></button></div><p class="u" style="--f:13.5;text-align:center">Pick one. You’ll try both.</p>`)}
+function ask(){mode='ask';panel(`<h2 class="u">Only one is yours for life.</h2><p class="u"><b>STOP:</b> ten minutes a day is two and a half extra days a year. Nobody is in them but you.</p><p class="u"><b>REWIND:</b> you can unsay one thing a day. You will still know you said it.</p><div class="two"><button class="b u" data-a="keepstop">Keep STOP<small>You saved ${res.stop.n} of 8</small></button><button class="b k u" data-a="keeprewind">Keep REWIND<small>You saved ${res.rewind.n} of 8</small></button></div>`)}
+let kept='stop',verdict;
+function judge(k){kept=k;const a=res.stop,b=res.rewind,me=res[k],ot=res[k=='stop'?'rewind':'stop'],O_=k=='stop'?'REWIND':'STOP';const both=me.lost.filter(x=>ot.lost.includes(x));
+  let h,s;if(!me.used&&!ot.used){h='You did it all by hand.';s=`${me.n} and ${ot.n}, and you never used either one. You’d still like to have it.`}
+  else if(!me.used){h='You want the one you never used.';s=`You didn’t touch ${k.toUpperCase()} all morning. Maybe that’s why.`}
+  else if(me.n==8&&ot.n==8){h='You got away with it twice.';s='Eight and eight. Either one would do. You still had a favorite.'}
+  else if(me.n>ot.n){h=k=='stop'?'You think best when it’s quiet.':'You learn by dropping it once.';s=`${me.n} saved with ${k.toUpperCase()}, ${ot.n} with ${O_}. You know what works for you.`}
+  else if(me.n<ot.n){h=k=='stop'?'You’d rather have the time.':'You’d rather have the second chance.';s=`You saved more with ${O_}: ${ot.n} against ${me.n}. You still didn’t choose it.`}
+  else{h=k=='stop'?'You want a minute to yourself.':'You want to take it back.';s=`${me.n} and ${ot.n}. It made no difference to the kitchen. You chose for some other reason.`}
+  const c=both.length>1?`Both mornings, you let ${D[both[0]].w} go. And ${both.length-1} more.`:both.length?`Both mornings, you let ${D[both[0]].w} go.`:me.n==8&&ot.n==8?'Gran suspects nothing.':me.n==8||ot.n==8?`With ${me.n==8?k.toUpperCase():O_}, Gran never knew.`:'You never lost the same thing twice.';verdict={h,s,c}}
+function end(){mode='end';S=copy(res[kept].snap);plan=res[kept].plan;known={};
+  panel(`<h2 class="u">${verdict.h}</h2><p class="u">${verdict.s}</p><p class="u"><b>${verdict.c}</b></p><div class="two"><button class="b y u" data-a="save">Save the poster</button><button class="b k u" data-a="share">Ask a friend</button></div><button class="u w" style="--f:15.5;font-weight:800;text-decoration:underline;padding:2cqw" data-a="again">A different morning</button>`)}
+ov.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||performance.now()-openAt<350)return;const a=b.dataset.a;audio();
+  if(a=='stop'||a=='rewind'){if(mode=='title')plan=morning(Math.random);else{plan=morning(Math.random)}begin(a)}else if(a=='ask')ask();else if(a.startsWith('keep')){judge(a.slice(4));end()}else if(a=='again')title();else if(a=='save')save();else if(a=='share')share(b)});
+let blob_=null,blobKey='';
+function poster(){const S3=3,R=Press(S3),c=mk(1080,1920),g=c.getContext('2d');const key=kept+verdict.h+verdict.c;
+  // the two mornings, side by side, and the one person who saw them both
+  const Lc=mk(R.w,R.h),lg=Lc.getContext('2d'),real=plan,k0=known,f0=fixFx,rk=res[kept];known={};fixFx=[];
+  g.fillStyle=PAPER;g.fillRect(0,0,1080,1920);
+  const TOP=300,HH=840;[res.stop,res.rewind].forEach((o,i)=>{plan=o.plan;paint(R,o.snap);pull(R,lg,i?0:1,i?.3:0,1);g.drawImage(Lc,0,66*S3,1080,560*S3,i*540,TOP,540,HH)});plan=real;
+  // gran, big
+  const RG=Press(S3);RR=RG;g3=RG.g;for(const q of RG.g)q.setTransform(S3,0,0,S3,0,0);const m0=mode;mode='poster';F('M0 0H360V640H0Z',0,0,1,0);for(let y=0;y<640;y+=22)for(let x=(y/22&1)*11;x<370;x+=22)A(el(x,y,3),.5,0,0);gran(1,rk.n);mode=m0;
+  for(let i=0;i<3;i++){const q=RG.g[i];q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='destination-out';q.fillStyle=RG.np[i];q.fillRect(0,0,RG.w,RG.h)}pull(RG,lg,0,0,1);g.drawImage(Lc,0,1920-590*1,1080,590,0,TOP+HH,1080,590);
+  const F_='"Arial Rounded MT Bold","Trebuchet MS",Verdana,sans-serif',tx=(s,x,y,z,col,al='left',mw=1000)=>{g.textAlign=al;g.fillStyle=col;let q=z;do{g.font=`900 ${q}px ${F_}`;q-=2}while(g.measureText(s).width>mw);g.fillText(s,x,y)};
+  g.globalCompositeOperation='multiply';tx(verdict.h,47,116,84,INK[0]);tx(verdict.h,40,110,84,INK[1]);g.globalCompositeOperation='source-over';
+  tx(verdict.c,42,178,44,'#1c2f73');tx(`I would keep ${kept.toUpperCase()}. You?`,40,256,60,'#1c2f73');
+  g.fillStyle=INK[1];g.fillRect(0,TOP-5,1080,10);g.fillRect(0,TOP+HH-5,1080,10);g.fillRect(535,TOP,10,HH);
+  [['STOP',res.stop.n,0,INK[1],PAPER],['REWIND',res.rewind.n,545,INK[0],'#33040f']].forEach(([a,n,x,bg,fg])=>{g.fillStyle=bg;g.fillRect(x,TOP+HH-85,535,80);tx(`${a}: ${n} of 8`,x+267,TOP+HH-27,50,fg,'center',500)});
+  // speech
+  const L_=[];let cur='';g.font=`900 54px ${F_}`;for(const w of ('“'+gline(rk)+'”').split(' ')){if(g.measureText(cur+' '+w).width>450&&cur){L_.push(cur);cur=w}else cur=cur?cur+' '+w:w}L_.push(cur);
+  const bh=L_.length*64+70,by=TOP+HH+60;g.fillStyle=PAPER;g.strokeStyle=INK[1];g.lineWidth=9;g.lineJoin='round';g.beginPath();g.moveTo(540,by+bh-70);g.lineTo(630,by+bh+20);g.lineTo(470,by+bh);g.closePath();g.fill();g.stroke();g.beginPath();g.roundRect(35,by,530,bh,48);g.fill();g.stroke();g.beginPath();g.moveTo(538,by+bh-72);g.lineTo(480,by+bh-6);g.lineTo(520,by+bh-60);g.closePath();g.fill();
+  L_.forEach((l,i)=>tx(l,300,by+88+i*64,54,'#1c2f73','center',470));
+  g.fillStyle=PAPER;g.fillRect(0,1730,1080,190);g.fillStyle=INK[1];g.fillRect(0,1725,1080,10);tx('Stop It or Rewind It',40,1802,54,INK[1]);tx('ctmimitti.github.io/pixel-tests/stop-or-rewind',40,1866,36,'#1c2f73');tx('© 2026 mimitti',1040,1800,30,'#1c2f73','right',300);
+  known=k0;fixFx=f0;
+  return new Promise(r=>c.toBlob(b=>{blob_=b;blobKey=key;r(b)},'image/png'))}
+const url=()=>'https://ctmimitti.github.io/pixel-tests/stop-or-rewind/?k='+kept;
+async function save(){const b=await poster(),u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='stop-or-rewind.png';a.click();
+  $('#sv').innerHTML=`<img src="${u}" alt="Your two mornings"><div class="u" style="--f:14.5;font-weight:700">Not saved? Press and hold the picture.</div><button class="b y u" style="padding:3cqw 9cqw">Close</button>`;$('#sv').classList.add('on');$('#sv button').onclick=()=>$('#sv').classList.remove('on')}
+async function share(b){const text=`I would keep ${kept.toUpperCase()}. Would you stop time ten minutes a day, or take back ten seconds?`;
+  try{const f=new File([await poster()],'stop-or-rewind.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({text,url:url(),files:[f]});return}if(navigator.share){await navigator.share({text,url:url()});return}throw 0}
+  catch(e){if(e&&e.name=='AbortError')return;try{await navigator.clipboard.writeText(text+' '+url());b.textContent='Link copied'}catch(_){prompt('Copy this link',url())}}}
+
+// ───────── loop ─────────
+let last=0,fzA=0,rwA=0,cx;
+function size(){const r=st.getBoundingClientRect();st.style.setProperty('--bd',Math.max(0,(innerHeight-r.height)/2)+'px');const s=Math.min(cap,Math.max(1.25,r.width/W*Math.min(devicePixelRatio||1,2)));if(P&&Math.abs(P.S-s)<.02)return;P=Press(s);B=Press(s);cv.width=P.w;cv.height=P.h;cx=cv.getContext('2d');RR=B;g3=B.g;for(const g of B.g)g.setTransform(B.S,0,0,B.S,0,0);backdrop()}
+function tick(dt){wall+=dt;
+  if(mode=='play'){if(rew){rew.a+=dt;const f=cl(rew.a/1.6),i=Math.round(lerp(rew.i,rew.to,ez(f)));S=copy(hist[i]);if(f>=1){S=copy(hist[rew.to]);hist.length=rew.to+1;rew=null;say('YOU REMEMBER THIS')}}
+    else{work(dt);if(frozen){bank-=dt;if(bank<=0){bank=0;frozen=0;snd('go')}}else{step(dt);if(S.t>END&&granT<0){granT=0;snd('door')}if(S.t>=END){granT+=dt;if(granT>2.6&&!hold)finish()}}}
+    label();const s=Math.min(18,Math.floor(S.t));const c=s>=18?'8:00:00':`7:59:${42+s}`;if($('#clk').textContent!=c)$('#clk').textContent=c;[...$('#pips').children].forEach((e,i)=>{const v=S.it[K[i]].s,c=v==2?'ok':v==3?'no':'';if(e.className!=c)e.className=c})}
+  else if(mode=='title'){const u=(wall+1.3)%4.4;S.t=30+u;K.forEach((k,i)=>{plan[k]={at:30.2+i*.12,by:34.6};S.it[k].s=S.t>=plan[k].at?1:0});plan.vase.at=99}
+  else if(mode=='end'||mode=='after'||mode=='ask')S.t+=dt;
+  fzA+=((frozen||mode=='ask'?1:0)-fzA)*Math.min(1,dt*14);rwA+=((rew?1:0)-rwA)*Math.min(1,dt*12);music()}
+function draw(){paint(P,S,{bg:B,w:wall,rings:mode=='play',gran:mode=='play'?(granT>=0?cl(granT/.7):-1):mode=='after'||mode=='ask'?1:-1,n:count(S)});pull(P,cx,fzA,rwA,wall);if(mode=='ask'){cx.save();cx.setTransform(1,0,0,1,0,0);cx.beginPath();cx.rect(P.w/2,0,P.w,P.h);cx.clip();pull(P,cx,0,.7,wall*.02);cx.restore();cx.fillStyle=INK[1];cx.fillRect(P.w/2-2,0,4,P.h)}}
+let slow=0,cap=2.4;function loop(n){if(last&&document.visibilityState=='visible'){slow=slow*.96+(n-last)*.04;if(slow>30&&wall>3&&cap>1.3&&n-last<200){cap=1.25;slow=0;P=null;size()}}const dt=Math.min(.05,(n-last)/1000||0);last=n;tick(dt);draw();if(!window.HALT)requestAnimationFrame(loop)}
+addEventListener('resize',size);size();title();requestAnimationFrame(loop);
+</script></body></html>
